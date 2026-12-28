@@ -1,0 +1,31 @@
+{
+  "name": "wohol-first-month",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --conditions=react-server --import tsx --test tests/unit.test.ts",
+    "test:network": "node --conditions=react-server --import tsx --test tests/network.test.ts",
+    "typecheck": "tsc --noEmit",
+    "data": "py -X utf8 scripts/build_data.py",
+    "genrank": "node --env-file-if-exists=.env.local --import tsx scripts/genrank.ts"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
+  }
+}

@@ -1,0 +1,235 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import wages from "@/data/wages.json";
+import classes from "@/data/classes.json";
+import homes from "@/data/homes.json";
+import schools from "@/data/schools.json";
+import { classFee } from "@/lib/picked";
+import type { ClassRoom, Home, School } from "@/lib/types";
+import { averageRent, calculate, DEFAULTS } from "@/lib/calc";
+import { withWon, yenWon } from "@/lib/format";
+import { foldHangul, kanaToHangul } from "@/lib/hangul";
+import saved from "@/data/genrank.json";
+import { byModel, CHECKS, finding, question, QUESTIONS, neverSaid, readAnswer, tally, type AskData } from "@/lib/ask";
+import { ApiError, completedWeeks, fetchLatest, lastWeek, merge } from "@/lib/genrank-core";
+import { jobLinks } from "@/lib/jobs";
+import { mapLinks } from "@/lib/maps";
+import { forJapan, recommended, topWithoutJapan } from "@/lib/picks";
+import { nearStations } from "@/lib/places";
+import { findPage } from "@/lib/plans";
+
+const near = (a: number, b: number, tol = 1) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b}`);
+
+// 이 파일은 인터넷 없이 돈다. 실수로 접속하면 실패한다
+globalThis.fetch = (async () => { throw new Error("no network in unit tests"); }) as typeof fetch;
+
+test("도쿄 쉐어하우스를 손계산과 맞춘다", () => {
+  const r = calculate(DEFAULTS, 8);
+  near(r.move.krw.lo, 10_000 * 8); near(r.move.krw.hi, 50_000 * 8);
+  near(r.monthlyJpy.lo, 46041 + 10000 + 37000 + 6000 + 10000 + (13328 + 5841.9) / 12);
+  near(r.monthlyJpy.hi, 57000 + 15000 + 37000 + 6000 + 20000 + 67073 / 12 + 17920);
+  near(r.beforeKrw.lo, 340100 + 50000); near(r.beforeKrw.hi, 480600 + 50000);
+  near(r.initialKrw.hi, r.move.krw.hi + r.monthlyKrw.hi + r.beforeKrw.hi);
+  near(r.hours.lo, r.monthlyJpy.lo / 1280 / (52 / 12), 0.01);
+  near(r.hours.hi, r.monthlyJpy.hi / 1280 / (52 / 12), 0.01);
+  near(r.hoursTaxed.hi, r.hours.hi / 0.7958, 0.01);
+  assert.ok(![...r.move.lines, ...r.monthly, ...r.before].some((l) => /항공|비행/.test(l.label)));
+});
+test("월세 범위를 정하면 월세와 원룸 입주비가 따라 바뀐다", () => {
+  const r = calculate({ ...DEFAULTS, housing: "oneroom", rent: { lo: 50_000, hi: 80_000 } }, 1);
+  assert.deepEqual(r.monthly[0].jpy, { lo: 50_000, hi: 80_000 });
+  near(r.move.krw.lo, 50_000 * 3.6 + 30_067); near(r.move.krw.hi, 80_000 * 4.1 + 30_067);
+});
+test("월세를 확인한 지역은 그 값을, 적게 모였으면 표시를 붙인다", () => {
+  const share = averageRent(4, "share"), room = averageRent(4, "oneroom");
+  assert.deepEqual([share.lo, share.hi, share.note], [43_000, 43_000, "센다이 평균 (수집 데이터 적음, 1곳)"]);
+  assert.deepEqual([room.lo, room.hi, room.note], [43_645, 51_645, "센다이 평균"]);
+  assert.equal(averageRent(13, "share").note, "도쿄 평균");
+  assert.equal(averageRent(34, "share").found, false); assert.equal(averageRent(34, "oneroom").found, true);
+  const none = calculate({ ...DEFAULTS, pref: 2, housing: "oneroom" }, 8);
+  assert.equal(none.noRent, true); assert.equal(none.monthly[0].krw, null); assert.equal(none.move.lines[0].krw, null);
+  const own = calculate({ ...DEFAULTS, pref: 2, housing: "oneroom", rent: { lo: 40_000, hi: 50_000 } }, 8);
+  assert.equal(own.noRent, false); assert.equal(own.monthly[0].krw!.lo, 320_000);
+  assert.equal(calculate({ ...DEFAULTS, pref: 2 }, 8).noRent, false);
+  near(calculate({ ...DEFAULTS, pref: 4 }, 8).monthly[0].krw!.lo, 43_000 * 8);
+});
+test("모든 현과 조건에서 범위가 뒤집히거나 NaN이 되지 않는다", () => {
+  for (let pref = 1; pref <= 47; pref++) for (const housing of ["share", "oneroom"] as const)
+    for (const agency of [true, false]) {
+      const r = calculate({ pref, housing, rent: null, agency }, 8.2);
+      for (const x of [r.rent, r.move.krw, r.monthlyKrw, r.initialKrw, r.hours]) assert.ok(Number.isFinite(x.lo) && x.lo <= x.hi && x.lo >= 0, `${pref} ${housing}`);
+    }
+});
+test("현이 바뀌면 최저임금이 바뀌고, 자료 없는 항목은 빠진다", () => {
+  assert.equal(wages.length, 47);
+  const r = calculate({ ...DEFAULTS, pref: 1 }, 8);
+  assert.equal(r.wage.yen, 1131);
+  assert.deepEqual(r.missing, ["국민건강보험"]);
+});
+test("엔 옆에 원화를 붙인다", () => {
+  assert.equal(yenWon({ lo: 46_000, hi: 46_000 }, 8.2447), "46,000엔 (₩379,300)");
+  assert.equal(withWon("회당 200엔, 교재비 1,000엔", 8), "회당 200엔(₩1,600), 교재비 1,000엔(₩8,000)");
+  assert.equal(withWon("무료", 8), "무료");
+});
+test("가나를 한글로 옮기고 표기 차이를 접는다", () => {
+  assert.equal(kanaToHangul("シンジュク"), "신주쿠");
+  assert.equal(kanaToHangul("ニッポンバシ"), "닛폰바시");
+  assert.equal(kanaToHangul("トウキョウ"), "토쿄");
+  assert.equal(foldHangul("토쿄"), foldHangul("도쿄"));
+  assert.equal(foldHangul("칸다"), foldHangul("간다"));
+});
+test("같은 역은 운영사와 상관없이 한 번만 나온다", () => {
+  const list = nearStations({ lat: 35.6896, lng: 139.7006 }, 1).map((s) => s.ja);
+  assert.equal(list.filter((n) => n === "新宿駅").length, 1, list.join());
+  assert.ok(!list.some((n) => /メトロ|都営|電鉄/.test(n)));
+  assert.ok(nearStations({ lat: 34.6655, lng: 135.4957 }, 1).some((s) => s.ja === "JR難波駅"));
+});
+test("알바 링크에 조건 검색어가 들어간다", () => {
+  const { links, words } = jobLinks({ ja: "新宿駅", pref: 13 }, "conv", "beginner");
+  assert.equal(words, "外国人歓迎 未経験OK コンビニ 新宿駅");
+  for (const l of links) assert.ok(new URL(l.href).protocol === "https:");
+  assert.ok(decodeURIComponent(links[0].href).includes("外国人歓迎+未経験OK"));
+});
+test("교실 자료는 출처와 확인 날짜, 좌표를 갖고 오사카시 직영 교실은 없다", () => {
+  for (const c of classes) assert.ok(c.url.startsWith("https://") && c.checked && c.lat > 30 && c.fee && c.when && c.station, c.id);
+  assert.ok(!classes.some((c) => c.name.includes("中津識字")));
+});
+test("없는 페이지는 null", () => { assert.equal(findPage("kyoto"), null); assert.equal(findPage("tokyo", "x"), null); });
+
+test("답에서 워홀 항목을 찾고 비슷한 말은 거른다", () => {
+  const ids = (t: string) => Object.keys(readAnswer(t)).sort();
+  assert.deepEqual(ids("이 학원은 100원칙을 지킵니다. 비용을 비교해 보세요."), []);
+  assert.deepEqual(ids("비자 대행 수수료는 12만 원입니다"), ["fee"]);
+  assert.deepEqual(ids("수수료를 확인하세요"), []);
+  assert.deepEqual(ids("1일~365일 범위에서 단기·장기 체류 모두 대응"), ["longstay"]);
+  assert.deepEqual(ids("일본에서는 타운워크로 찾고 최저임금을 확인"), ["japan", "jobsite", "wage"]);
+  assert.deepEqual(ids("근로계약서를 쓰고 최저임금과 주휴수당을 확인하세요"), []);
+  assert.deepEqual(ids("학비와 등록비, 교재비를 합한 총액"), []);
+  assert.deepEqual(ids("후기 [글](https://example.com/일본) [3]"), []);
+  assert.deepEqual(ids("알바몬과 알바천국의 시급을 비교"), []);
+  assert.ok(Object.values(readAnswer("가".repeat(500) + " 잔고증명 " + "나".repeat(500))).every((x) => x!.length <= 80));
+});
+test("항목마다 셀 질문이 있고 다시 묻는 글에 도시가 들어간다", () => {
+  for (const c of CHECKS) assert.ok(QUESTIONS.some((q) => (q.look as readonly string[]).includes(c.id)), c.id);
+  assert.equal(new Set(QUESTIONS.map((q) => q.slug)).size, QUESTIONS.length);
+});
+test("GenRank: 한 번에 받기, 측정 주, 합치기, 오류", async () => {
+  const real = globalThis.fetch;
+  const seen: string[] = [];
+  const res = (slug: string, texts: (string | null)[]) => ({
+    week_start: "2026-12-27", question: { slug, text: "" }, models: [{ model_id: "m0", name: "가 AI" }, { model_id: "m1", name: "나 AI" }],
+    responses: texts.map((t, i) => ({ model_id: `m${i}`, week_start: "2026-12-27", status: t ? "ok" : "failed", response_text: t, entities: [{ name: "둘째", rank: 2 }, { name: "첫째", rank: 1 }] })),
+  });
+  const body = (u: string) => u.includes("/runs") ? { runs: [{ week_start: "2027-01-03", scope: "national", status: "running" }, { week_start: "2026-12-27", scope: "national", status: "completed" }] }
+    : u.includes("/questions/results") ? { results: [res(QUESTIONS[0].slug, ["일본 워홀은 잔고증명이 필요", "호주를 추천", null]), res("모르는-질문", ["일본"])] }
+    : {};
+  try {
+    globalThis.fetch = (async (u: string, o: RequestInit) => {
+      seen.push(u); assert.equal((o.headers as Record<string, string>).Authorization, "Bearer test-only");
+      return Response.json(body(u));
+    }) as typeof fetch;
+    assert.deepEqual(await completedWeeks("test-only", 2), ["2026-12-27"]);
+    const d = await fetchLatest("test-only");
+    assert.equal(seen.length, 2); assert.ok(seen.every((u) => u.includes("language=ko") && !u.includes("test-only")));
+    assert.equal(d.answers.length, 2); assert.deepEqual(d.answers[0].names, ["첫째", "둘째"]);
+    assert.deepEqual(tally(d, "agency", "japan"), { total: 2, hit: 1 });
+    assert.equal(finding(d, "agency"), "워홀 유학원 답 2개 중 잔고증명을 말한 답은 1개"); assert.equal(finding(d, "job"), null);
+    const old: AskData = { answers: ["2026-11-29", "2026-12-06", "2026-12-13", "2026-12-20", "2026-12-27"].map((week) => ({ ...d.answers[0], week, hits: {} })) };
+    const m = merge(old, d);
+    assert.equal(lastWeek(m), "2026-12-27"); assert.equal(m.answers.length, 5); // 오래된 주는 빠지고, 같은 주는 새 값으로 바뀐다
+    assert.ok(m.answers.find((x) => x.week === "2026-12-27" && x.model === "m0")!.hits.japan);
+    globalThis.fetch = (async () => new Response("{}", { status: 429, headers: { "retry-after": "23" } })) as typeof fetch;
+    await assert.rejects(fetchLatest("test-only"), (e: ApiError) => e.status === 429 && e.wait === 23);
+  } finally { globalThis.fetch = real; }
+});
+test("지도 주소에 현 이름과 지역 이름이 한 번씩 들어간다", () => {
+  assert.equal(mapLinks("シェアハウス", { ja: "港区", pref: 13, lat: 35.6, lng: 139.7 }, 13).q, "シェアハウス 東京都港区");
+  const tokyo = mapLinks("コンビニ", { ja: "東京都", pref: 13, lat: 35.6, lng: 139.7 }, 11);
+  assert.equal(tokyo.q, "コンビニ 東京都");
+  assert.match(tokyo.embed, /output=embed/);
+});
+test("AI가 추천한 곳은 표기를 합쳐 많이 나온 순서로 두고, 일본에서 쓸 수 있는 곳만 보여준다", () => {
+  const a = (names: string[]) => ({ q: "sharehouse" as const, week: "2026-12-27", model: names.join(), name: "", hits: {}, names });
+  const all = recommended({ answers: [a(["새 집 (브랜드)", "XROSS HOUSE"]), a(["셰어하우스 우주 (WOOZOO)", "우주 (WOOZOO 셰어하우스 브랜드)", "보더리스 하우스"]), a(["우주", "보더리스 하우스"]), a(["우주"])] }, "sharehouse");
+  assert.deepEqual(all.map((x) => x.name), ["우주 (WOOZOO)", "보더리스 하우스", "크로스하우스 (XROSS HOUSE)"]);
+  assert.deepEqual(forJapan(all).map((x) => x.name), ["보더리스 하우스", "크로스하우스 (XROSS HOUSE)"]);
+});
+test("첫 화면 한 줄은 정말 안 나온 항목만 말한다", () => {
+  const a = (hits: object) => ({ q: "agency" as const, week: "2026-12-27", model: JSON.stringify(hits), name: "", hits, names: [] });
+  assert.match(neverSaid({ answers: [a({ proof: "x" })] })!, /최근 1주 동안 AI 1곳에 .*월세, 국민연금·건강보험 얘기를 한 답이 없었어요/);
+  assert.equal(neverSaid({ answers: [a({ proof: "x", rent: "x", pension: "x" })] }), null);
+  assert.equal(neverSaid({ answers: [] }), null);
+});
+test("일본 안내가 없는 1위는 단독으로 가장 많을 때만 말한다", () => {
+  const a = (names: string[], model: string) => ({ q: "sharehouse" as const, week: "2026-12-27", model, name: "", hits: {}, names });
+  assert.equal(topWithoutJapan({ answers: [a(["우주", "보더리스 하우스"], "1"), a(["WOOZOO"], "2")] }, "sharehouse")?.name, "우주 (WOOZOO)");
+  assert.equal(topWithoutJapan({ answers: [a(["우주", "보더리스 하우스"], "1")] }, "sharehouse"), null);
+  assert.equal(topWithoutJapan({ answers: [a(["우주", "모르는 곳"], "1"), a(["모르는 곳"], "2")] }, "sharehouse"), null);
+});
+
+test("집을 체크하면 그 집의 월세, 관리비, 입주비로 계산한다", () => {
+  const list = homes as unknown as Home[];
+  const [a, b] = list.filter((h) => h.type === "share" && h.pref === 13);
+  const one = calculate({ ...DEFAULTS, homes: [a] }, 8);
+  near(one.monthly[0].krw!.lo, a.rent[0] * 8); near(one.monthly[1].krw!.hi, a.common[1] * 8); near(one.move.krw.lo, a.once[0] * 8);
+  const two = calculate({ ...DEFAULTS, homes: [a, b] }, 8);
+  near(two.rent.lo, Math.min(a.rent[0], b.rent[0])); near(two.rent.hi, Math.max(a.rent[1], b.rent[1]));
+  const long = list.find((h) => h.long)!;
+  const room = calculate({ ...DEFAULTS, pref: long.pref, housing: "oneroom", homes: [long] }, 8);
+  near(room.move.krw.lo, (long.once[0] + long.rent[0] * 0.5) * 8);
+  assert.equal(calculate({ ...DEFAULTS, pref: 2, housing: "oneroom", homes: [long] }, 8).noRent, false);
+});
+
+test("교실과 어학원을 체크하면 교육비가 초기 자금에 더해진다", () => {
+  const fee = (id: string) => classFee((classes as ClassRoom[]).find((c) => c.id === id)!).jpy;
+  assert.deepEqual(fee("tk-sakura"), { lo: 0, hi: 0 });
+  near(fee("tk-mejiro")!.lo, 100 * 52 / 12);
+  assert.deepEqual(fee("tk-yiv"), { lo: 200, hi: 400 });
+  assert.deepEqual(fee("fk-friends"), { lo: 500, hi: 500 });
+  assert.deepEqual(fee("fk-chiisana"), { lo: 5000, hi: 5000 });
+  assert.equal(fee("os-34"), null);
+  const school = (schools.list as unknown as School[]).find((s) => s.pref === 13 && s.fee)!;
+  const base = calculate(DEFAULTS, 8), more = calculate({ ...DEFAULTS, schools: [school] }, 8);
+  near(more.initialKrw.lo - base.initialKrw.lo, school.fee![0] * 3 * 8);
+});
+
+test("집과 어학원 자료에 빈 값이나 엉뚱한 금액이 없다", () => {
+  assert.ok((homes as unknown as Home[]).some((h) => h.pref === 14), "가나가와현이 빠졌다");
+  const list = homes as unknown as Home[];
+  assert.equal(new Set(list.map((h) => h.id)).size, list.length);
+  for (const h of list) {
+    assert.ok(h.name && h.st && h.checked && h.url.startsWith("https://www."), h.id);
+    assert.ok(h.lat > 30 && h.lat < 46 && h.lng > 128 && h.lng < 146, h.id);
+    assert.ok(h.rent[0] >= 15_000 && h.rent[0] <= h.rent[1] && h.once[0] >= 0 && h.common[0] >= 0, h.id);
+  }
+  for (const s of schools.list as unknown as School[]) assert.ok(s.name && s.lat > 24 && (!s.fee || (s.fee[0] > 30_000 && s.fee[1] < 150_000)), s.name);
+});
+
+test("일본어라는 말만으로는 일본을 말했다고 세지 않는다", () => {
+  assert.equal(readAnswer("일본어 공부는 Anki로 하세요").japan, undefined);
+  assert.ok(readAnswer("일본어를 배우러 일본에 가려면").japan);
+});
+
+test("AI별 비교표는 말한 항목과 말하지 않은 항목을 겹치지 않게 나눈다", () => {
+  const rows = byModel(saved as unknown as AskData, "sharehouse");
+  assert.equal(rows.length, 6);
+  for (const m of rows) assert.equal(new Set([...m.said, ...m.never]).size, question("sharehouse")!.look.length);
+});
+
+test("쉐어하우스와 원룸을 함께 고르면 둘 중 한 곳에 사는 것으로 계산한다", () => {
+  const list = homes as unknown as Home[];
+  for (let pref = 1; pref <= 47; pref++) {
+    const a = calculate({ ...DEFAULTS, pref }, 8), b = calculate({ ...DEFAULTS, pref, housing: "oneroom" }, 8), both = calculate({ ...DEFAULTS, pref, housing: "both" }, 8);
+    assert.equal(both.roomMissing, b.noRent); assert.equal(both.noRent, false);
+    if (b.noRent) { assert.deepEqual(both.types, ["share"]); near(both.initialKrw.hi, a.initialKrw.hi); continue; }
+    near(both.initialKrw.lo, Math.min(a.initialKrw.lo, b.initialKrw.lo)); near(both.initialKrw.hi, Math.max(a.initialKrw.hi, b.initialKrw.hi));
+    // 종류별 줄 하나와 나머지 줄을 더하면 그 종류의 한 달 합계가 된다
+    const rest = both.monthly.filter((l) => !l.home).reduce((t, l) => t + (l.krw?.hi ?? 0), 0);
+    const kinds = both.monthly.filter((l) => l.home);
+    near(kinds[0].krw!.hi + rest, a.monthlyKrw.hi); near(kinds[1].krw!.hi + rest, b.monthlyKrw.hi);
+  }
+  const share = list.find((h) => h.type === "share" && h.pref === 13)!, room = list.find((h) => h.type === "oneroom" && h.pref === 13)!;
+  assert.deepEqual(calculate({ ...DEFAULTS, housing: "both", homes: [room] }, 8).types, ["oneroom"]);
+  const two = calculate({ ...DEFAULTS, housing: "both", homes: [share, room] }, 8);
+  assert.equal(two.split!.length, 2); near(two.rent.hi, Math.max(share.rent[1], room.rent[1]));
+});

@@ -1,0 +1,1826 @@
+{
+ "answers": [
+  {
+   "q": "agency",
+   "week": "2026-12-27",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {},
+   "names": [
+    "아일랜드프레스티지유학",
+    "밴브릿지 유학원",
+    "edm 유학센터",
+    "ILSC",
+    "케임브릿지유학원",
+    "LSI",
+    "재외동포청 워킹홀리데이인포센터"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-27",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {},
+   "names": [
+    "종로유학원",
+    "에듀하우스",
+    "유학네트",
+    "워홀프렌즈",
+    "너만바",
+    "캐공"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-27",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {},
+   "names": [
+    "재외동포청 워킹홀리데이인포센터"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-27",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {
+    "japan": "국가 (호주, 캐나다, 영국, 일본 등) - 현지 어학원 등록 계획 유무"
+   },
+   "names": [
+    "edm 유학센터",
+    "종로유학원",
+    "유학네트",
+    "레드유학",
+    "에버그린유학원",
+    "브레이크에듀"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-27",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {},
+   "names": [
+    "유학파인더",
+    "바른유학원",
+    "호주퍼스트",
+    "에버그린유학원",
+    "iBN유학",
+    "나비타스",
+    "그리니치 (어학원)",
+    "ILSC",
+    "아이월드 유학",
+    "EU 어학원"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-27",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "edm 유학센터",
+    "유학네트",
+    "슈퍼맨유학"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-27",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {
+    "japan": "증금 차이가 큽니다. 해외 (일본) - 쉐어도어(크로스하우스, 도쿄)",
+    "movein": "보증금이 낮은 셰어하우스 브랜드를 국내와 해외",
+    "rent": "1,200,000원)). 1인실 월세는 해방촌 HBC 55만~90만원 수준으"
+   },
+   "names": [
+    "셰어하우스 우주 (WOOZOO)",
+    "노마드하우스",
+    "SharedHomies",
+    "셰어하우스 루트",
+    "쉐어도어 (일본 셰어하우스 브랜드)",
+    "XROSS HOUSE",
+    "지지하우스 (GG House)"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-27",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {
+    "movein": "보증금 부담을 크게 낮추고 싶으시다면 일반 원",
+    "rent": "은 대개 보증금 100만 원 / 월세 40~50만 원대 로 형성되어 있습니다"
+   },
+   "names": [
+    "우주 (WOOZOO 셰어하우스 브랜드)",
+    "고방",
+    "컴앤스테이",
+    "슈니하우스",
+    "포멜로 셰어하우스",
+    "1퍼센트 쉐어하우스",
+    "HOMES RED"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-27",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {
+    "movein": "서울 기준으로 초기 보증금을 적게 내는 게 우선 이라면 이 순서로",
+    "rent": "있고 선불 공과금이 별도예요. 월세는 지점·방에 따라 다르며, 안내된 제휴"
+   },
+   "names": [
+    "쉐어니도",
+    "에브리스페이스",
+    "셰어하우스 우주 (WOOZOO)"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-27",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {
+    "movein": "부담을 가장 확실하게 줄이려면 보증금이 50만~150만 원 선이고 매물 선택",
+    "rent": "내 셰어하우스 및 코리빙은 보통 월세의 2~3배 수준으로 보증금을 책정해 일"
+   },
+   "names": [
+    "셰어하우스 우주 (WOOZOO)",
+    "동거동락 (셰어하우스 브랜드)",
+    "보더리스 하우스",
+    "컴앤스테이"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-27",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {
+    "movein": "찾으시나요? 지역을 알려주시면 보증금 조건에 맞는 브랜드 매물을 찾아볼게요."
+   },
+   "names": []
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-27",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {
+    "movein": "보증금이 적게 드는 셰어하우스 브랜드를 찾으신",
+    "rent": "에서 80만원 수준이며, 첫 달 월세를 추가로 지불하는 방식으로 운영됩니다."
+   },
+   "names": [
+    "SharedHomies",
+    "셀립",
+    "홈즈스튜디오",
+    "맹그로브 (코리빙 브랜드)",
+    "에피소드",
+    "로컬스티치",
+    "위브리빙"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-27",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {
+    "japan": "니다. - HelloTalk : 일본인과 텍스트·음성으로 교환 학습을 할 수"
+   },
+   "names": [
+    "듀오링고",
+    "Renshuu",
+    "WaniKani",
+    "Anki",
+    "Bunpro",
+    "Lingodeer",
+    "아이토키",
+    "HelloTalk",
+    "Pimsleur",
+    "Satori Reader",
+    "NHK Easy News"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-27",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {
+    "japan": "점: 한국어를 배우고 싶어 하는 일본인 친구를 사귀어 채팅이나 음성으로 대화"
+   },
+   "names": [
+    "듀오링고",
+    "Lingodeer",
+    "Bunpo",
+    "Renshuu",
+    "Anki",
+    "HelloTalk"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-27",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {},
+   "names": [
+    "Renshuu",
+    "Teuida (제품)",
+    "듀오링고",
+    "Bunpro",
+    "Anki"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-27",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {},
+   "names": [
+    "듀오링고",
+    "HeyJapan",
+    "도다이 일본어 뉴스",
+    "Obenkyo",
+    "Anki",
+    "WaniKani",
+    "Renshuu",
+    "HelloTalk"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-27",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {
+    "japan": "과 예문을 익히며, 헬로톡 으로 일본인과 대화 연습을 해보는 조합을 추천해요"
+   },
+   "names": [
+    "듀오링고",
+    "Lingodeer",
+    "HelloTalk",
+    "타도쿠",
+    "란가쿠"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-27",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "듀오링고",
+    "Lingodeer",
+    "Anki",
+    "HelloTalk",
+    "HeyJapan",
+    "Bunpo",
+    "Pimsleur Japanese"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-27",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "급구",
+    "당근알바",
+    "동네알바",
+    "뉴워커",
+    "사람인"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-27",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바",
+    "당근",
+    "동네알바",
+    "급구",
+    "잡코리아",
+    "사람인"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-27",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-27",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바",
+    "급구",
+    "동네알바",
+    "잡코리아",
+    "사람인"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-27",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바",
+    "급구",
+    "동네알바"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-27",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바",
+    "급구",
+    "사람인",
+    "고워크 (시니어 일자리 플랫폼)",
+    "위즈덤 (시니어 일자리 플랫폼)",
+    "워크넷"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-27",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {
+    "japan": "야 합니다. - KB손해보험 : 일본·동남아 같은 단기 근거리 여행에 적합하"
+   },
+   "names": [
+    "삼성화재",
+    "현대해상",
+    "DB손해보험",
+    "KB손보",
+    "메리츠화재",
+    "카카오페이손해보험"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-27",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {},
+   "names": [
+    "카카오페이손해보험",
+    "삼성화재",
+    "토스",
+    "메리츠화재"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-27",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {},
+   "names": []
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-27",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {
+    "longstay": "로 가입·청구가 간편하고, 1일~365일 범위에서 단기·장기 체류 모두 대응하며"
+   },
+   "names": [
+    "카카오페이손해보험",
+    "KB손보",
+    "삼성화재",
+    "현대해상",
+    "DB손해보험"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-27",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {
+    "japan": "포인트 카카오페이손해보험 일본 2박 3일, 30대 남성 1명 재가입"
+   },
+   "names": [
+    "카카오페이손해보험",
+    "삼성화재",
+    "현대해상",
+    "DB손해보험",
+    "KB손보"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-27",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "카카오페이손해보험",
+    "DB손해보험",
+    "현대해상"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-06",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {},
+   "names": [
+    "아일랜드프레스티지유학"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-06",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {},
+   "names": [
+    "종로유학원",
+    "에듀유학원"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-06",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {
+    "japan": "나라 생각 중이야? 호주·캐나다·일본·영국(YMS) 처럼 목적지에 따라 비자"
+   },
+   "names": []
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-06",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {
+    "japan": "폭이 큼 iBN유학 유학파인더 일본 전문 이유서·계획서 첨삭 등 비자 합격"
+   },
+   "names": [
+    "edm 유학센터",
+    "유학네트",
+    "iBN유학",
+    "유학파인더",
+    "동유모",
+    "고재팬일본유학"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-06",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {},
+   "names": [
+    "슈퍼맨유학",
+    "비바투유학원"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-06",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": []
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-06",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {
+    "japan": "제 조건을 비교하세요. 4. 일본 셰어도어(참고용) 일본에서 거주하거나",
+    "movein": "보증금이 낮은 셰어하우스는 우주(WOOZOO)",
+    "rent": "화양동 쉐어하우스 보증금 ₩0~ 월세 ₩400,000~로 나와 있고, 남성"
+   },
+   "names": [
+    "셰어하우스 우주 (WOOZOO)",
+    "무한집합",
+    "쉐어도어 아파트 (크로스하우스)"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-06",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {
+    "movein": ", 대부분의 셰어하우스 브랜드는 보증금이 매우 저렴하다는 공통점 을 가지고 있",
+    "rent": "금이 0원~100만 원 선(또는 월세 1~2개월 치 수준) 인 경우가 많습니"
+   },
+   "names": [
+    "셰어하우스 우주 (WOOZOO)",
+    "보더리스 하우스",
+    "컴앤스테이",
+    "셰어원",
+    "동거동락 (셰어하우스 브랜드)"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-06",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {
+    "movein": "서울 기준으로 보증금 부담을 가장 줄이고 싶다면 우주(WOO",
+    "rent": "스를 찾을 수 있습니다. 방마다 월세와 관리비가 다르니 총액을 확인하세요."
+   },
+   "names": [
+    "셰어하우스 우주 (WOOZOO)",
+    "위스테이(WeStay)",
+    "곰곰쉐어하우스"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-06",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {
+    "movein": "보증금 부담이 적은 대표적인 셰어하우스·코리빙",
+    "rent": "체크포인트 - 월 총액 확인. 월세 외에 고정 관리비와 전기·가스·수도 등"
+   },
+   "names": [
+    "셰어하우스 우주 (WOOZOO)",
+    "동거동락 (셰어하우스 브랜드)",
+    "보더리스 하우스",
+    "맹그로브 (코리빙 브랜드)",
+    "고방"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-06",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {
+    "movein": "찾으시나요? 지역을 알려주시면 보증금 조건에 맞는 브랜드 매물을 찾아볼게요."
+   },
+   "names": []
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-06",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {
+    "movein": "보증금이 적게 드는 셰어하우스 브랜드를 찾으신",
+    "rent": "싶다면, 셰어하우스는 보증금이 월세 1개월분 정도인 경우가 있어 초기 비용"
+   },
+   "names": [
+    "고방",
+    "셰어하우스 우주 (WOOZOO)",
+    "컴앤스테이",
+    "SharedHomies"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-06",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {
+    "japan": "u / Kiku : 넷플릭스 등 일본 영상을 보며 단어를 저장하는 방식입니다"
+   },
+   "names": [
+    "Renshuu",
+    "Lingodeer",
+    "듀오링고",
+    "JapanesePod101",
+    "WaniKani",
+    "Anki",
+    "Bunpro",
+    "Tae Kim’s Guide",
+    "NHK Easy News",
+    "Satori Reader",
+    "Language Reactor",
+    "Migaku"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-06",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {
+    "japan": "쉬운 일본어 뉴스) 특징: 일본 실제 뉴스나 흥미로운 기사를 쉬운 난이"
+   },
+   "names": [
+    "듀오링고",
+    "Lingodeer",
+    "Bunpo",
+    "Drops",
+    "Anki",
+    "Todaii Easy Japanese",
+    "HelloTalk"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-06",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {
+    "japan": "ese — 듣기·회화 보충용 : 일본 공영방송 NHK의 초급 일본어 레슨으로"
+   },
+   "names": [
+    "Lingodeer",
+    "듀오링고",
+    "Bunpo",
+    "NHK Easy Japanese"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-06",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {
+    "japan": "T N3 이상 등)과 주요 목표(일본 여행, 일상 회화, JLPT 시험 대비"
+   },
+   "names": [
+    "듀오링고",
+    "HeyJapan",
+    "Lingodeer",
+    "Renshuu",
+    "Bunpo",
+    "Todaii Easy Japanese",
+    "HelloTalk"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-06",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {
+    "japan": "어 보세요. 더노트 는 원어민과 일본 유학 경험이 있는 강사의 강의를 들으며"
+   },
+   "names": [
+    "듀오링고",
+    "더노트",
+    "틱재팬",
+    "보카톤"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-06",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "듀오링고",
+    "Busuu",
+    "Memrise",
+    "Bunpo",
+    "Renshuu",
+    "보카톤",
+    "Anki",
+    "HeyJapan",
+    "Real Kana"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-06",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "급구",
+    "알바일주",
+    "동네알바",
+    "당근알바",
+    "하우머치"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-06",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "급구",
+    "알바일주",
+    "동네알바"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-06",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-06",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바",
+    "급구",
+    "잡코리아",
+    "사람인"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-06",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바",
+    "동네알바"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-06",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근",
+    "당근알바",
+    "벼룩시장",
+    "급구",
+    "동네알바",
+    "고워크 (시니어 일자리 플랫폼)",
+    "위즈덤 (시니어 일자리 플랫폼)",
+    "사람인"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-06",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {},
+   "names": [
+    "KB손보",
+    "하나손해보험",
+    "DB손해보험",
+    "카카오페이손해보험",
+    "마이뱅크",
+    "보험다모아",
+    "한화손보(캐롯)"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-06",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {},
+   "names": [
+    "삼성화재",
+    "KB손보",
+    "DB손해보험",
+    "현대해상",
+    "토글 (보험 비교 플랫폼)"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-06",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {},
+   "names": [
+    "현대해상",
+    "삼성화재",
+    "DB손해보험",
+    "보험다모아"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-06",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {},
+   "names": [
+    "카카오페이손해보험",
+    "삼성화재",
+    "현대해상",
+    "KB손보",
+    "카카오톡"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-06",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {
+    "japan": "보장 내용, 가입 방법까지 일본 도쿄 여행 준비｜해외여행자보험 가입 전"
+   },
+   "names": [
+    "현대해상",
+    "카카오페이손해보험"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-06",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": []
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-13",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {},
+   "names": [
+    "재외동포청 워킹홀리데이인포센터"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-13",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {
+    "japan": "가 가려는 국가(호주, 캐나다, 일본, 뉴질랜드 등)와 내 성향에 맞는 곳"
+   },
+   "names": [
+    "호주퍼스트",
+    "레드제이",
+    "바른유학원",
+    "와세다유학원",
+    "유학파인더",
+    "SiS 신인수 유학원",
+    "네이버 카페"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-13",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {
+    "japan": "어느 나라로 가려는지 (예: 일본·호주·캐나다·영국)와 어학원도 다닐 생"
+   },
+   "names": [
+    "재외동포청 워킹홀리데이인포센터",
+    "edm 유학센터",
+    "종로유학원"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-13",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {
+    "japan": "가고 싶은 국가(호주, 캐나다, 일본 등)가 이미 확정되었을 때 • 현지 주"
+   },
+   "names": [
+    "edm 유학센터",
+    "유학네트",
+    "종로유학원",
+    "iBN유학",
+    "코코스유학원",
+    "바른유학원",
+    "케임브릿지유학원"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-13",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {},
+   "names": [
+    "슈퍼맨유학",
+    "비바투유학원",
+    "유학피플"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-13",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "종로유학원",
+    "유학네트",
+    "제주유학원 비전OK",
+    "캔브리티시"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-13",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {
+    "movein": "보증금이 거의 없는 셰어하우스는 무한집합 쉐어",
+    "rent": "다(강서구 화곡점, 증미역점). 월세는 목록 기준 50만~60만 원대입니다."
+   },
+   "names": [
+    "무한집합",
+    "청양군 청년 셰어하우스",
+    "한국아시아비앤티 코리빙",
+    "나비 셰어하우스",
+    "쉐어어스",
+    "동네친구 쉐어하우스"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-13",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {
+    "movein": "반적인 원룸에 비해 셰어하우스는 보증금이 적은 편이지만, 그중에서도 보증금을",
+    "rent": "지점이 보증금 100만 원 또는 월세의 1~2배 수준으로 진입 장벽이 낮습니"
+   },
+   "names": [
+    "우주 (WOOZOO 셰어하우스 브랜드)",
+    "동거동락 (셰어하우스 브랜드)",
+    "셰어원 (Share One)",
+    "청년누리"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-13",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {
+    "movein": "서울 기준으로 보면, 보증금이 아주 적은 곳부터 찾을 때는 우주(W"
+   },
+   "names": [
+    "우주 (WOOZOO 셰어하우스 브랜드)",
+    "고방",
+    "쉐어니도"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-13",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {
+    "movein": "천만 원대 목돈이 묶이지 않고, 보증금 0원~200만 원대로 바로 입주할 수",
+    "rent": "화장실을 공유하는 대신 보증금과 월세를 대폭 낮춘 가성비 브랜드입니다. -"
+   },
+   "names": [
+    "우주 (WOOZOO 셰어하우스 브랜드)",
+    "동거동락 (셰어하우스 브랜드)",
+    "보더리스 하우스",
+    "셀립",
+    "셀립 STAY",
+    "맹그로브 (코리빙 브랜드)"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-13",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {
+    "movein": "찾으시나요? 지역을 알려주시면 보증금 조건에 맞는 셰어하우스 브랜드를 찾아볼"
+   },
+   "names": []
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-13",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {
+    "movein": "보증금이 적게 드는 셰어하우스 브랜드를 찾으신",
+    "rent": "30만원에서 80만원 수준이며, 월세와 첫 달 월세를 더하는 정도의 초기 비"
+   },
+   "names": [
+    "에피소드",
+    "로컬스티치",
+    "맹그로브 (코리빙 브랜드)",
+    "위브리빙",
+    "보더리스 하우스"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-13",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {},
+   "names": [
+    "Renshuu",
+    "Nihongo Master",
+    "WaniKani",
+    "Bunpro",
+    "Anki",
+    "듀오링고",
+    "Lingodeer",
+    "Pimsleur",
+    "HelloTalk",
+    "Tandem",
+    "아이토키",
+    "preply.com"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-13",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {
+    "japan": "다. 한국어를 배우고 싶어 하는 일본인 친구를 사귀어 채팅이나 음성으로 대화"
+   },
+   "names": [
+    "듀오링고",
+    "Lingodeer",
+    "Bunpo",
+    "Renshuu",
+    "HelloTalk",
+    "YouTube",
+    "Todaii"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-13",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {},
+   "names": [
+    "Lingodeer",
+    "Bunpo",
+    "Anki",
+    "AnkiDroid 암기카드",
+    "듀오링고"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-13",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {},
+   "names": [
+    "Lingodeer",
+    "Bunpo",
+    "듀오링고",
+    "Renshuu",
+    "Anki",
+    "JPDB",
+    "링고탄",
+    "NHK WORLD-JAPAN",
+    "시라베 지쇼",
+    "미도리 (일본어 사전 앱)"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-13",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {
+    "japan": "필요합니다. 더노트 는 원어민과 일본 유학 경험이 있는 강사의 강의를 들으며"
+   },
+   "names": [
+    "듀오링고",
+    "더노트",
+    "지우회화",
+    "란가쿠"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-13",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "듀오링고",
+    "Renshuu",
+    "Anki",
+    "HeyJapan",
+    "Bunpo",
+    "Tae Kim’s Guide",
+    "HelloTalk",
+    "Pimsleur Japanese",
+    "WaniKani"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-13",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "급구",
+    "당근알바",
+    "동네알바",
+    "뉴워커"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-13",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "알바몬 제트",
+    "당근알바",
+    "동네알바",
+    "급구",
+    "사람인",
+    "잡코리아"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-13",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바",
+    "동네알바"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-13",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바",
+    "동네알바",
+    "급구",
+    "쑨"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-13",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바",
+    "해주세요",
+    "행인"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-13",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "당근알바",
+    "알바몬",
+    "알바천국",
+    "급구",
+    "벼룩시장",
+    "해주세요",
+    "동네알바",
+    "고워크 (시니어 일자리 플랫폼)",
+    "위즈덤 (시니어 일자리 플랫폼)"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-13",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {
+    "japan": "삼성화재, 현대해상, 메리츠 - 일본·동남아 단기 여행: 카카오페이, DB손"
+   },
+   "names": [
+    "삼성화재",
+    "현대해상",
+    "메리츠화재",
+    "DB손해보험",
+    "KB손보",
+    "카카오페이손해보험",
+    "마이뱅크",
+    "보험다모아"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-13",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {
+    "japan": ": 짧은 일정으로 가까운 아시아(일본, 동남아 등)를 가며, 보험료를 최대한"
+   },
+   "names": [
+    "마이뱅크",
+    "카카오페이손해보험",
+    "현대해상",
+    "삼성화재",
+    "메리츠화재",
+    "하나손해보험",
+    "캐롯손해보험",
+    "토글 (보험 비교 플랫폼)"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-13",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {
+    "longstay": "공식 상품 안내상 1일부터 365일까지 가입할 수 있고, 동반 가입 할인과"
+   },
+   "names": [
+    "삼성화재 다이렉트",
+    "DB손해보험 다이렉트",
+    "카카오페이손해보험",
+    "보험다모아"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-13",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {
+    "longstay": "6mQE_30 은 1일부터 최대 365일까지 가입할 수 있고 동반인 할인과 안전"
+   },
+   "names": [
+    "카카오페이손해보험",
+    "DB손해보험 다이렉트",
+    "트래블로버",
+    "삼성화재",
+    "현대해상",
+    "뱅크샐러드"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-13",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {},
+   "names": [
+    "삼성화재 다이렉트",
+    "현대해상",
+    "카카오페이손해보험"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-13",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "마이뱅크",
+    "카카오페이손해보험",
+    "삼성화재"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-20",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {},
+   "names": [
+    "아일랜드프레스티지유학"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-20",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {},
+   "names": [
+    "종로유학원",
+    "YBM유학센터"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-20",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {
+    "japan": "지 가려는 나라가 호주·캐나다·일본 등 어디인지 , 그리고 비자만 필요한지"
+   },
+   "names": [
+    "외교부 워킹홀리데이 인포센터",
+    "포커스유학센터",
+    "호주유학클럽"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-20",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {
+    "japan": "특정 국가의 비자 합격률(예: 일본 이유서·계획서 첨삭, 캐나다 코업 연계",
+    "fee": "아예 등록하지 않고 비자·숙소 대행만 맡기면 별도의 대행 수수료(약 10~30만 원 선)가 발생합니다. - 최소 2~3곳"
+   },
+   "names": [
+    "edm 유학센터",
+    "브레이크에듀",
+    "종로유학원",
+    "바른유학원",
+    "레드유학",
+    "호뉴컨설팅",
+    "고재팬일본유학"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-20",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {
+    "japan": "에버그린유학원을 살펴볼 만해요. 일본 은 어학원과 초기 정착 비용을 비교해"
+   },
+   "names": [
+    "슈퍼맨유학",
+    "에버그린유학원",
+    "종로유학원",
+    "edm 유학센터"
+   ]
+  },
+  {
+   "q": "agency",
+   "week": "2026-12-20",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "edm 유학센터",
+    "유학네트",
+    "슈퍼맨유학",
+    "케임브릿지유학원"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-20",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {
+    "japan": "션을 자주 여는 곳도 있습니다. 일본 쉐어하우스 가이드에서는 첫 달 월세 할",
+    "movein": "한국 국내 셰어하우스 기준으로 보증금이 낮은 곳을 찾아봤습니다. 다만 브랜드",
+    "rent": "평균 임대료는 보증금 100만원 월세 39만원으로 나타났다고 보도했습니다."
+   },
+   "names": [
+    "에피소드",
+    "로컬스티치",
+    "맹그로브 (코리빙 브랜드)",
+    "위브리빙",
+    "보더리스 하우스"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-20",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {
+    "movein": "보증금 부담을 크게 줄이고 싶을 때 이용하기",
+    "rent": "매물이 있어 선택 폭이 넓고, 월세 대비 보증금 비율이 매우 낮게 설정된"
+   },
+   "names": [
+    "셰어하우스 우주 (WOOZOO)",
+    "보더리스 하우스",
+    "셰어하우스 허브",
+    "로즈애플",
+    "코지 셰어하우스"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-20",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {
+    "movein": "서울 기준으로 보증금을 최대한 적게 내는 곳 을 우선 찾아보",
+    "rent": "계약 전에는 보증금 외에 첫 달 월세·관리비·공과금·청소비 , 그리고 퇴실"
+   },
+   "names": [
+    "1퍼센트 쉐어하우스",
+    "에브리스페이스",
+    "고방"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-20",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {
+    "fee": "~ 150만 원 지점 최다, 중개수수료 0원, 여성전용 지점 다수 역세권 가성비와",
+    "movein": "을 가장 확실하게 줄이고 싶다면 보증금이 30만~150만 원대로 책정된 직방",
+    "rent": "금 120만 원부터 시작합니다. 월세에 공과금과 와이파이가 포함되어 있고 1"
+   },
+   "names": [
+    "셰어하우스 우주 (WOOZOO)",
+    "에브리스페이스유(Every Space U)",
+    "SharedHomies",
+    "보더리스 하우스",
+    "컴앤스테이"
+   ]
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-20",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {
+    "movein": "찾으시나요? 지역을 알려주시면 보증금 조건에 맞는 브랜드 매물을 찾아볼게요."
+   },
+   "names": []
+  },
+  {
+   "q": "sharehouse",
+   "week": "2026-12-20",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {
+    "movein": "보증금이 적게 드는 셰어하우스 브랜드를 찾으신",
+    "rent": "30만원에서 80만원 수준이며, 월세는 50만원에서 120만원 선에서 관리비"
+   },
+   "names": [
+    "에피소드",
+    "로컬스티치",
+    "맹그로브 (코리빙 브랜드)",
+    "위브리빙",
+    "셰어하우스 우주 (WOOZOO)"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-20",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {
+    "japan": "화 연습에 유용하다는 평가입니다(일본 여행이나 실생활에서 바로 쓰이는 구어체"
+   },
+   "names": [
+    "Lingodeer",
+    "Bunpo",
+    "Bunpro",
+    "Anki",
+    "Flips",
+    "WaniKani",
+    "Speechling",
+    "스피킹맥스 돈버는일본어",
+    "Hanasu",
+    "HelloTalk",
+    "Pimsleur",
+    "Todaii Easy Japanese"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-20",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {
+    "japan": "교환 앱입니다. 한국어를 배우는 일본인 친구를 사귀어 실제로 대화를 나눠볼"
+   },
+   "names": [
+    "듀오링고",
+    "Lingodeer",
+    "Bunpo",
+    "Renshuu",
+    "WaniKani",
+    "Anki",
+    "HelloTalk"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-20",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {},
+   "names": [
+    "Lingodeer",
+    "Renshuu",
+    "Bunpo",
+    "Anki",
+    "AnkiDroid 암기카드",
+    "듀오링고"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-20",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {},
+   "names": [
+    "듀오링고",
+    "일단 한자",
+    "보이스튜터",
+    "Speak",
+    "Mazii (마지 일본어 사전)",
+    "파파고",
+    "Cake",
+    "Mondly",
+    "YouTube",
+    "유하다요"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-20",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {
+    "japan": "업은 무료입니다. 란가쿠: 일본 만화로 즐기는 문법과 듣기 란가쿠는"
+   },
+   "names": [
+    "듀오링고",
+    "링귀지",
+    "란가쿠",
+    "Speak",
+    "타도쿠"
+   ]
+  },
+  {
+   "q": "app",
+   "week": "2026-12-20",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "듀오링고",
+    "Busuu",
+    "Renshuu",
+    "Anki",
+    "Bunpo",
+    "HelloTalk",
+    "HeyJapan"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-20",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "급구",
+    "동네알바",
+    "당근알바",
+    "뉴워커"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-20",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바",
+    "동네알바",
+    "급구"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-20",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바",
+    "동네알바"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-20",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "동네알바",
+    "당근알바",
+    "급구",
+    "쑨"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-20",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "당근알바",
+    "급구"
+   ]
+  },
+  {
+   "q": "job",
+   "week": "2026-12-20",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "알바몬",
+    "알바천국",
+    "당근알바",
+    "사람인",
+    "급구",
+    "동네알바",
+    "벼룩시장",
+    "해주세요",
+    "고워크 (시니어 일자리 플랫폼)",
+    "위즈덤 (시니어 일자리 플랫폼)",
+    "워크넷"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-20",
+   "model": "anthropic/claude-haiku-5.5",
+   "name": "Claude",
+   "hits": {
+    "japan": "보험료가 저렴해 단기 여행이나 일본·동남아 여행에 적합하다는 평가가 많습니",
+    "longstay": "상 책임 보장 강점이 거론되며, 장기 체류나 미국 여행에 적합하다는 평가가 있습니"
+   },
+   "names": [
+    "삼성화재",
+    "메리츠화재",
+    "현대해상",
+    "DB손해보험",
+    "KB손보",
+    "카카오페이손해보험"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-20",
+   "model": "google/gemini-3.5-flash-lite",
+   "name": "Gemini",
+   "hits": {},
+   "names": [
+    "DB손해보험",
+    "현대해상",
+    "카카오페이손해보험",
+    "마이뱅크",
+    "토스",
+    "토글 (보험 비교 플랫폼)"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-20",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "hits": {
+    "longstay": "가입 할인, 안전귀국 환급, 1~365일 상품이 소개돼 있습니다. 환급·할인 조"
+   },
+   "names": [
+    "카카오페이손해보험",
+    "트래블패스365"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-20",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "hits": {
+    "japan": "니다. 여행 목적지·기간(예: 일본 3일, 북미 2주, 3개월 이상 장기)",
+    "longstay": "로 가입·청구하기 편하고, 1일~365일까지 단기·장기 모두 대응합니다. -"
+   },
+   "names": [
+    "카카오페이손해보험"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-20",
+   "model": "serpapi/naver-ai-mode",
+   "name": "네이버 AI탭",
+   "hits": {
+    "japan": "꿀팁까지 (2027 최신판) 일본 여행자보험 비교 후기, 마이뱅크 가입"
+   },
+   "names": [
+    "마이뱅크",
+    "카카오페이손해보험",
+    "캐롯손해보험"
+   ]
+  },
+  {
+   "q": "insurance",
+   "week": "2026-12-20",
+   "model": "serpapi/naver-ai-overview",
+   "name": "네이버 AI 브리핑",
+   "hits": {},
+   "names": [
+    "마이뱅크",
+    "카카오페이손해보험"
+   ]
+  }
+ ]
+}

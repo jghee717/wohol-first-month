@@ -1,0 +1,57 @@
+"use client";
+
+import data from "@/data/homes.json";
+import prefs from "@/data/prefs.json";
+import type { Range } from "@/data/costs";
+import { HOME_KO, homeTypes, type Housing } from "@/lib/calc";
+import { km, yenWon } from "@/lib/format";
+import { distanceKm } from "@/lib/geo";
+import type { Home, Place } from "@/lib/types";
+import GoTo from "./GoTo";
+import ItemMap from "./ItemMap";
+import PickList from "./PickList";
+
+const all = data as unknown as Home[];
+const r = ([lo, hi]: [number, number]): Range => ({ lo, hi });
+
+export default function Homes({ place, housing, only, fx, picked, onPick, onGo }: { place: Place; housing: Housing; only: Range | null; fx: number; picked: Home[]; onPick: (h: Home[]) => void; onGo: (pref: number) => void }) {
+  const types = homeTypes(housing), both = types.length > 1;
+  const ko = both ? "집" : HOME_KO[types[0]];
+  const kind = all.filter((h) => types.includes(h.type));
+  const pref = prefs[place.pref - 1].ko;
+  const here = kind.filter((h) => h.pref === place.pref);
+  const none = here.length > 0 && types.filter((t) => !here.some((h) => h.type === t));
+  const fits = here.filter((h) => !only || (h.rent[0] <= only.hi && h.rent[1] >= only.lo))
+    .map((h) => ({ ...h, km: distanceKm(place, h) })).sort((a, b) => a.km - b.km);
+  // 목록이 많은 현 세 곳
+  const count = (n: number) => kind.filter((h) => h.pref === n).length;
+  const most = [...new Set(kind.map((h) => h.pref))].sort((a, b) => count(b) - count(a)).slice(0, 3);
+  return (
+    <section className="block" id="homes">
+      <PickList key={`${housing}-${place.pref}-${place.lat}-${place.lng}`} title={`가까운 ${ko}`} items={fits} picked={picked.map((h) => h.id)}
+        onPick={(ids) => onPick(ids.map((id) => all.find((h) => h.id === id)!))} onClear={() => onPick([])}
+        name={(h) => h.ko ?? <span lang="ja">{h.name}</span>} side={(h) => `${h.approx ? "역 기준 " : ""}${km(h.km)}`}
+        intro={here.length > 0 && <p>체크하면 그 집의 월세와 입주비로 영수증을 다시 계산해요. 여러 곳을 체크하면 가장 싼 값부터 비싼 값까지 나와요.</p>}
+        empty={here.length > 0
+          ? <p className="empty">정한 월세에 맞는 집이 목록에 없어요. 월세 범위를 넓혀 보세요.</p>
+          : <p className="empty">{pref} {ko}{ko === "쉐어하우스" ? "는" : "은"} 아직 확인한 목록이 없어요. 아래 지도로 보기에서 찾거나, 목록이 많은 곳을 먼저 보세요.<GoTo to={most} onGo={onGo} /></p>}>
+        {(h) => (
+          <>
+            <dl>
+              {both && <div><dt>종류</dt><dd>{HOME_KO[h.type]}</dd></div>}
+              <div><dt>월세</dt><dd>{yenWon(r(h.rent), fx)}</dd></div>
+              <div><dt>관리비</dt><dd>{yenWon(r(h.common), fx)}</dd></div>
+              <div><dt>입주비</dt><dd>{yenWon(r(h.once), fx)}{h.long && ", 보증회사 이용료 별도"}</dd></div>
+              <div><dt>위치</dt><dd>{h.addr && <><span lang="ja">{h.addr}</span><br /></>}{h.st}{h.walk ? ` 걸어서 ${h.walk}분` : ""}</dd></div>
+              <div><dt>조건</dt><dd>{[h.foreign ? "외국인 입주 가능" : "외국인 입주는 문의 필요", h.furnished ? "가구 있음" : "가구 없음", h.term && `${h.term}년 계약`].filter(Boolean).join(", ")}</dd></div>
+            </dl>
+            <ItemMap q={h.approx ? `BORDERLESS HOUSE ${h.name}` : `${h.lat},${h.lng}`} title={h.ko ?? h.name} />
+            <p className="under"><a className="src" href={h.url} target="_blank" rel="noopener noreferrer">{h.by}</a> {h.checked} 확인</p>
+          </>
+        )}
+      </PickList>
+      {none && none.length > 0 && <p className="under">{pref} {none.map((t) => HOME_KO[t]).join(", ")} 목록은 아직 없어요. 아래 지도로 보기에서 찾아보세요.</p>}
+      {here.length > 0 && <p className="under">업체 공개 페이지에 적힌 방 전체의 금액이라, 지금 빈방이 있는지는 업체에서 확인하세요. {pref}의 모든 집이 아니라 {housing === "oneroom" ? "오크하우스 사이트" : "오크하우스와 보더리스 하우스"}에서 확인한 곳만 있어요.</p>}
+    </section>
+  );
+}

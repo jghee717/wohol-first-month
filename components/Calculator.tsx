@@ -1,0 +1,285 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import prefs from "@/data/prefs.json";
+import { BALANCE_PROOF_KRW, SOURCES, type SourceId } from "@/data/costs";
+import { averageRent, calculate, HOME_KO, homeTypes, moveIn, type HomeType, type Inputs, type Line } from "@/lib/calc";
+import type { AskData } from "@/lib/ask";
+import { sign, signs, span, won, yen, yenWon } from "@/lib/format";
+import { JOB_SITES } from "@/lib/jobs";
+import { placeZoom } from "@/lib/maps";
+import { startPlace as centerOf } from "@/lib/plans";
+import type { ClassRoom, Home, Place, School } from "@/lib/types";
+import LocationPicker from "./LocationPicker";
+import Jobs from "./Jobs";
+import Classes from "./Classes";
+import Homes from "./Homes";
+import Schools from "./Schools";
+import DualRange from "./DualRange";
+import AiPicks from "./AiPicks";
+import MapView from "./MapView";
+import Todo from "./Todo";
+
+const TABS = [{ id: "home", ko: "집 구하기" }, { id: "study", ko: "교육" }, { id: "work", ko: "일자리" }, { id: "todo", ko: "할 일" }] as const;
+const NONE = "데이터 없음";
+type TabId = (typeof TABS)[number]["id"];
+
+type Props = { initial: Inputs; fx: { rate: number; date: string; live: boolean }; startPlace: Place; ask: AskData | null; askMessage: string | null };
+
+export function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { v: T; t: string }[]; onChange: (v: T) => void }) {
+  return (
+    <fieldset className="choice">
+      <legend>{label}</legend>
+      <div className="opts">
+        {options.map((o) => (
+          <button key={String(o.v)} type="button" aria-pressed={o.v === value} onClick={() => onChange(o.v)}>{o.t}</button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+const Src = ({ ids }: { ids: SourceId[] }) => (
+  <>{ids.map((id) => <a key={id} className="src" href={SOURCES[id].url} target="_blank" rel="noopener noreferrer">{SOURCES[id].name}</a>)}</>
+);
+
+function Row({ l }: { l: Line }) {
+  return (
+    <li className={l.krw ? "row" : "row off"}>
+      <span className="k">{l.label}</span>
+      <span className="v">{l.text ?? (l.jpy ? yen(l.jpy) : l.krw ? signs(l.krw) : NONE)}{!l.text && l.jpy && l.krw && <small>({signs(l.krw)})</small>}</span>
+      {(l.note || l.sources.length > 0) && <span className="note">{l.note ? `${l.note} ` : ""}<Src ids={l.sources} /></span>}
+    </li>
+  );
+}
+
+export default function Calculator({ initial, fx, startPlace, ask, askMessage }: Props) {
+  const [inp, setInp] = useState(initial);
+  const [place, setPlace] = useState<Place>(startPlace);
+  const [homes, setHomes] = useState<Home[]>([]);
+  const [classes, setClasses] = useState<ClassRoom[]>([]);
+  const [schools, setSchools] = useState<School[]>([]);
+  const [copied, setCopied] = useState<"" | "ok" | "manual">("");
+  const [tab, setTab] = useState<TabId>("home");
+  const top = useRef<HTMLDivElement>(null);
+  const manual = useRef<HTMLTextAreaElement>(null);
+  const r = useMemo(() => calculate({ ...inp, homes, classes, schools }, fx.rate), [inp, homes, classes, schools, fx.rate]);
+  // 월세 막대는 체크한 집과 상관없이 직접 정한 범위나 지역 평균을 보여 준다
+  const bar = inp.rent ?? { lo: r.average.lo, hi: r.average.hi };
+  const noBar = inp.housing === "oneroom" && !inp.rent && !r.average.found;
+  const pref = prefs[inp.pref - 1];
+  const tot = (x: Line["krw"]) => (x && !r.noRent ? won(x) : NONE);
+  const houseKo = r.types.map((t) => HOME_KO[t]).join("·");
+  const chosen = homeTypes(inp.housing);
+  // 적어도 한 종류는 남긴다
+  const toggleHome = (t: HomeType) => {
+    const next = (["share", "oneroom"] as const).filter((x) => (x === t ? !chosen.includes(x) : chosen.includes(x)));
+    if (!next.length) return;
+    setCopied(""); setHomes(homes.filter((h) => next.includes(h.type)));
+    setInp((p) => ({ ...p, housing: next.length > 1 ? "both" : next[0], rent: null }));
+  };
+  const where = `${pref.ko}${place.city ? ` ${place.ko ?? place.ja}` : ""}`;
+  const set = <K extends keyof Inputs>(k: K, v: Inputs[K]) => { setInp((p) => ({ ...p, [k]: v })); setCopied(""); };
+  const pick = (p: Place) => { setPlace(p); setCopied(""); if (p.pref !== inp.pref) { setHomes([]); setClasses([]); setSchools([]); } setInp((v) => ({ ...v, pref: p.pref, rent: v.pref === p.pref ? v.rent : null })); };
+
+  const go = (pref: number) => pick(centerOf(pref));
+  const total = (l: Line) => `- ${l.label}: ${l.text ?? (l.jpy ? yenWon(l.jpy, fx.rate) : l.krw ? signs(l.krw) : NONE)}`;
+  const text = [
+    `[워홀 첫 달] ${where} ${houseKo}, 추정`,
+    `초기 자금: ${tot(r.initialKrw)}`, ...(r.split ?? []).map((x) => `- ${HOME_KO[x.type]}: ${won(x.krw)}`),
+    "", `입주할 때 한 번: ${tot(r.move.krw)}`, ...r.move.lines.map(total),
+    "", `첫 달 월세와 생활비: ${tot(r.monthlyKrw)}`, ...r.monthly.map(total),
+    ...(homes.length ? ["", "체크한 집", ...homes.map((h) => `- ${h.ko ?? h.name}: ${h.url}`)] : []),
+    ...(r.study.lines.length ? ["", `교육비: ${won(r.study.krw)}`, ...r.study.lines.map(total)] : []),
+    "", `출발 전: ${won(r.beforeKrw)}`, ...r.before.map(total),
+    "", `생활비를 벌려면: ${r.noRent ? NONE : `주 ${span(r.hours, "시간")}`} (최저임금 ${r.wage.yen.toLocaleString()}엔, 세전)`,
+    `항공권 별도. 환율 100엔=${Math.round(fx.rate * 100)}원 (${fx.date})`,
+  ].join("\n");
+
+  async function copy() {
+    try { await navigator.clipboard.writeText(text); setCopied("ok"); }
+    catch { setCopied("manual"); }
+  }
+  // 인쇄 창에서 PDF로 저장한다. 파일 이름은 페이지 제목을 따라가서 잠깐 바꾼다
+  function savePdf() {
+    const before = document.title;
+    document.title = `워홀 첫 달 영수증 ${where} ${houseKo}`;
+    window.addEventListener("afterprint", () => { document.title = before; }, { once: true });
+    window.print();
+  }
+  // 주소 끝의 #study 처럼 탭을 바로 열 수 있다
+  useEffect(() => {
+    const read = () => { const t = TABS.find((x) => `#${x.id}` === location.hash); if (t) setTab(t.id); };
+    queueMicrotask(read);
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+  function open(id: TabId) {
+    setTab(id);
+    history.replaceState(null, "", `#${id}`);
+    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView();
+  }
+  useEffect(() => { if (copied === "manual") manual.current?.select(); }, [copied]);
+
+  return (
+    <>
+      <div className="desk">
+        <div className="left">
+          <section className="form" aria-label="위치"><LocationPicker place={place} onPick={pick} /></section>
+          <div ref={top} className="anchor" />
+          <div className="tabs" role="tablist" aria-label="메뉴">
+            {TABS.map((t, i) => (
+              <button key={t.id} id={`tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls={`panel-${t.id}`} tabIndex={tab === t.id ? 0 : -1}
+                onClick={() => open(t.id)}
+                onKeyDown={(e) => {
+                  const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? TABS.length - 1 : 0;
+                  if (!step) return;
+                  e.preventDefault();
+                  const next = TABS[(i + step) % TABS.length].id;
+                  open(next);
+                  document.getElementById(`tab-${next}`)?.focus();
+                }}>{t.ko}</button>
+            ))}
+          </div>
+
+          <div className="panel" role="tabpanel" id="panel-home" aria-labelledby="tab-home" hidden={tab !== "home"}>
+            <AiPicks data={ask} message={askMessage} id="sharehouse" start title="AI가 추천한 일본 쉐어하우스" next="집마다의 월세와 위치는 아래 목록에서 볼 수 있어요." />
+            <section className="block">
+              <fieldset className="choice">
+                <legend>집 종류 <small className="hint">둘 다 고를 수 있어요</small></legend>
+                <div className="opts kinds">
+                  {(["share", "oneroom"] as const).map((t) => (
+                    <label key={t}><input type="checkbox" checked={chosen.includes(t)} onChange={() => toggleHome(t)} />{HOME_KO[t]}</label>
+                  ))}
+                </div>
+              </fieldset>
+              <DualRange label="월세" min={10_000} max={200_000} step={1_000} value={bar} onChange={(v) => { setHomes([]); set("rent", v); }} format={(n) => `${n.toLocaleString()}엔`}>
+                {noBar ? <p className="picked">데이터 없음</p> : <p className="picked two">
+                  <span>최소 <b>{yen({ lo: bar.lo, hi: bar.lo })}</b> ({sign(bar.lo * fx.rate)})</span>
+                  <span>최대 <b>{yen({ lo: bar.hi, hi: bar.hi })}</b> ({sign(bar.hi * fx.rate)})</span>
+                </p>}
+              </DualRange>
+              <p className="under">{homes.length > 0 ? <>지금은 체크한 집 {homes.length}곳의 월세로 계산하고 있어요. 막대를 옮기면 체크가 풀려요.</> : inp.rent ? <button type="button" className="txt" onClick={() => set("rent", null)}>{r.average.found || inp.housing !== "oneroom" ? "이 지역 평균으로 되돌리기" : "정한 월세 지우기"}</button> : r.noRent ? `${pref.ko} 원룸 평균 월세 자료가 없어요. 막대를 옮겨 월세를 직접 정하면 계산해 드려요.` : "처음 값은 이 지역 평균이에요. 원하는 범위로 옮기면 영수증과 아래 목록이 바뀌어요."}</p>
+            </section>
+            <Homes place={place} housing={inp.housing} only={inp.rent} onGo={go} fx={fx.rate} picked={homes} onPick={(h) => { setHomes(h); setCopied(""); }} />
+            <section className="block">
+              <h2>{pref.ko} 평균 집값</h2>
+              {(["share", "oneroom"] as const).map((h) => {
+                const avg = averageRent(inp.pref, h);
+                const fee = moveIn(h, avg, fx.rate).krw;
+                return (
+                  <div key={h} className="price">
+                    <h3>{HOME_KO[h]}</h3>
+                    {avg.found ? (
+                      <ul>
+                        <Row l={{ label: "월세", jpy: avg, krw: { lo: avg.lo * fx.rate, hi: avg.hi * fx.rate }, sources: avg.sources, note: avg.note }} />
+                        <Row l={{ label: "입주할 때 한 번", jpy: { lo: fee.lo / fx.rate, hi: fee.hi / fx.rate }, krw: fee, sources: [] }} />
+                      </ul>
+                    ) : h === "oneroom" ? <p>데이터 없음</p>
+                      : <p className="under">{pref.ko} 쉐어하우스 월세는 찾은 자료가 없어요. 영수증에는 {avg.note}인 월 {yenWon(avg, fx.rate)}을 넣었어요. <Src ids={avg.sources} /></p>}
+                  </div>
+                );
+              })}
+              <p className="under">추정이에요. 쉐어하우스는 가구가 있는 곳이 많고, 원룸은 가구와 가전을 따로 사야 해요. <Src ids={["roomFee"]} /></p>
+              {chosen.map((t) => (
+                <MapView key={t} what={t === "share" ? "シェアハウス" : "賃貸 不動産"} title={`${place.ko ?? place.ja} ${t === "share" ? "쉐어하우스" : "부동산"}`} place={place} zoom={placeZoom(place)}
+                  button={chosen.length > 1 ? `${HOME_KO[t]} 지도로 보기` : undefined}
+                  note={t === "share" ? ". 구글에 등록된 곳만 나와요. 빈방과 월세는 각 업체에서 확인하세요." : ". 구글에는 빈방이 나오지 않아서, 원룸을 소개하는 부동산을 보여 드려요."} />
+              ))}
+            </section>
+          </div>
+
+          <div className="panel" role="tabpanel" id="panel-study" aria-labelledby="tab-study" hidden={tab !== "study"}>
+            <AiPicks data={ask} message={askMessage} id="app" title="AI가 추천한 일본어 공부 앱" next="직접 만나 배우고 싶다면 아래 지역 일본어교실을 보세요." />
+            <Classes place={place} onGo={go} fx={fx.rate} picked={classes} onPick={(c) => { setClasses(c); setCopied(""); }} />
+            <Schools place={place} onGo={go} fx={fx.rate} picked={schools} onPick={(x) => { setSchools(x); setCopied(""); }}>
+            {r.city && (
+              <>
+                <h3 className="sub">단기과정으로 다니면</h3>
+                <p>{r.city.ko} 단기과정 학비는 한 학기(약 3개월)에 {yenWon(r.city.school, fx.rate)}이에요. 지역 교실에 다니면 그만큼 아낄 수 있지만, 주 1~2회라 수업 시간은 훨씬 적어요.</p>
+                <p className="under">{r.city.schoolNote} <Src ids={r.city.schoolSources} /></p>
+              </>
+            )}
+            </Schools>
+          </div>
+
+          <div className="panel" role="tabpanel" id="panel-work" aria-labelledby="tab-work" hidden={tab !== "work"}>
+            <AiPicks data={ask} message={askMessage} id="job" title="AI가 추천한 알바 앱, 일본에서도 될까" next="일본 일자리는 이 사이트에서 찾으세요." sites={JOB_SITES} />
+            <section className="block">
+              <h2>{r.noRent ? "생활비를 벌려면 몇 시간 일할까" : `생활비를 벌려면 주 ${span(r.hours, "시간")} (세전)`}</h2>
+              <p>{pref.ko} 최저임금은 시간당 {r.wage.yen.toLocaleString()}엔({sign(r.wage.yen * fx.rate)})이에요. <Src ids={["wage"]} /></p>
+              {r.noRent ? <p className="under">데이터 없음. 집 구하기에서 원룸 월세를 직접 정하면 계산해 드려요.</p> : <p className="under">월세를 넣은 한 달 생활비 {yenWon(r.monthlyJpy, fx.rate)}을 버는 데 필요한 시간이에요. 세금을 떼기 전 기준이에요. 일본 세법에서 비거주자로 보면 20.42%를 떼서 주 {span(r.hoursTaxed, "시간")}으로 늘어요. 일본에 주소가 있거나 1년 이상 살면 거주자라 세금이 달라요. 조세조약에 따라서도 달라질 수 있어요. <Src ids={["tax", "resident"]} /></p>}
+            </section>
+            <Jobs place={place} />
+          </div>
+
+          <div className="panel" role="tabpanel" id="panel-todo" aria-labelledby="tab-todo" hidden={tab !== "todo"}>
+            <AiPicks data={ask} message={askMessage} id="agency" title="AI가 추천한 곳 중 일본 워홀을 돕는 곳" next="직접 신청할 때와 맡길 때의 비용은 맨 아래에서 비교할 수 있어요." />
+            <Todo place={place} />
+            <section className="block">
+        <h2>비자 신청을 유학원에 맡기면 {won(r.agencyDiff).replace("약 ", "")} 더 들어요</h2>
+          <Choice label="비자 신청 준비" value={inp.agency ? 1 : 0} onChange={(v) => set("agency", v === 1)} options={[{ v: 0, t: "직접 준비" }, { v: 1, t: "유학원 대행" }]} />
+        <table>
+          <thead><tr><th scope="col">비자 신청 준비</th><th scope="col">비용</th><th scope="col">들어 있는 것</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">직접 준비 + 지정 여행사 접수</th><td>약 5만 원</td><td>대사관이 지정한 여행사에 내는 신청비. 서류는 직접 작성</td></tr>
+            <tr><th scope="row">유학원 대행</th><td>12만~15만 원</td><td>같은 신청비 + 서류 안내·첨삭·번역</td></tr>
+          </tbody>
+        </table>
+        <p className="under">유학원 한 곳의 2027년 1분기 공개 가격이에요. 어학원 등록을 조건으로 대행비를 빼 주는 곳도 있을 수 있으니 상담 때 물어보세요. 개인은 대사관 창구에 직접 낼 수 없어 신청비는 양쪽 모두 들어요. <Src ids={["agency", "whic"]} /></p>
+            </section>
+          </div>
+        </div>
+
+        <section className="receipt" aria-label="계산 결과">
+          <header>
+            <h2>워홀 첫 달 영수증</h2>
+            <p>{pref.ko} · {houseKo}</p>
+          </header>
+          <div className="total" aria-live="polite">
+            <span>초기 자금 <em>추정</em></span>
+            <strong>{tot(r.initialKrw)}</strong>
+          </div>
+          {r.split && <ul>{r.split.map((x) => <li key={x.type} className="row"><span className="k">{HOME_KO[x.type]}{x.type === "share" ? "라면" : "이라면"}</span><span className="v">{won(x.krw)}</span></li>)}</ul>}
+          {r.roomMissing && <p className="under">{pref.ko} 원룸은 월세 자료가 없어 쉐어하우스만 계산했어요. 월세를 직접 정하면 원룸도 계산해 드려요.</p>}
+          <p className="under">
+            잔고증명 약 280만 원은 비자를 신청할 때 보여 주는 돈이고, 초기 자금은 실제로 쓰는 돈이에요. <Src ids={["whic"]} />{" "}
+            {r.noRent ? "원룸 월세 자료가 없어 초기 자금을 계산하지 않았어요. 집 구하기에서 월세를 정하면 계산해 드려요." : r.initialKrw.hi <= BALANCE_PROOF_KRW ? "여기 넣은 항목만 보면 280만 원보다 적어요. 항공권, 통신비, 가구는 따로 들어요." : r.initialKrw.lo > BALANCE_PROOF_KRW ? "여기 넣은 항목만으로도 280만 원보다 많이 들어요." : "여기 넣은 항목만으로 280만 원을 넘을 수도 있어요."}
+          </p>
+
+          <h3>입주할 때 한 번 <b>{tot(r.move.krw)}</b></h3>
+          <p className="under">{r.split ? "쉐어하우스와 원룸 중 한 곳에 들어가는 것으로 계산해요." : homes.length ? "체크한 집의 업체가 안내한 금액이에요." : r.types[0] === "share" ? "등록비와 청소비가 포함되어 있어요." : "보증금, 사례금, 수수료, 열쇠 교환비가 포함되어 있어요. 청소비는 보통 보증금에서 빼요."}</p>
+          <ul>{r.move.lines.map((l) => <Row key={l.label} l={l} />)}</ul>
+          <h3>첫 달 월세와 생활비 <b>{tot(r.monthlyKrw)}</b></h3>
+          <ul>{r.monthly.map((l) => <Row key={l.label} l={l} />)}</ul>
+          {r.study.lines.length > 0 && <>
+            <h3>교육비 <b>{won(r.study.krw)}</b></h3>
+            <ul>{r.study.lines.map((l) => <Row key={l.label} l={l} />)}</ul>
+          </>}
+          <h3>출발 전 <b>{won(r.beforeKrw)}</b></h3>
+          <ul>{r.before.map((l) => <Row key={l.label} l={l} />)}</ul>
+
+          <dl className="facts">
+            <div><dt>생활비를 벌려면</dt><dd>{r.noRent ? NONE : `주 ${span(r.hours, "시간")} (세전)`}</dd></div>
+          </dl>
+          {!r.detailed && <p className="warn">{r.average.found || inp.rent || r.noRent ? "월세 말고는 " : ""}{r.area.ko} 지역 평균으로 어림잡은 값이에요. 국민건강보험은 자료가 없어 뺐으니 실제로는 더 들어요.</p>}
+          <p className="under">항공권, 통신비, 가구는 따로예요. 환율은 100엔 = {Math.round(fx.rate * 100)}원 ({fx.date}{fx.live ? "" : " 기준 환율, 실시간 환율을 못 받았어요"}). <Src ids={["fx"]} /></p>
+
+          {homes.length > 0 && <div className="paper"><h3>체크한 집</h3><ul>{homes.map((h) => <li key={h.url}>{h.ko ?? h.name}<br />{h.url}</li>)}</ul></div>}
+          <div className="save">
+            <button type="button" className="main" onClick={copy}>{copied === "ok" ? "복사했어요" : "텍스트로 복사"}</button>
+            <button type="button" className="main line" onClick={savePdf}>PDF로 저장</button>
+          </div>
+          <p className="under tip">PDF는 인쇄 창이 열리면 프린터에서 “PDF로 저장”을 고르세요.</p>
+          {copied === "manual" && <><p className="under">자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 주세요.</p><textarea ref={manual} readOnly value={text} rows={9} /></>}
+        </section>
+      </div>
+
+      <div className="bar">
+        <span>초기 자금<b>{tot(r.initialKrw)}</b></span>
+        <span>한 달<b>{tot(r.monthlyKrw)}</b></span>
+        <button type="button" onClick={copy}>{copied === "ok" ? "복사했어요" : "복사"}</button>
+      </div>
+    </>
+  );
+}
