@@ -206,7 +206,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
           <div className="panel" role="tabpanel" id="panel-work" aria-labelledby="tab-work" hidden={tab !== "work"}>
             <AiPicks data={ask} message={askMessage} id="job" title="AI가 추천한 알바 앱, 일본에서도 될까" next="일본 일자리는 이 사이트에서 찾으세요." sites={JOB_SITES} />
             <section className="block">
-              <h2>{r.noRent ? "생활비를 벌려면 몇 시간 일할까" : `생활비를 벌려면 주 ${span(r.hours, "시간")} (세전)`}</h2>
+              <h2>{r.noRent ? "생활비를 벌려면 몇 시간 일할까" : <>생활비를 벌려면 <span className="nw">{`주 ${span(r.hours, "시간")}`}</span> (세전)</>}</h2>
               <p>{pref.ko} 최저임금은 시간당 {r.wage.yen.toLocaleString()}엔({sign(r.wage.yen * fx.rate)})이에요. <Src ids={["wage"]} /></p>
               {r.noRent ? <p className="under">데이터 없음. 집 구하기에서 원룸 월세를 직접 정하면 계산해 드려요.</p> : <p className="under">월세를 넣은 한 달 생활비 {yenWon(r.monthlyJpy, fx.rate)}을 버는 데 필요한 시간이에요. 세금을 떼기 전 기준이에요. 일본 세법에서 비거주자로 보면 20.42%를 떼서 주 {span(r.hoursTaxed, "시간")}으로 늘어요. 일본에 주소가 있거나 1년 이상 살면 거주자라 세금이 달라요. 조세조약에 따라서도 달라질 수 있어요. <Src ids={["tax", "resident"]} /></p>}
             </section>

@@ -84,6 +84,7 @@ textarea { width:100%; margin-top:8px; padding:10px; border:1px solid var(--ink)
 table { width:100%; border-collapse:collapse; margin-top:14px; font-size:15px; }
 th,td { text-align:left; vertical-align:top; padding:10px 8px 10px 0; border-bottom:1px dashed var(--ink); font-weight:400; }
 thead th { font-size:14px; color:var(--sub); } tbody th { font-weight:600; } td:not(:last-child),td:has(small) { font-family:var(--n); font-weight:700; }
+.byai th,.byai td { overflow-wrap:break-word; } .nw { white-space:nowrap; }
 .save { margin-top:16px; } .save b { font-family:var(--n); color:var(--red); }
 .words { margin-top:18px; font-size:15px; } .words span { font-family:var(--n); }
 .links { margin-top:10px; } .links li { border-bottom:1px dashed var(--ink); padding:6px 0 10px; }
