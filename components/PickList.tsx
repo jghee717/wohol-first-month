@@ -6,11 +6,11 @@ const SIZES = [10, 30, 50];
 type Item = { id: string };
 type Props<T extends Item> = {
   title: string; unit?: string; items: T[]; picked?: string[]; onPick?: (ids: string[]) => void; onClear?: () => void;
-  name: (t: T) => React.ReactNode; side: (t: T) => string; children: (t: T) => React.ReactNode; intro?: React.ReactNode; empty: React.ReactNode;
+  name: (t: T) => React.ReactNode; /** 이름 아래 한 줄 */ sub: (t: T) => React.ReactNode; /** 크게 보일 금액 */ cost?: (t: T) => React.ReactNode; /** 오른쪽 그림 */ pic?: (t: T) => React.ReactNode; children: (t: T) => React.ReactNode; intro?: React.ReactNode; empty: React.ReactNode;
 };
 
 /** 10·30·50개씩 나눠 보는 목록. onPick을 주면 체크해서 영수증에 넣을 수 있다 */
-export default function PickList<T extends Item>({ title, unit = "곳", items, picked = [], onPick, onClear, name, side, children, intro, empty }: Props<T>) {
+export default function PickList<T extends Item>({ title, unit = "곳", items, picked = [], onPick, onClear, name, sub, cost, pic, children, intro, empty }: Props<T>) {
   const [size, setSize] = useState(SIZES[0]);
   const [page, setPage] = useState(0);
   const top = useRef<HTMLDivElement>(null);
@@ -39,7 +39,9 @@ export default function PickList<T extends Item>({ title, unit = "곳", items, p
               return (
                 <li key={t.id} className={on ? "on" : undefined}>
                   <h3>{onPick ? <label><input type="checkbox" checked={on} onChange={() => onPick(on ? picked.filter((x) => x !== t.id) : [...picked, t.id])} /><span>{name(t)}</span></label> : name(t)}</h3>
-                  <span className="dist">{side(t)}</span>
+                  <p className="sub1">{sub(t)}</p>
+                  {cost && <p className="cost">{cost(t)}</p>}
+                  {pic && <div className="pic">{pic(t)}</div>}
                   {children(t)}
                 </li>
               );

@@ -17,7 +17,10 @@ function readLast(): Place | null {
   } catch { return null; }
 }
 
-export default function LocationPicker({ place, onPick }: { place: Place; onPick: (p: Place) => void }) {
+const QUICK = [13, 27, 40, 26, 14, 1];
+
+/** restore는 지난번 위치를 이어서 열지, onDone은 마지막까지 골랐을 때 */
+export default function LocationPicker({ place, onPick, restore = true, onDone }: { place: Place; onPick: (p: Place) => void; restore?: boolean; onDone?: () => void }) {
   const id = useId();
   // 고른 곳은 바깥에서 바뀔 수도 있어(목록의 바로가기) 따로 저장하지 않는다
   const pref = place.pref, city = place.city ?? "";
@@ -38,7 +41,7 @@ export default function LocationPicker({ place, onPick }: { place: Place; onPick
 
   // 마지막 위치를 이어서 연다. 도시별 페이지에서는 그 도시를 유지한다
   useEffect(() => {
-    if (restored.current) return;
+    if (!restore || restored.current) return;
     restored.current = true;
     // 서버가 그린 첫 화면과 맞춘 뒤에 바꾼다
     queueMicrotask(() => {
@@ -125,7 +128,7 @@ export default function LocationPicker({ place, onPick }: { place: Place; onPick
             if (!found?.length || e.nativeEvent.isComposing) return;
             if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => (a + 1) % found.length); }
             else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => (a <= 0 ? found.length : a) - 1); }
-            else if (e.key === "Enter") { e.preventDefault(); choose(found[Math.max(0, active)]); }
+            else if (e.key === "Enter") { e.preventDefault(); choose(found[Math.max(0, active)]); onDone?.(); }
             else if (e.key === "Escape") { setQ(""); setFound(null); }
           }} />
         {open && (
@@ -136,13 +139,16 @@ export default function LocationPicker({ place, onPick }: { place: Place; onPick
             {state !== "error" && found && !found.length && <p>찾는 곳이 없어요. 역 이름이나 우편번호 7자리로 찾아보세요.</p>}
             <ul id={`${id}l`} role="listbox" aria-label="검색 결과">
               {state !== "error" && found?.map((p, i) => (
-                <li key={`${p.kind}${p.city}${p.ja}${p.lat}`} id={`${id}o${i}`} role="option" aria-selected={i === active} onClick={() => choose(p)}>
+                <li key={`${p.kind}${p.city}${p.ja}${p.lat}`} id={`${id}o${i}`} role="option" aria-selected={i === active} onClick={() => { choose(p); onDone?.(); }}>
                   <b>{nameOf(p)}</b><small>{KIND[p.kind]} · {p.area}</small>
                 </li>
               ))}
             </ul>
           </div>
         )}
+      </div>
+      <div className="opts cities" role="group" aria-label="많이 가는 곳">
+        {QUICK.map((n) => <button key={n} type="button" aria-pressed={pref === n} onClick={() => onPref(n)}>{prefs[n - 1].ko}</button>)}
       </div>
       <div className="quick">
         <button type="button" onClick={locate}>현재 위치 쓰기</button>

@@ -4,14 +4,16 @@ import { useState } from "react";
 import data from "@/data/classes.json";
 import prefs from "@/data/prefs.json";
 import { SOURCES, cityByPref } from "@/data/costs";
-import { km, withWon } from "@/lib/format";
+import { away, km, withWon } from "@/lib/format";
 import { distanceKm } from "@/lib/geo";
 import type { ClassRoom, Place } from "@/lib/types";
 import { classFee } from "@/lib/picked";
+import Fold from "./Fold";
 import DualRange, { DISTANCE, kmText } from "./DualRange";
 import GoTo from "./GoTo";
 import ItemMap from "./ItemMap";
 import PickList from "./PickList";
+import Week from "./Week";
 
 const all = data as ClassRoom[];
 const LIST = {
@@ -35,30 +37,31 @@ export default function Classes({ place, fx, picked, onPick, onGo }: { place: Pl
     <section className="block" id="classes">
       <PickList key={`${place.pref}-${place.lat}-${place.lng}-${dist.lo}-${dist.hi}`} title="가까운 지역 일본어교실" items={within} picked={picked.map((c) => c.id)}
         onPick={(ids) => onPick(ids.map((id) => all.find((c) => c.id === id)!))} onClear={() => onPick([])}
-        name={(c) => <span lang="ja">{c.name}</span>} side={(c) => `${c.approx ? "역 기준 " : ""}${km(c.km)}`}
+        name={(c) => <span lang="ja">{c.name}</span>} sub={(c) => <>{c.station.replace(/ \(지도상.*\)$/, "")}, {away(c.km, c.approx)}</>}
+        cost={(c) => <b className="txt-cost">{classFee(c).jpy ? withWon(c.fee, fx) : "요금 표기 없음"}</b>}
+        pic={(c) => <Week when={c.when} />}
         intro={<>
           <p>지자체와 국제교류협회가 안내하는 자원봉사 교실이에요. 무료이거나 회당 몇백 엔이에요. 체크하면 요금이 영수증에 들어가요.</p>
           {city?.slug === "osaka" && (
             <p className="warn"><b>오사카시가 직접 운영하는 교실은 워홀로 참가할 수 없어요.</b> 시 안내에 여행과 워킹홀리데이는 참가할 수 없다고 적혀 있어서 목록에서 뺐어요. 아래는 다른 단체가 운영하는 교실이에요. <a className="src" href={SOURCES.classOsakaCity.url} target="_blank" rel="noopener noreferrer">오사카시 교육위원회</a></p>
           )}
-          {city && <DualRange label="거리" {...DISTANCE} value={dist} onChange={setDist} format={kmText}>
-            <p className="picked"><b>{kmText(dist.lo)}</b>부터 <b>{upto}</b>까지</p>
-          </DualRange>}
+          {city && <Fold label="거리" value={`${kmText(dist.lo)}부터 ${upto}까지`}>
+            <DualRange label="거리" {...DISTANCE} value={dist} onChange={setDist} format={kmText} />
+          </Fold>}
         </>}
         empty={city
           ? <p className="empty">이 거리에는 확인한 교실이 없어요.{sorted[0] ? ` 가장 가까운 곳은 ${sorted[0].name}, ${km(sorted[0].km)} 떨어져 있어요.` : ""} 아래 공식 목록에는 더 많은 교실이 있어요.</p>
           : <p className="empty">{prefs[place.pref - 1].ko}의 교실은 아직 확인하지 못했어요. <a href={`https://www.google.com/maps/search/${encodeURIComponent(`${place.ja} 日本語教室 国際交流協会`)}`} target="_blank" rel="noopener noreferrer">지도에서 국제교류협회 교실 찾기</a><GoTo to={[13, 27, 40]} onGo={onGo} /></p>}>
         {(c) => (
           <>
-            <dl>
-              <div><dt>내용</dt><dd>{c.learn}</dd></div>
-              <div><dt>시간</dt><dd>{c.when}</dd></div>
-              <div><dt>비용</dt><dd>{classFee(c).jpy ? withWon(c.fee, fx) : "공식 목록에 표기 없음"}</dd></div>
+            <p className="what">{c.when}<br />{c.learn}</p>
+            <ItemMap q={c.address ?? `${c.place} ${prefs[c.city === "tokyo" ? 12 : c.city === "osaka" ? 26 : 39].ja}`} title={c.name} detail={<dl>
               <div><dt>장소</dt><dd><span lang="ja">{c.place}</span><br />{c.station}</dd></div>
               <div><dt>조건</dt><dd>{c.cond}</dd></div>
-            </dl>
-            <ItemMap q={c.address ?? `${c.place} ${prefs[c.city === "tokyo" ? 12 : c.city === "osaka" ? 26 : 39].ja}`} title={c.name} />
-            <p className="under"><a className="src" href={c.url} target="_blank" rel="noopener noreferrer">공식 안내</a> {c.checked} 확인</p>
+              <div><dt>확인</dt><dd>{c.checked}</dd></div>
+            </dl>}>
+              <a href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`${c.name} 공식 안내`}>공식 안내</a>
+            </ItemMap>
           </>
         )}
       </PickList>

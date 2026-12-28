@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import prefs from "@/data/prefs.json";
 import wages from "@/data/wages.json";
 import { SOURCES } from "@/data/costs";
-import { km, yenWon } from "@/lib/format";
+import { away, km, signs, yen } from "@/lib/format";
 import { distanceKm } from "@/lib/geo";
 import { JOB_TYPES, jobLinks, matchTypes, postingUrl, zoomFor, type JobType } from "@/lib/jobs";
 import type { Place, Posting } from "@/lib/types";
+import Fold from "./Fold";
 import DualRange, { DISTANCE, kmText } from "./DualRange";
 import ItemMap from "./ItemMap";
 import MapView from "./MapView";
@@ -44,38 +45,36 @@ export default function Jobs({ place, fx, on }: { place: Place; fx: number; on: 
   return (
     <section className="block" id="jobs">
       <h2>{place.ko ?? place.ja} 주변 일자리 찾기</h2>
-      <DualRange label="거리" {...DISTANCE} value={dist} onChange={setDist} format={kmText}>
-        <p className="picked"><b>{kmText(dist.lo)}</b>부터 <b>{far ? `${DISTANCE.max}km 넘게` : kmText(dist.hi)}</b>까지</p>
-      </DualRange>
       <fieldset className="choice">
         <legend>업종 <small className="hint">여러 개 고를 수 있어요</small></legend>
-        <div className="opts kinds">
+        <div className="opts kinds chips">
+          <label><input type="checkbox" checked={!types.length} onChange={() => setTypes([])} />상관없음</label>
           {JOB_TYPES.map((t) => (
             <label key={t.id}><input type="checkbox" checked={types.includes(t.id)} onChange={() => setTypes(types.includes(t.id) ? types.filter((x) => x !== t.id) : [...types, t.id])} />{t.ko}</label>
           ))}
-          <label><input type="checkbox" checked={!types.length} onChange={() => setTypes([])} />상관없음</label>
         </div>
       </fieldset>
+      <Fold label="거리" value={`${kmText(dist.lo)}부터 ${far ? `${DISTANCE.max}km 넘게` : kmText(dist.hi)}까지`}>
+        <DualRange label="거리" {...DISTANCE} value={dist} onChange={setDist} format={kmText} />
+      </Fold>
 
       {!ready && <p className="empty" role="status">{pref} 공고를 불러오고 있어요.</p>}
       {ready && !data && <p className="empty" role="alert">공고를 불러오지 못했어요. <button type="button" className="txt" onClick={() => setRetry((n) => n + 1)}>다시 시도</button></p>}
       {data && (
         <PickList key={`${place.lat}-${place.lng}-${types.join()}-${dist.lo}-${dist.hi}`} title="가까운 아르바이트 공고" unit="건" items={list}
-          name={(j) => <a href={postingUrl(j.id)} target="_blank" rel="noopener noreferrer">{j.title}</a>} side={(j) => `${j.st ? "역" : "시"} 기준 ${km(j.km)}`}
+          name={(j) => <a href={postingUrl(j.id)} target="_blank" rel="noopener noreferrer">{j.title}</a>} sub={(j) => <><span lang="ja">{j.org}</span><br />{j.st ? `${j.st}${j.min ? ` ${j.by} ${j.min}분` : ""}` : j.city}, {away(j.km, true)}</>}
+          cost={(j) => <>{j.unit} <b>{yen({ lo: j.pay[0], hi: j.pay[1] })}</b> <small>({signs({ lo: j.pay[0] * fx, hi: j.pay[1] * fx })})</small></>}
           intro={<p>제목을 누르면 그 공고의 모집 페이지가 열려요. 외국인을 뽑는 구인 사이트 YOLO WORK에 올라온 공고 가운데 일부예요.</p>}
           empty={<p className="empty">{data.jobs.length === 0 ? `${pref}에는 확인한 공고가 없어요.` : right[0] ? `이 거리에는 공고가 없어요. 가장 가까운 공고는 ${km(right[0].km)} 떨어져 있어요.` : `${pref}에는 고른 업종의 공고가 없어요. 상관없음을 고르면 ${data.jobs.length}건을 볼 수 있어요.`} 아래 다른 구인 사이트에서도 찾아보세요.</p>}>
           {(j) => (
             <>
-              <p className="org"><span lang="ja">{j.org}</span></p>
-              <dl>
-                <div><dt>{j.unit}</dt><dd>{yenWon({ lo: j.pay[0], hi: j.pay[1] }, fx)}{j.unit === "시급" && j.pay[0] < wage && <><br /><small>{pref} 최저임금 {wage.toLocaleString()}엔보다 낮게 적혀 있어요. 지금 시급을 물어보세요.</small></>}</dd></div>
+              <p className="what">{[j.level && `일본어 ${j.level.replace(/^일본어 /, "")}`, j.novice && "경험 없어도 됨", j.wh && "워킹홀리데이 가능"].filter(Boolean).join(", ") || "지원 조건은 공고에서 확인"}{j.unit === "시급" && j.pay[0] < wage && <><br />{pref} 최저임금 {wage.toLocaleString()}엔보다 낮게 적혀 있어요. 지금 시급을 물어보세요.</>}</p>
+              <ItemMap q={`${j.lat},${j.lng}`} title={j.st ?? j.city ?? j.title} detail={<dl>
                 {j.cat && <div><dt>업종</dt><dd>{j.cat}</dd></div>}
                 <div><dt>위치</dt><dd>{[j.city, j.st && `${j.st}${j.min ? ` ${j.by} ${j.min}분` : ""}`].filter(Boolean).join(", ")}</dd></div>
                 {(j.hours || j.days) && <div><dt>시간</dt><dd>{[j.hours, j.days].filter(Boolean).join(", ")}</dd></div>}
-                <div><dt>조건</dt><dd>{[j.level && `일본어 ${j.level.replace(/^일본어 /, "")}`, j.novice && "경험 없어도 됨", j.wh && "워킹홀리데이 가능"].filter(Boolean).join(", ") || "공고에서 확인"}</dd></div>
-              </dl>
-              <ItemMap q={`${j.lat},${j.lng}`} title={j.st ?? j.city ?? j.title}>
-                <a href={postingUrl(j.id)} target="_blank" rel="noopener noreferrer" aria-label={`${j.title} 모집 페이지 열기`}>모집 페이지 열기</a>
+              </dl>}>
+                <a href={postingUrl(j.id)} target="_blank" rel="noopener noreferrer" aria-label={`${j.title} 모집 페이지 열기`}>모집 페이지</a>
               </ItemMap>
             </>
           )}

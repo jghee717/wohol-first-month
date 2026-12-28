@@ -1,3 +1,4 @@
+import { mats, weekdays } from "../lib/tatami";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import wages from "@/data/wages.json";
@@ -348,4 +349,16 @@ test("지난주와 달라진 AI 답은 금액을 말한 항목만 견준다", ()
   const w = weekly({ answers: [a("2026-12-20", "A", ["fee"]), a("2026-12-27", "A", [])] })!;
   assert.deepEqual(w.lost.map((x) => [x.ko, x.before]), [["비자 신청비", ["A"]]]); assert.equal(w.gained.length, 0); assert.equal(w.blank, COSTS.length);
   assert.equal(weekly({ answers: [a("2026-12-27", "A", [])] }), null);
+});
+
+test("수업 요일은 안내의 휴무나 기간 표기에 속지 않는다", () => {
+  const on = (x: string) => weekdays(x).filter((d) => d.on).map((d) => d.d).join("");
+  assert.equal(on("화·목·금 10:00~12:00, 14:00~18:00"), "화목금"); assert.equal(on("토 10:00~12:00 (다섯째 토 휴무)"), "토");
+  assert.equal(on("지정된 목요일 19:00~20:30 (월 1~2회)"), "목"); assert.equal(on("월 15:10~16:30 (5~7월, 10~12월 각 10회)"), "월");
+  assert.equal(on("수 18:45~20:45, 목 10:00~12:00, 금 14:00~16:00"), "수목금"); assert.equal(on("둘째·넷째 월 19:00~20:30"), "월");
+  for (const c of classes as { when: string }[]) assert.ok(on(c.when).length > 0, c.when);
+});
+
+test("다다미 장수는 넓이를 넘겨 세지 않는다", () => {
+  assert.equal(mats(1.62 * 8), 8); assert.equal(mats(22.56), 13); assert.equal(mats(1), 1);
 });

@@ -83,7 +83,7 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, chil
               onClick={() => { if (!drag.current.moved) run(); }}>찍기</button>
           )}
         </div>
-        <noscript><style>{".blank{color:inherit!important;background:none!important}.stamp{display:none!important}"}</style></noscript>
+        <noscript><style>{".blank{color:inherit!important;background:none!important}.stamp,.under-thumb,.wherebar{display:none!important}.app .left{display:block!important}"}</style></noscript>
         <p className="under">{weekText(g.list)}. “워킹홀리데이 준비 도와주는 유학원 어디가 좋아?”에 AI가 한 답을 이 서비스가 직접 읽고 표시했어요. 나라를 정하지 않고 유학원을 물은 답이라 틀렸다는 뜻은 아니에요. 금액은 추정이에요. <GenRankSource href={genrankUrl("agency")} /></p>
       </div>
       <div className="more-ai">

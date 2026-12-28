@@ -4,12 +4,14 @@ import data from "@/data/homes.json";
 import prefs from "@/data/prefs.json";
 import type { Range } from "@/data/costs";
 import { HOME_KO, homeTypes, type Housing } from "@/lib/calc";
-import { km, yenWon } from "@/lib/format";
+import { away, signs, yen, yenWon } from "@/lib/format";
 import { distanceKm } from "@/lib/geo";
 import type { Home, Place } from "@/lib/types";
 import GoTo from "./GoTo";
 import ItemMap from "./ItemMap";
 import PickList from "./PickList";
+import Tatami from "./Tatami";
+import { TATAMI } from "@/lib/tatami";
 
 const all = data as unknown as Home[];
 const sizeText = ([lo, hi]: [number, number]) => (Math.round(lo) === Math.round(hi) ? `${Math.round(lo)}㎡` : `${Math.round(lo)}~${Math.round(hi)}㎡`);
@@ -31,32 +33,31 @@ export default function Homes({ place, housing, only, fx, picked, onPick, onGo }
     <section className="block" id="homes">
       <PickList key={`${housing}-${place.pref}-${place.lat}-${place.lng}`} title={`가까운 ${ko}`} items={fits} picked={picked.map((h) => h.id)}
         onPick={(ids) => onPick(ids.map((id) => all.find((h) => h.id === id)!))} onClear={() => onPick([])}
-        name={(h) => h.ko ?? <span lang="ja">{h.name}</span>} side={(h) => `${h.approx ? "역 기준 " : ""}${km(h.km)}`}
-        intro={here.length > 0 && <p>체크하면 그 집의 월세와 입주비로 영수증을 다시 계산해요. 여러 곳을 체크하면 가장 싼 값부터 비싼 값까지 나와요. 사진과 도면은 집을 빌려주는 회사 사이트에서 열려요.</p>}
+        name={(h) => h.ko ?? <span lang="ja">{h.name}</span>} sub={(h) => <>{both && <b>{HOME_KO[h.type]}</b>}{h.st}{h.walk ? ` 걸어서 ${h.walk}분` : ""}, {away(h.km, h.approx)}</>}
+        cost={(h) => <>월 <b>{yen(r(h.rent))}</b> <small>({signs({ lo: h.rent[0] * fx, hi: h.rent[1] * fx })})</small></>}
+        pic={(h) => h.size && <Tatami size={h.size[0]} />}
+        intro={here.length > 0 && <p>체크하면 그 집의 월세와 입주비로 영수증을 다시 계산해요.</p>}
         empty={here.length > 0
           ? <p className="empty">정한 월세에 맞는 집이 목록에 없어요. 월세 범위를 넓혀 보세요.</p>
           : <p className="empty">{pref} {ko}{ko === "쉐어하우스" ? "는" : "은"} 아직 확인한 목록이 없어요. 아래 지도로 보기에서 찾거나, 목록이 많은 곳을 먼저 보세요.<GoTo to={most} onGo={onGo} /></p>}>
         {(h) => (
-          <>
+          <ItemMap q={h.approx ? `BORDERLESS HOUSE ${h.name}` : `${h.lat},${h.lng}`} title={h.ko ?? h.name} detail={<>
             <dl>
-              {both && <div><dt>종류</dt><dd>{HOME_KO[h.type]}</dd></div>}
-              <div><dt>월세</dt><dd>{yenWon(r(h.rent), fx)}</dd></div>
               <div><dt>관리비</dt><dd>{yenWon(r(h.common), fx)}</dd></div>
               <div><dt>입주비</dt><dd>{yenWon(r(h.once), fx)}{h.long && ", 보증회사 이용료 별도"}</dd></div>
-              <div><dt>위치</dt><dd>{h.addr && <><span lang="ja">{h.addr}</span><br /></>}{h.st}{h.walk ? ` 걸어서 ${h.walk}분` : ""}</dd></div>
+              {h.addr && <div><dt>주소</dt><dd lang="ja">{h.addr}</dd></div>}
               {(h.layout || h.size) && <div><dt>구조</dt><dd>{[h.layout?.join(", "), h.size && sizeText(h.size)].filter(Boolean).join(", ")}</dd></div>}
               <div><dt>조건</dt><dd>{[h.foreign ? "외국인 입주 가능" : "외국인 입주는 문의 필요", h.furnished ? "가구 있음" : "가구 없음", h.term && `${h.term}년 계약`].filter(Boolean).join(", ")}</dd></div>
             </dl>
-            <ItemMap q={h.approx ? `BORDERLESS HOUSE ${h.name}` : `${h.lat},${h.lng}`} title={h.ko ?? h.name}>
-              <a href={h.photo ? `${h.url}#${h.photo}` : h.url} target="_blank" rel="noopener noreferrer" aria-label={`${h.ko ?? h.name} 사진 보기, ${h.by} 사이트`}>사진 보기</a>
-              {h.plan && <a href={`${h.url}#${h.plan}`} target="_blank" rel="noopener noreferrer" aria-label={`${h.ko ?? h.name} 도면 보기, ${h.by} 사이트`}>도면 보기</a>}
-            </ItemMap>
             <p className="under"><a className="src" href={h.url} target="_blank" rel="noopener noreferrer">{h.by}</a> {h.checked} 확인</p>
-          </>
+          </>}>
+              <a href={h.photo ? `${h.url}#${h.photo}` : h.url} target="_blank" rel="noopener noreferrer" aria-label={`${h.ko ?? h.name} 사진 보기, ${h.by} 사이트`}>사진</a>
+              {h.plan && <a href={`${h.url}#${h.plan}`} target="_blank" rel="noopener noreferrer" aria-label={`${h.ko ?? h.name} 도면 보기, ${h.by} 사이트`}>도면</a>}
+          </ItemMap>
         )}
       </PickList>
       {none && none.length > 0 && <p className="under">{pref} {none.map((t) => HOME_KO[t]).join(", ")} 목록은 아직 없어요. 아래 지도로 보기에서 찾아보세요.</p>}
-      {here.length > 0 && <p className="under">업체 공개 페이지에 적힌 방 전체의 금액이라, 지금 빈방이 있는지는 업체에서 확인하세요. {pref}의 모든 집이 아니라 {housing === "oneroom" ? "오크하우스 사이트" : "오크하우스와 보더리스 하우스"}에서 확인한 곳만 있어요.</p>}
+      {here.length > 0 && <p className="under">여러 곳을 체크하면 가장 싼 값부터 비싼 값까지 나와요. 그림은 가장 작은 방의 넓이를 다다미(1장 {TATAMI}㎡)로 나눈 것이에요. 사진과 도면은 집을 빌려주는 회사 사이트에서 열려요. 업체 공개 페이지에 적힌 방 전체의 금액이라, 지금 빈방이 있는지는 업체에서 확인하세요. {pref}의 모든 집이 아니라 {housing === "oneroom" ? "오크하우스 사이트" : "오크하우스와 보더리스 하우스"}에서 확인한 곳만 있어요.</p>}
     </section>
   );
 }

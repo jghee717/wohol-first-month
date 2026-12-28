@@ -7,15 +7,15 @@ import { forJapan, recommended, topWithoutJapan } from "@/lib/picks";
 import { GenRankSource } from "./GenRankSource";
 
 /** 탭 맨 위 버튼. 누르면 AI가 추천한 곳 가운데 일본에서 쓸 수 있는 곳을 펼친다 */
-export default function AiPicks({ data, message, id, title, next, start = false, sites }: { data: AskData | null; message: string | null; id: QuestionId; title: string; next: string; start?: boolean; sites?: { name: string; href: string }[] }) {
-  const [open, setOpen] = useState(start);
+export default function AiPicks({ data, message, id, title, next, sites }: { data: AskData | null; message: string | null; id: QuestionId; title: string; next: string; sites?: { name: string; href: string }[] }) {
+  const [open, setOpen] = useState(false);
   const box = useId();
   const all = data ? recommended(data, id) : [];
   const list = forJapan(all);
   const top = data && list.length ? topWithoutJapan(data, id) : null;
   return (
     <section className="picks">
-      <button type="button" aria-expanded={open} aria-controls={box} onClick={() => setOpen(!open)}><span>{title}</span><b aria-hidden="true">{open ? "−" : "+"}</b></button>
+      <button type="button" aria-expanded={open} aria-controls={box} onClick={() => setOpen(!open)}><span>{title}{list.length > 0 && <small>{list[0].name}{list.length > 1 && ` 외 ${list.length - 1}곳`}</small>}</span><b aria-hidden="true">{open ? "−" : "+"}</b></button>
       <div id={box} className="open" hidden={!open}>
         {data && all.length ? (
           <>

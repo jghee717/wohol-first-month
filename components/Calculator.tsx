@@ -25,13 +25,18 @@ import Schools from "./Schools";
 import DualRange from "./DualRange";
 import AiGap, { ROWS } from "./AiGap";
 import AiPicks from "./AiPicks";
+import Dock, { type View } from "./Dock";
+import Fold from "./Fold";
 import Leave from "./Leave";
-import NextSteps, { stepsOf, type Go } from "./NextSteps";
+import Sheet from "./Sheet";
+import NextSteps, { stepsOf } from "./NextSteps";
 import MapView from "./MapView";
 import Todo from "./Todo";
 
 const TABS = [{ id: "home", ko: "집 구하기" }, { id: "study", ko: "교육" }, { id: "work", ko: "일자리" }, { id: "todo", ko: "할 일" }] as const;
 const NONE = "데이터 없음";
+/** 이보다 좁으면 메뉴마다 한 화면씩 보여 준다. globals.css와 같은 값 */
+const SMALL = "(max-width:859px)";
 const find = <T extends { id: string }>(all: T[], ids: string[]) => ids.map((id) => all.find((x) => x.id === id)).filter((x) => x !== undefined);
 type TabId = (typeof TABS)[number]["id"];
 
@@ -72,6 +77,9 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
   const [schools, setSchools] = useState<School[]>([]);
   const [copied, setCopied] = useState<"" | "ok" | "manual">("");
   const [tab, setTab] = useState<TabId>("home");
+  const [view, setView] = useState<View>("bill");
+  const [sheet, setSheet] = useState(false);
+  const seen = useRef<Partial<Record<View, number>>>({});
   const [ai, setAi] = useState("");
   const [leave, setLeave] = useState("");
   const [now, setNow] = useState("");
@@ -98,7 +106,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
   };
   const where = `${pref.ko}${place.city ? ` ${place.ko ?? place.ja}` : ""}`;
   const set = <K extends keyof Inputs>(k: K, v: Inputs[K]) => { setInp((p) => ({ ...p, [k]: v })); setCopied(""); };
-  const pick = (p: Place) => { setPlace(p); setCopied(""); if (p.pref !== inp.pref) { setHomes([]); setClasses([]); setSchools([]); } setInp((v) => ({ ...v, pref: p.pref, rent: v.pref === p.pref ? v.rent : null })); };
+  const pick = (p: Place) => { seen.current = {}; setPlace(p); setCopied(""); if (p.pref !== inp.pref) { setHomes([]); setClasses([]); setSchools([]); } setInp((v) => ({ ...v, pref: p.pref, rent: v.pref === p.pref ? v.rent : null })); };
 
   const go = (pref: number) => pick(centerOf(pref));
   // 지난번에 고른 것을 이어서 연다. 도시별 페이지에서는 그 도시를 그대로 두고 AI와 출국일만 가져온다
@@ -127,7 +135,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
     clearSaved(); setBack(null); setHomes([]); setClasses([]); setSchools([]); setAi(""); setLeave(""); setFilled(0); setRound((n) => n + 1); setCopied("");
     setInp(initial); setPlace(startPlace);
   }
-  const jump: Go = (id, to) => {
+  const jump = (id: View, to: string) => {
     open(id);
     requestAnimationFrame(() => document.getElementById(to)?.scrollIntoView());
   };
@@ -164,22 +172,40 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
     window.addEventListener("afterprint", () => { document.title = before; }, { once: true });
     window.print();
   }
-  // 주소 끝의 #study 처럼 탭을 바로 열 수 있다
+  // 주소 끝의 #study 처럼 탭을 바로 열 수 있고, 휴대폰의 뒤로 가기는 영수증으로 돌아온다
   useEffect(() => {
-    const read = () => { const t = TABS.find((x) => `#${x.id}` === location.hash); if (t) setTab(t.id); };
+    const read = () => { const t = TABS.find((x) => `#${x.id}` === location.hash); if (t) setTab(t.id); setView(t ? t.id : "bill"); };
     queueMicrotask(read);
     window.addEventListener("hashchange", read);
-    return () => window.removeEventListener("hashchange", read);
+    window.addEventListener("popstate", read);
+    return () => { window.removeEventListener("hashchange", read); window.removeEventListener("popstate", read); };
   }, []);
-  function open(id: TabId) {
-    setTab(id);
-    history.replaceState(null, "", `#${id}`);
-    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView();
+  function open(id: View) {
+    const small = matchMedia(SMALL).matches;
+    if (small) seen.current[view] = window.scrollY;
+    const url = id === "bill" ? location.pathname : `#${id}`;
+    if (small && view === "bill" && id !== "bill") history.pushState(null, "", url);
+    else history.replaceState(null, "", url);
+    setView(id);
+    if (id !== "bill") setTab(id);
+    // 메뉴를 오가도 보던 자리를 기억한다
+    if (small) requestAnimationFrame(() => window.scrollTo({ top: id === view ? 0 : seen.current[id] ?? 0, behavior: "instant" }));
+    else if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView();
   }
   useEffect(() => { if (copied === "manual") manual.current?.select(); }, [copied]);
 
   return (
-    <>
+    <div className="app" data-view={view}>
+      <div className="wherebar">
+        <button type="button" aria-haspopup="dialog" aria-label={`위치 바꾸기. 지금은 ${where}`} onClick={() => setSheet(true)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20" /></svg>
+          <span><b>{place.ko ?? place.ja}</b><small>{place.area === "일본" ? "" : `${place.area}, `}{houseKo}</small></span><i>바꾸기</i>
+        </button>
+      </div>
+      {sheet && <Sheet title="어디에서 살까요?" done={`${place.ko ?? place.ja} 보기`} onClose={() => setSheet(false)}>
+        <LocationPicker place={place} onPick={pick} restore={false} onDone={() => setSheet(false)} />
+      </Sheet>}
+      <div className="bill">
       {back && (
         <p className="back">{back.day && back.day !== now ? `${dayKo(back.day)}에 고른 조건을 이어서 보여 드려요.` : "고른 조건을 이어서 보여 드려요."}{moved !== 0 && ` 100엔이 ${Math.round(back.fx * 100)}원에서 ${Math.round(fx.rate * 100)}원이 되어 초기 자금이 약 ${Math.abs(moved)}만 원 ${moved > 0 ? "늘었어요" : "줄었어요"}.`}{back.week && back.week < week && ` 그 뒤로 ${dayKo(week)} 주의 AI 답이 새로 들어왔어요.`} <button type="button" className="txt" onClick={reset}>처음부터 하기</button></p>
       )}
@@ -187,6 +213,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
       <AiGap key={round} data={ask} message={askMessage} r={r} ai={ai} onAi={setAi} filled={filled} onFill={setFilled}>
         {!leave && now && <Leave leave="" now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />}
       </AiGap>
+      </div>
       <div className="desk">
         <div className="left">
           <section className="form" aria-label="위치"><LocationPicker place={place} onPick={pick} /></section>
@@ -207,23 +234,25 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
           </div>
 
           <div className="panel" role="tabpanel" id="panel-home" aria-labelledby="tab-home" hidden={tab !== "home"}>
-            <AiPicks data={ask} message={askMessage} id="sharehouse" start title="AI가 추천한 일본 쉐어하우스" next="집마다의 월세와 위치는 아래 목록에서 볼 수 있어요." />
-            <section className="block">
+            <AiPicks data={ask} message={askMessage} id="sharehouse" title="AI가 추천한 일본 쉐어하우스" next="집마다의 월세와 위치는 아래 목록에서 볼 수 있어요." />
+            <section className="block filters">
               <fieldset className="choice">
                 <legend>집 종류 <small className="hint">둘 다 고를 수 있어요</small></legend>
-                <div className="opts kinds">
+                <div className="opts kinds chips">
                   {(["share", "oneroom"] as const).map((t) => (
                     <label key={t}><input type="checkbox" checked={chosen.includes(t)} onChange={() => toggleHome(t)} />{HOME_KO[t]}</label>
                   ))}
                 </div>
               </fieldset>
-              <DualRange label="월세" min={10_000} max={200_000} step={1_000} value={bar} onChange={(v) => { setHomes([]); set("rent", v); }} format={(n) => `${n.toLocaleString()}엔`}>
-                {noBar ? <p className="picked">데이터 없음</p> : <p className="picked two">
-                  <span>최소 <b>{yen({ lo: bar.lo, hi: bar.lo })}</b> ({sign(bar.lo * fx.rate)})</span>
-                  <span>최대 <b>{yen({ lo: bar.hi, hi: bar.hi })}</b> ({sign(bar.hi * fx.rate)})</span>
-                </p>}
-              </DualRange>
-              <p className="under">{homes.length > 0 ? <>지금은 체크한 집 {homes.length}곳의 월세로 계산하고 있어요. 막대를 옮기면 체크가 풀려요.</> : inp.rent ? <button type="button" className="txt" onClick={() => set("rent", null)}>{r.average.found || inp.housing !== "oneroom" ? "이 지역 평균으로 되돌리기" : "정한 월세 지우기"}</button> : r.noRent ? `${pref.ko} 원룸 평균 월세 자료가 없어요. 막대를 옮겨 월세를 직접 정하면 계산해 드려요.` : "처음 값은 이 지역 평균이에요. 원하는 범위로 옮기면 영수증과 아래 목록이 바뀌어요."}</p>
+              <Fold label="월세" value={homes.length ? `체크한 집 ${homes.length}곳 기준` : noBar ? NONE : `${yen(bar)}${inp.rent ? "" : " (지역 평균)"}`}>
+                <DualRange label="월세" min={10_000} max={200_000} step={1_000} value={bar} onChange={(v) => { setHomes([]); set("rent", v); }} format={(n) => `${n.toLocaleString()}엔`}>
+                  {noBar ? <p className="picked">데이터 없음</p> : <p className="picked two">
+                    <span>최소 <b>{yen({ lo: bar.lo, hi: bar.lo })}</b> ({sign(bar.lo * fx.rate)})</span>
+                    <span>최대 <b>{yen({ lo: bar.hi, hi: bar.hi })}</b> ({sign(bar.hi * fx.rate)})</span>
+                  </p>}
+                </DualRange>
+                <p className="under">{homes.length > 0 ? <>지금은 체크한 집 {homes.length}곳의 월세로 계산하고 있어요. 막대를 옮기면 체크가 풀려요.</> : inp.rent ? <button type="button" className="txt" onClick={() => set("rent", null)}>{r.average.found || inp.housing !== "oneroom" ? "이 지역 평균으로 되돌리기" : "정한 월세 지우기"}</button> : r.noRent ? `${pref.ko} 원룸 평균 월세 자료가 없어요. 막대를 옮겨 월세를 직접 정하면 계산해 드려요.` : "처음 값은 이 지역 평균이에요. 원하는 범위로 옮기면 영수증과 아래 목록이 바뀌어요."}</p>
+              </Fold>
             </section>
             <Homes place={place} housing={inp.housing} only={inp.rent} onGo={go} fx={fx.rate} picked={homes} onPick={(h) => { setHomes(h); setCopied(""); }} />
             <section className="block">
@@ -269,12 +298,12 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
 
           <div className="panel" role="tabpanel" id="panel-work" aria-labelledby="tab-work" hidden={tab !== "work"}>
             <AiPicks data={ask} message={askMessage} id="job" title="AI가 추천한 알바 앱, 일본에서도 될까" next="일본 일자리는 이 사이트에서 찾으세요." sites={JOB_SITES} />
+            <Jobs place={place} fx={fx.rate} on={tab === "work"} />
             <section className="block">
               <h2>{r.noRent ? "생활비를 벌려면 몇 시간 일할까" : <>생활비를 벌려면 <span className="nw">{`주 ${span(r.hours, "시간")}`}</span> (세전)</>}</h2>
               <p>{pref.ko} 최저임금은 시간당 {r.wage.yen.toLocaleString()}엔({sign(r.wage.yen * fx.rate)})이에요. <Src ids={["wage"]} /></p>
               {r.noRent ? <p className="under">데이터 없음. 집 구하기에서 원룸 월세를 직접 정하면 계산해 드려요.</p> : <p className="under">월세를 넣은 한 달 생활비 {yenWon(r.monthlyJpy, fx.rate)}을 버는 데 필요한 시간이에요. 세금을 떼기 전 기준이에요. 일본 세법에서 비거주자로 보면 20.42%를 떼서 주 {span(r.hoursTaxed, "시간")}으로 늘어요. 일본에 주소가 있거나 1년 이상 살면 거주자라 세금이 달라요. 조세조약에 따라서도 달라질 수 있어요. <Src ids={["tax", "resident"]} /></p>}
             </section>
-            <Jobs place={place} fx={fx.rate} on={tab === "work"} />
           </div>
 
           <div className="panel" role="tabpanel" id="panel-todo" aria-labelledby="tab-todo" hidden={tab !== "todo"}>
@@ -295,7 +324,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
           </div>
         </div>
 
-        <section className="receipt" aria-label="계산 결과">
+        <section className="receipt" id="receipt" aria-label="계산 결과">
           <header>
             <h2>워홀 첫 달 영수증</h2>
             <p>{pref.ko} · {houseKo}</p>
@@ -340,13 +369,24 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
         </section>
       </div>
 
-      <div className="bar">
-        {blanks > 0 ? <span>AI가 금액을 비워 둔 칸<b>{blanks}칸</b></span> : <>
-          <span>초기 자금<b>{tot(r.initialKrw)}</b></span>
-          <span>한 달<b>{tot(r.monthlyKrw)}</b></span>
-        </>}
-        {blanks > 0 ? <button type="button" onClick={fill}>빈칸 채우기</button> : nextStep ? <button type="button" onClick={() => jump(...nextStep.to)}>{nextStep.short}</button> : <button type="button" onClick={copy}>{copied === "ok" ? "복사했어요" : "복사"}</button>}
+      <div className="under-thumb">
+        {view === "bill" ? (
+          <div className="bar">
+            {blanks > 0 ? <span>AI가 금액을 비워 둔 칸<b>{blanks}칸</b></span> : <>
+              <span>초기 자금<b>{tot(r.initialKrw)}</b></span>
+              <span className="mon">한 달<b>{tot(r.monthlyKrw)}</b></span>
+            </>}
+            {blanks > 0 ? <button type="button" onClick={fill}>빈칸 채우기</button> : nextStep ? <button type="button" onClick={() => jump(...nextStep.to)}>{nextStep.short}</button> : <button type="button" onClick={copy}>{copied === "ok" ? "복사했어요" : "복사"}</button>}
+          </div>
+        ) : (view === "home" || view === "study") && (
+          <div className="bar" aria-live="polite">
+            <span>초기 자금<b>{tot(r.initialKrw)}</b></span>
+            <span className="mon">한 달<b>{tot(r.monthlyKrw)}</b></span>
+            <button type="button" onClick={() => jump("bill", "receipt")}>영수증 보기</button>
+          </div>
+        )}
+        <Dock view={view} count={{ home: homes.length, study: classes.length + schools.length }} onView={open} />
       </div>
-    </>
+    </div>
   );
 }

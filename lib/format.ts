@@ -27,3 +27,5 @@ export function span(r: Range, unit: string, digits = 0) {
   return a === b ? `약 ${a}${unit}` : `${a}~${b}${unit}`;
 }
 export const km = (n: number) => (n < 1 ? `${Math.round(n * 100) * 10}m` : `${n.toFixed(1)}km`);
+/** 고른 곳에서 떨어진 거리. 역이나 시 중심으로 잰 값은 "약"을 붙인다 */
+export const away = (n: number, approx?: boolean) => (n < .05 ? "고른 곳 바로 근처" : `고른 곳에서 ${approx ? "약 " : ""}${km(n)}`);
