@@ -210,7 +210,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
               <p>{pref.ko} 최저임금은 시간당 {r.wage.yen.toLocaleString()}엔({sign(r.wage.yen * fx.rate)})이에요. <Src ids={["wage"]} /></p>
               {r.noRent ? <p className="under">데이터 없음. 집 구하기에서 원룸 월세를 직접 정하면 계산해 드려요.</p> : <p className="under">월세를 넣은 한 달 생활비 {yenWon(r.monthlyJpy, fx.rate)}을 버는 데 필요한 시간이에요. 세금을 떼기 전 기준이에요. 일본 세법에서 비거주자로 보면 20.42%를 떼서 주 {span(r.hoursTaxed, "시간")}으로 늘어요. 일본에 주소가 있거나 1년 이상 살면 거주자라 세금이 달라요. 조세조약에 따라서도 달라질 수 있어요. <Src ids={["tax", "resident"]} /></p>}
             </section>
-            <Jobs place={place} />
+            <Jobs place={place} fx={fx.rate} on={tab === "work"} />
           </div>
 
           <div className="panel" role="tabpanel" id="panel-todo" aria-labelledby="tab-todo" hidden={tab !== "todo"}>

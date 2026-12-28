@@ -132,6 +132,9 @@ blockquote { margin:16px 0 0; padding:14px 0; border-block:1px dashed var(--ink)
 .rooms h3 label { display:flex; gap:10px; align-items:flex-start; min-height:32px; cursor:pointer; } .rooms h3 input { flex:none; width:24px; height:24px; margin:1px 0 0; accent-color:var(--red); }
 .rooms li.on h3 { color:var(--red); }
 .spot { grid-column:1/-1; margin-top:10px; } .spot button { min-height:44px; padding:0 14px; background:none; border:1px solid var(--ink); } .spot iframe { display:block; width:100%; height:300px; margin:10px 0 6px; border:1px solid var(--ink); } .spot a { font-size:14px; }
+.look { display:flex; flex-wrap:wrap; gap:8px; }
+#jobs .listhead,#jobs>.empty { margin-top:26px; } .spot .look a { display:inline-flex; font-size:inherit; align-items:center; min-height:44px; padding:0 14px; border:1px solid var(--ink); color:var(--ink); text-decoration:none; }
+.rooms .org { grid-column:1/-1; margin-top:2px; font-size:15px; color:var(--sub); }
 .pager { display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-family:var(--n); } .pager button { min-width:88px; min-height:48px; background:none; border:1px solid var(--ink); } .pager button:disabled { opacity:.35; }
 /* 목록을 내리며 체크할 때 PC에서도 영수증이 보이게 한다 */
 @media (min-width:860px) { .receipt { position:sticky; top:0; max-height:100vh; overflow-y:auto; }

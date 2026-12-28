@@ -34,6 +34,18 @@ def locate(pref, address):
     return None
 
 
+# 공식 과정 이름에 든 말로 나눈 수업 내용
+TAGS = [("진학 준비", "進学|準備教育"), ("취업 준비", "就職|キャリア|Career|特定技能"), ("비즈니스 일본어", "ビジネス"), ("돌봄 분야 일본어", "介護"),
+        ("미술 진학", "美術"), ("실용 일본어", "実用|Practical|運用力"), ("일본 문화와 사회", "文化|日本社会|日本理解|日本を学ぶ")]
+
+
+def learn(programs):
+    names = [unicodedata.normalize("NFKC", c["course_name"]) for c in programs]
+    months = [int(c["training_period_year"] or 0) * 12 + int(c["training_period_month"] or 0) for c in programs]
+    goals = sorted({c["program_objectives"] for c in programs if c["program_objectives"]})
+    return {"tags": [ko for ko, p in TAGS if any(re.search(p, n) for n in names)] or ["일본어 종합"], "months": [min(months), max(months)], "goal": goals}
+
+
 def main():
     rows, page = [], 1
     while True:
@@ -51,11 +63,11 @@ def main():
         if not pos:
             lost.append(x["jp_inst_name"])
             continue
-        fees, open_to = [], False
+        fees, open_to = [], []
         for c in x["educational_programs"]:
             if "1" not in c["objective_types"] and "2" not in c["objective_types"]:
                 continue  # 외교관, 회사원 연수처럼 직업용 과정은 뺀다
-            open_to = True
+            open_to.append(c)
             months = int(c["training_period_year"] or 0) * 12 + int(c["training_period_month"] or 0)
             named = re.search(r"(\d)年(?:(\d+)[かヶカケヵ]月)?", unicodedata.normalize("NFKC", c["course_name"]))
             if named and int(named[1]) * 12 + int(named[2] or 0) != months:
@@ -69,7 +81,7 @@ def main():
             "id": r["certification_number"], "pref": int(r["inst_location_prefecture_code"]),
             "name": re.sub(r"\s+", " ", x["jp_inst_name"]).strip(), "en": re.sub(r"\s+", " ", unicodedata.normalize("NFKC", x["jp_inst_name_alpha"] or "")).strip(),
             "address": x["inst_location_prefecture"] + re.sub(r"\s+", " ", x["inst_location_address"]).strip(),
-            "fee": [round(min(fees)), round(max(fees))] if fees else None,
+            "fee": [round(min(fees)), round(max(fees))] if fees else None, "learn": learn(open_to),
             "url": PAGE + r["certification_number"], "lat": pos[0], "lng": pos[1], **({"approx": True} if pos[2] else {}),
         })
     (ROOT / "data" / "schools.json").write_text(json.dumps({"checked": str(date.today()), "list": out}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

@@ -11,7 +11,8 @@
   "cond": "참가 조건은 공식 페이지에서 확인",
   "url": "https://nihongo.tokyo-tsunagari.or.jp/jp-class/013/",
   "geo": "station:新宿駅",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "그룹 수업. 온라인 그룹 수업도 있어요"
  },
  {
   "id": "tk-kirara",
@@ -25,7 +26,8 @@
   "cond": "참가 조건은 공식 페이지에서 확인",
   "url": "https://nihongo.tokyo-tsunagari.or.jp/jp-class/230/",
   "geo": "station:新宿駅",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "그룹 수업"
  },
  {
   "id": "tk-onigiri",
@@ -39,7 +41,8 @@
   "cond": "초급자용, 90일 넘게 일본에 사는 사람. 유학생·상급자 불가, 사전 연락 필수",
   "url": "https://nihongo.tokyo-tsunagari.or.jp/jp-class/171-onigiri/",
   "geo": "station:飯田橋駅",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "초급 그룹 수업. 히라가나와 가타카나를 먼저 익히고 참가해요"
  },
  {
   "id": "tk-wakaba",
@@ -53,7 +56,8 @@
   "cond": "초급 교과서로 공부. 중·상급 회화반 없음",
   "url": "https://nihongo.tokyo-tsunagari.or.jp/jp-class/012/",
   "geo": "station:早稲田駅",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "초급 교과서로 하는 그룹 수업"
  },
  {
   "id": "tk-yiv",
@@ -67,7 +71,8 @@
   "cond": "날짜는 공식 페이지에서 확인",
   "url": "https://nihongo.tokyo-tsunagari.or.jp/jp-class/204/",
   "geo": "station:西早稲田駅",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "그룹 수업"
  },
  {
   "id": "tk-mejiro",
@@ -81,7 +86,8 @@
   "cond": "처음 가는 사람은 메일 양식으로 먼저 연락",
   "url": "https://nihongo.tokyo-tsunagari.or.jp/jp-class/036/",
   "geo": "station:目白駅",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "1:1 수업과 그룹 수업"
  },
  {
   "id": "tk-rikkyo",
@@ -92,10 +98,11 @@
   "fee": "무료",
   "free": true,
   "station": "이케부쿠로역",
-  "cond": "도시마구에 살거나 일하는 사람. 메일이나 메신저로 사전 연락 필수",
+  "cond": "도시마구에 살거나 일하는 사람. JLPT N1·N2와 대학·일본어학교 재학생은 불가. 사전 연락 필수",
   "url": "https://nihongo.tokyo-tsunagari.or.jp/jp-class/038/",
   "geo": "station:池袋駅",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "1:1 수업과 그룹 수업. 온라인(Zoom) 1:1 수업도 있어요"
  },
  {
   "id": "tk-ikebukuro",
@@ -109,7 +116,8 @@
   "cond": "참가 조건은 공식 페이지에서 확인",
   "url": "https://nihongo.tokyo-tsunagari.or.jp/jp-class/041/",
   "geo": "station:巣鴨駅",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "그룹 수업"
  },
  {
   "id": "tk-gakushuin",
@@ -123,7 +131,8 @@
   "cond": "학기제. 모집 시기는 공식 페이지에서 확인",
   "url": "https://nihongo.tokyo-tsunagari.or.jp/jp-class/040/",
   "geo": "station:目白駅",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "10회로 진행하는 그룹 수업"
  },
  {
   "id": "fk-tabunka",
@@ -136,7 +145,8 @@
   "free": true,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-sakura",
@@ -149,7 +159,8 @@
   "free": false,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-mirai",
@@ -162,7 +173,8 @@
   "free": false,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-global",
@@ -175,7 +187,8 @@
   "free": false,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-yofukashi",
@@ -188,7 +201,8 @@
   "free": true,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-chiisana",
@@ -201,7 +215,8 @@
   "free": false,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "일본어 회화"
  },
  {
   "id": "fk-asunaro",
@@ -214,7 +229,8 @@
   "free": true,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-soyokaze",
@@ -227,7 +243,8 @@
   "free": false,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-friends",
@@ -240,7 +257,8 @@
   "free": false,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-akasaka",
@@ -253,7 +271,8 @@
   "free": false,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-hanasou",
@@ -266,7 +285,8 @@
   "free": false,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-manabu",
@@ -279,7 +299,8 @@
   "free": false,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-youkoso",
@@ -292,7 +313,8 @@
   "free": false,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-tsunagaroom",
@@ -305,7 +327,8 @@
   "free": true,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-nichibun",
@@ -318,7 +341,8 @@
   "free": true,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-kashii",
@@ -331,7 +355,8 @@
   "free": false,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "fk-nihongo",
@@ -344,7 +369,8 @@
   "free": false,
   "cond": "참가 조건 표기 없음. 연락처는 공식 목록에서 확인",
   "url": "https://www.pref.fukuoka.lg.jp/uploaded/life/857827_63182434_misc.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "공식 목록에 표기 없음. 먼저 물어보세요"
  },
  {
   "id": "os-34",
@@ -357,7 +383,8 @@
   "free": null,
   "cond": "워홀로 참가할 수 있는지는 목록에 없으니 먼저 문의",
   "url": "https://www.city.osaka.lg.jp/kyoiku/cmsfiles/contents/0000467/467220/kyousitu02_202611.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "일본어와 읽기·쓰기 (오사카시 목록 분류)"
  },
  {
   "id": "os-35",
@@ -370,7 +397,8 @@
   "free": null,
   "cond": "워홀로 참가할 수 있는지는 목록에 없으니 먼저 문의",
   "url": "https://www.city.osaka.lg.jp/kyoiku/cmsfiles/contents/0000467/467220/kyousitu02_202611.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "읽기·쓰기와 일본어 교류"
  },
  {
   "id": "os-36",
@@ -383,7 +411,8 @@
   "free": false,
   "cond": "워홀로 참가할 수 있는지는 목록에 없으니 먼저 문의",
   "url": "https://www.city.osaka.lg.jp/kyoiku/cmsfiles/contents/0000467/467220/kyousitu02_202611.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "일본어와 읽기·쓰기 (오사카시 목록 분류)"
  },
  {
   "id": "os-37",
@@ -396,7 +425,8 @@
   "free": null,
   "cond": "워홀로 참가할 수 있는지는 목록에 없으니 먼저 문의",
   "url": "https://www.city.osaka.lg.jp/kyoiku/cmsfiles/contents/0000467/467220/kyousitu02_202611.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "일본어와 읽기·쓰기 (오사카시 목록 분류)"
  },
  {
   "id": "os-38",
@@ -409,7 +439,8 @@
   "free": false,
   "cond": "워홀로 참가할 수 있는지는 목록에 없으니 먼저 문의",
   "url": "https://www.city.osaka.lg.jp/kyoiku/cmsfiles/contents/0000467/467220/kyousitu02_202611.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "일본어와 읽기·쓰기 (오사카시 목록 분류)"
  },
  {
   "id": "os-39",
@@ -422,7 +453,8 @@
   "free": null,
   "cond": "워홀로 참가할 수 있는지는 목록에 없으니 먼저 문의",
   "url": "https://www.city.osaka.lg.jp/kyoiku/cmsfiles/contents/0000467/467220/kyousitu02_202611.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "일본어와 읽기·쓰기 (오사카시 목록 분류)"
  },
  {
   "id": "os-40",
@@ -435,7 +467,8 @@
   "free": false,
   "cond": "워홀로 참가할 수 있는지는 목록에 없으니 먼저 문의",
   "url": "https://www.city.osaka.lg.jp/kyoiku/cmsfiles/contents/0000467/467220/kyousitu02_202611.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "일본어와 읽기·쓰기 (오사카시 목록 분류)"
  },
  {
   "id": "os-41",
@@ -448,7 +481,8 @@
   "free": null,
   "cond": "워홀로 참가할 수 있는지는 목록에 없으니 먼저 문의",
   "url": "https://www.city.osaka.lg.jp/kyoiku/cmsfiles/contents/0000467/467220/kyousitu02_202611.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "초급 일본어"
  },
  {
   "id": "os-42",
@@ -461,7 +495,8 @@
   "free": null,
   "cond": "워홀로 참가할 수 있는지는 목록에 없으니 먼저 문의",
   "url": "https://www.city.osaka.lg.jp/kyoiku/cmsfiles/contents/0000467/467220/kyousitu02_202611.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "일본어와 읽기·쓰기 (오사카시 목록 분류)"
  },
  {
   "id": "os-43",
@@ -474,7 +509,8 @@
   "free": null,
   "cond": "워홀로 참가할 수 있는지는 목록에 없으니 먼저 문의",
   "url": "https://www.city.osaka.lg.jp/kyoiku/cmsfiles/contents/0000467/467220/kyousitu02_202611.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "일본어와 읽기·쓰기 (오사카시 목록 분류)"
  },
  {
   "id": "os-44",
@@ -487,7 +523,8 @@
   "free": null,
   "cond": "워홀로 참가할 수 있는지는 목록에 없으니 먼저 문의",
   "url": "https://www.city.osaka.lg.jp/kyoiku/cmsfiles/contents/0000467/467220/kyousitu02_202611.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "일본어 읽기와 쓰기"
  },
  {
   "id": "os-45",
@@ -500,7 +537,8 @@
   "free": null,
   "cond": "워홀로 참가할 수 있는지는 목록에 없으니 먼저 문의",
   "url": "https://www.city.osaka.lg.jp/kyoiku/cmsfiles/contents/0000467/467220/kyousitu02_202611.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "일본어와 읽기·쓰기 (오사카시 목록 분류)"
  },
  {
   "id": "os-46",
@@ -513,6 +551,7 @@
   "free": null,
   "cond": "워홀로 참가할 수 있는지는 목록에 없으니 먼저 문의",
   "url": "https://www.city.osaka.lg.jp/kyoiku/cmsfiles/contents/0000467/467220/kyousitu02_202611.pdf",
-  "checked": "2026-12-28"
+  "checked": "2026-12-28",
+  "learn": "초급 일본어"
  }
 ]

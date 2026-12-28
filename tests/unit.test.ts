@@ -5,14 +5,17 @@ import classes from "@/data/classes.json";
 import homes from "@/data/homes.json";
 import schools from "@/data/schools.json";
 import { classFee } from "@/lib/picked";
-import type { ClassRoom, Home, School } from "@/lib/types";
+import type { Posting, ClassRoom, Home, School } from "@/lib/types";
 import { averageRent, calculate, DEFAULTS } from "@/lib/calc";
 import { withWon, yenWon } from "@/lib/format";
 import { foldHangul, kanaToHangul } from "@/lib/hangul";
 import saved from "@/data/genrank.json";
 import { byModel, CHECKS, finding, question, QUESTIONS, neverSaid, readAnswer, tally, type AskData } from "@/lib/ask";
 import { ApiError, completedWeeks, fetchLatest, lastWeek, merge } from "@/lib/genrank-core";
-import { jobLinks } from "@/lib/jobs";
+import { JOB_TYPES, jobLinks, matchTypes, postingUrl } from "@/lib/jobs";
+import { stillOpen } from "@/lib/postings";
+import jobs from "@/data/jobs.json";
+import { learnText } from "@/components/Schools";
 import { mapLinks } from "@/lib/maps";
 import { forJapan, recommended, topWithoutJapan } from "@/lib/picks";
 import { nearStations } from "@/lib/places";
@@ -85,10 +88,40 @@ test("같은 역은 운영사와 상관없이 한 번만 나온다", () => {
   assert.ok(nearStations({ lat: 34.6655, lng: 135.4957 }, 1).some((s) => s.ja === "JR難波駅"));
 });
 test("알바 링크에 조건 검색어가 들어간다", () => {
-  const { links, words } = jobLinks({ ja: "新宿駅", pref: 13 }, "conv", "beginner");
+  const { links, words } = jobLinks({ ja: "新宿駅", pref: 13 }, ["conv"]);
   assert.equal(words, "外国人歓迎 未経験OK コンビニ 新宿駅");
   for (const l of links) assert.ok(new URL(l.href).protocol === "https:");
   assert.ok(decodeURIComponent(links[0].href).includes("外国人歓迎+未経験OK"));
+  for (const types of [[], ["conv", "food"]] as const) assert.equal(jobLinks({ ja: "新宿駅", pref: 13 }, [...types]).words, "外国人歓迎 未経験OK 新宿駅");
+});
+test("공고는 업종을 여러 개 골라 거르고, 상관없음이면 모두 나온다", () => {
+  const list = [{ id: "a", kinds: ["food"] }, { id: "b", kinds: ["hotel", "clean"] }, { id: "c", kinds: [] }];
+  assert.deepEqual(matchTypes(list, []).map((j) => j.id), ["a", "b", "c"]);
+  assert.deepEqual(matchTypes(list, ["food", "clean"]).map((j) => j.id), ["a", "b"]);
+});
+test("마감됐거나 사이트에서 내려간 공고는 빠진다", () => {
+  const list = [{ id: "a", until: "2026-12-27" }, { id: "b", until: "2026-12-28" }, { id: "c" }] as Posting[];
+  assert.deepEqual(stillOpen(list, null, "2026-12-28").map((j) => j.id), ["b", "c"]);
+  assert.deepEqual(stillOpen(list, new Set(["a", "c"]), "2026-12-28").map((j) => j.id), ["c"]);
+});
+test("공고마다 모집 링크, 급여, 위치가 있고 유흥업소로 보이는 공고는 없다", () => {
+  const list = jobs.list as unknown as Posting[], ids = new Set<string>(JOB_TYPES.map((t) => t.id));
+  assert.ok(list.length > 100 && jobs.checked);
+  assert.equal(new Set(list.map((j) => j.id)).size, list.length);
+  for (const j of list) {
+    assert.match(postingUrl(j.id), /^https:\/\/work\.yolo-japan\.com\/ko\/jobs\/[0-9a-f-]{36}$/);
+    assert.ok(j.title && j.org && j.pref >= 1 && j.pref <= 47 && j.lat > 24 && j.pay[0] > 0 && j.pay[1] >= j.pay[0], j.id);
+    assert.ok(j.kinds.every((k) => ids.has(k)), j.id);
+    assert.doesNotMatch(j.title, /파칭코|캬바|호스티스|スナック/);
+  }
+});
+test("집마다 사진과 도면은 업체 페이지로 열리고, 교육에는 내용이 있다", () => {
+  const list = homes as unknown as Home[];
+  assert.ok(list.filter((h) => h.plan).length > 350);
+  for (const h of list) assert.ok(!h.plan || ["drawing", "house-floor-plan"].includes(h.plan), h.id);
+  for (const c of classes) assert.ok(c.learn, c.id);
+  for (const s of schools.list as unknown as School[]) assert.doesNotMatch(learnText(s.learn), /undefined|0년|NaN/, s.name);
+  assert.equal(learnText({ tags: ["진학 준비"], months: [18, 24], goal: ["B1", "B2"] }), "진학 준비. 1년 6개월~2년 과정, 목표는 중상급(B2)");
 });
 test("교실 자료는 출처와 확인 날짜, 좌표를 갖고 오사카시 직영 교실은 없다", () => {
   for (const c of classes) assert.ok(c.url.startsWith("https://") && c.checked && c.lat > 30 && c.fee && c.when && c.station, c.id);

@@ -1,7 +1,8 @@
 """오크하우스와 보더리스 하우스의 공개 페이지에서 집의 사실 정보만 모아 data/homes.json 을 만든다. Python 3.11, 추가 패키지 없음.
 
 사용: python scripts/build_homes.py <받은 페이지를 둘 폴더>
-- 이름, 동네, 가까운 역, 월세, 관리비, 입주비, 좌표, 공식 주소만 쓴다. 사진과 소개 글은 가져오지 않는다.
+- 이름, 동네, 가까운 역, 월세, 관리비, 입주비, 방 구조, 넓이, 좌표, 공식 주소만 쓴다.
+- 사진과 도면은 가져오지 않고, 업체 페이지에 도면이 있는지만 적어 그 자리로 연결한다.
 - 이미 받은 페이지는 다시 받지 않고, 한 번에 두 개까지만 천천히 받는다.
 - robots.txt가 막은 크로스하우스와, 재사용에 허락이 필요한 GG하우스는 쓰지 않는다."""
 import gzip, html, json, re, sys, time, urllib.request
@@ -78,6 +79,15 @@ span = lambda xs: [min(xs), max(xs)] if xs else None
 day = lambda f: datetime.fromtimestamp(f.stat().st_mtime).strftime("%Y-%m-%d")
 
 
+def rooms(raw):
+    """방 구조(1K, 1R 등)와 넓이, 업체 페이지의 도면 자리"""
+    kinds = set(re.findall(r"間取り[：:]?\s*</strong>\s*(?:<span>)?\s*(\d(?:R|S?L?D?K))(?![A-Z])", raw))
+    size = [float(x) for x in re.findall(r"広さ[：:]?\s*</strong>\s*(\d+(?:\.\d+)?)\s*(?:㎡|m&sup2;|m²)", raw)]
+    k = raw.find('id="drawing"')
+    plan = "drawing" if k > 0 and "<img" in raw[k:raw.find("</section>", k)] else None
+    return {"layout": sorted(kinds) or None, "size": span([x for x in size if x > 3]), "plan": plan}
+
+
 def oak(f):
     raw = gzip.decompress(f.read_bytes()).decode("utf-8", "replace")
     kind, no = f.stem.split("_")
@@ -116,7 +126,7 @@ def oak(f):
     return {"id": ("os" if kind == "house" else "oa") + no, "by": "오크하우스", "type": "share" if kind == "house" else "oneroom", "name": name, "pref": pref,
             "addr": addr, "lat": round(float(lat[1]), 6), "lng": round(float(lng[1]), 6), "st": re.sub(r"\(.*?\)", "", text(st[1])), "walk": int(walk[1]),
             "rent": span(rent), "common": span(common), "once": span(once), "long": long, "term": term,
-            "foreign": "外国人入居可" in cond, "furnished": "家具・家電付き" in cond, "url": f"{OAK}/{kind}/{no}", "checked": day(f)}
+            "foreign": "外国人入居可" in cond, "furnished": "家具・家電付き" in cond, "url": f"{OAK}/{kind}/{no}", "checked": day(f), **rooms(raw)}
 
 
 def borderless(cache, stations, cities):
@@ -142,7 +152,8 @@ def borderless(cache, stations, cities):
         yield {"id": "bl-" + slug, "by": "보더리스 하우스", "type": "share", "name": ps[0]["i18n"]["ja"]["name"], "ko": (ps[0]["i18n"].get("ko") or {}).get("name"),
                "pref": None if m else pref, "addr": "", "lat": round(lat, 6), "lng": round(lng, 6), "st": None if m else ref["ja"], "walk": None if m else walk, "approx": not m,
                "rent": span([p["monthlyRent"] for p in ps]), "common": span([p["monthlySumCost"] - p["monthlyRent"] for p in ps]), "once": [45000, 45000],
-               "long": False, "term": None, "foreign": True, "furnished": True, "url": f"{BL}{slug}/", "checked": day(f)}
+               "long": False, "term": None, "foreign": True, "furnished": True, "url": f"{BL}{slug}/", "checked": day(f),
+               "photo": "house-photo" if 'id="house-photo"' in raw else None, "plan": "house-floor-plan" if re.search(r'(?s)id="house-floor-plan".{0,300}?rel="floorPlan"', raw) else None}
 
 
 def main():

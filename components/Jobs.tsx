@@ -1,69 +1,95 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import prefs from "@/data/prefs.json";
+import wages from "@/data/wages.json";
 import { SOURCES } from "@/data/costs";
-import { km } from "@/lib/format";
-import { JOB_TYPES, jobLinks, zoomFor, type JobType, type JpLevel } from "@/lib/jobs";
-import type { NearStation, Place } from "@/lib/types";
+import { km, yenWon } from "@/lib/format";
+import { distanceKm } from "@/lib/geo";
+import { JOB_TYPES, jobLinks, matchTypes, postingUrl, zoomFor, type JobType } from "@/lib/jobs";
+import type { Place, Posting } from "@/lib/types";
 import DualRange, { DISTANCE, kmText } from "./DualRange";
-import { Choice } from "./Calculator";
+import ItemMap from "./ItemMap";
 import MapView from "./MapView";
+import PickList from "./PickList";
 
-export default function Jobs({ place }: { place: Place }) {
-  const [dist, setDist] = useState({ lo: 0, hi: 1 });
-  const [type, setType] = useState<JobType>("conv");
-  const [level, setLevel] = useState<JpLevel>("beginner");
-  const [near, setNear] = useState<{ key: string; list: NearStation[] | null }>({ key: "", list: null });
-  const [spot, setSpot] = useState<{ key: string; ja: string } | null>(null);
+type Got = { pref: number; try: number; data: { checked: string; live: boolean; jobs: Posting[] } | null };
+
+export default function Jobs({ place, fx, on }: { place: Place; fx: number; on: boolean }) {
+  const [dist, setDist] = useState({ lo: 0, hi: DISTANCE.max });
+  const [types, setTypes] = useState<JobType[]>([]);
+  const [got, setGot] = useState<Got | null>(null);
   const [retry, setRetry] = useState(0);
-  const key = `${place.lat},${place.lng},${retry}`;
+  const ready = got?.pref === place.pref && got.try === retry;
 
+  // 일자리 탭을 열었을 때만 받는다
   useEffect(() => {
+    if (!on || ready) return;
     const ctl = new AbortController();
-    fetch("/api/near", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: place.lat, lng: place.lng, radius: DISTANCE.max }), signal: ctl.signal })
+    fetch(`/api/jobs?pref=${place.pref}`, { signal: ctl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => setNear({ key, list: d.stations }))
-      .catch(() => { if (!ctl.signal.aborted) setNear({ key, list: null }); });
+      .then((data) => setGot({ pref: place.pref, try: retry, data }))
+      .catch(() => { if (!ctl.signal.aborted) setGot({ pref: place.pref, try: retry, data: null }); });
     return () => ctl.abort();
-  }, [place.lat, place.lng, key]);
+  }, [on, ready, place.pref, retry]);
 
-  const ready = near.key === key;
-  const inRange = near.list?.filter((s) => s.km >= dist.lo && s.km <= dist.hi) ?? [];
-  const list = inRange.slice(0, 12);
-  const station = spot?.key === key ? list.find((s) => s.ja === spot.ja) : undefined;
-  const chosen = station?.ja;
-  const job = JOB_TYPES.find((t) => t.id === type)!;
-  const { links, words } = jobLinks(place, type, level, chosen);
+  const pref = prefs[place.pref - 1].ko;
+  const wage = wages[place.pref - 1].yen;
+  const far = dist.hi === DISTANCE.max;
+  const data = ready ? got.data : null;
+  const right = matchTypes(data?.jobs ?? [], types).map((j) => ({ ...j, km: distanceKm(place, j) })).sort((a, b) => a.km - b.km);
+  const list = right.filter((j) => j.km >= dist.lo && (far || j.km <= dist.hi));
+  const named = types.length ? JOB_TYPES.filter((t) => types.includes(t.id)) : [];
+  const { links, words } = jobLinks(place, types);
   return (
     <section className="block" id="jobs">
       <h2>{place.ko ?? place.ja} 주변 일자리 찾기</h2>
-      <p>공고는 매일 바뀌어서 여기에 옮겨 적지 않아요. 조건이 들어간 공식 검색 화면을 열어 드려요.</p>
       <DualRange label="거리" {...DISTANCE} value={dist} onChange={setDist} format={kmText}>
-        <p className="picked"><b>{kmText(dist.lo)}</b>부터 <b>{kmText(dist.hi)}</b>까지</p>
+        <p className="picked"><b>{kmText(dist.lo)}</b>부터 <b>{far ? `${DISTANCE.max}km 넘게` : kmText(dist.hi)}</b>까지</p>
       </DualRange>
-      <Choice<JobType> label="업종" value={type} onChange={setType} options={JOB_TYPES.map((t) => ({ v: t.id, t: t.ko }))} />
-      <Choice<JpLevel> label="일본어" value={level} onChange={setLevel} options={[{ v: "beginner", t: "초급" }, { v: "middle", t: "중급" }]} />
-      <div className="choice">
-        <span className="lg">{kmText(dist.lo)}~{kmText(dist.hi)}에 있는 역 <small>고르면 그 역 이름으로 찾아요</small></span>
-        {!ready && <p className="under">가까운 역을 찾고 있어요.</p>}
-        {ready && near.list === null && <p className="under">역을 불러오지 못했어요. <button type="button" className="txt" onClick={() => setRetry((n) => n + 1)}>다시 시도</button></p>}
-        {ready && near.list && !list.length && <p className="under">이 거리에 역이 없어요. 범위를 넓혀 보세요.</p>}
-        {ready && !!list.length && (
-          <div className="opts">
-            {list.map((s) => (
-              <button key={s.ja} type="button" aria-pressed={chosen === s.ja} onClick={() => setSpot(chosen === s.ja ? null : { key, ja: s.ja })}>{s.ko ?? s.ja} <small>{km(s.km)}</small></button>
-            ))}
-          </div>
-        )}
-        {ready && inRange.length > list.length && <p className="under">가까운 12곳만 보여요. 더 먼 역은 최소 거리를 올려 보세요.</p>}
-      </div>
+      <fieldset className="choice">
+        <legend>업종 <small className="hint">여러 개 고를 수 있어요</small></legend>
+        <div className="opts kinds">
+          {JOB_TYPES.map((t) => (
+            <label key={t.id}><input type="checkbox" checked={types.includes(t.id)} onChange={() => setTypes(types.includes(t.id) ? types.filter((x) => x !== t.id) : [...types, t.id])} />{t.ko}</label>
+          ))}
+          <label><input type="checkbox" checked={!types.length} onChange={() => setTypes([])} />상관없음</label>
+        </div>
+      </fieldset>
+
+      {!ready && <p className="empty" role="status">{pref} 공고를 불러오고 있어요.</p>}
+      {ready && !data && <p className="empty" role="alert">공고를 불러오지 못했어요. <button type="button" className="txt" onClick={() => setRetry((n) => n + 1)}>다시 시도</button></p>}
+      {data && (
+        <PickList key={`${place.lat}-${place.lng}-${types.join()}-${dist.lo}-${dist.hi}`} title="가까운 아르바이트 공고" unit="건" items={list}
+          name={(j) => <a href={postingUrl(j.id)} target="_blank" rel="noopener noreferrer">{j.title}</a>} side={(j) => `${j.st ? "역" : "시"} 기준 ${km(j.km)}`}
+          intro={<p>제목을 누르면 그 공고의 모집 페이지가 열려요. 외국인을 뽑는 구인 사이트 YOLO WORK에 올라온 공고예요.</p>}
+          empty={<p className="empty">{data.jobs.length === 0 ? `${pref}에는 확인한 공고가 없어요.` : right[0] ? `이 거리에는 공고가 없어요. 가장 가까운 공고는 ${km(right[0].km)} 떨어져 있어요.` : `${pref}에는 고른 업종의 공고가 없어요. 상관없음을 고르면 ${data.jobs.length}건을 볼 수 있어요.`} 아래 다른 구인 사이트에서도 찾아보세요.</p>}>
+          {(j) => (
+            <>
+              <p className="org"><span lang="ja">{j.org}</span></p>
+              <dl>
+                <div><dt>{j.unit}</dt><dd>{yenWon({ lo: j.pay[0], hi: j.pay[1] }, fx)}{j.unit === "시급" && j.pay[0] < wage && <><br /><small>{pref} 최저임금 {wage.toLocaleString()}엔보다 낮게 적혀 있어요. 지금 시급을 물어보세요.</small></>}</dd></div>
+                {j.cat && <div><dt>업종</dt><dd>{j.cat}</dd></div>}
+                <div><dt>위치</dt><dd>{[j.city, j.st && `${j.st}${j.min ? ` ${j.by} ${j.min}분` : ""}`].filter(Boolean).join(", ")}</dd></div>
+                {(j.hours || j.days) && <div><dt>시간</dt><dd>{[j.hours, j.days].filter(Boolean).join(", ")}</dd></div>}
+                <div><dt>조건</dt><dd>{[j.level && `일본어 ${j.level.replace(/^일본어 /, "")}`, j.novice && "경험 없어도 됨", j.wh && "워킹홀리데이 가능"].filter(Boolean).join(", ") || "공고에서 확인"}</dd></div>
+              </dl>
+              <ItemMap q={`${j.lat},${j.lng}`} title={j.st ?? j.city ?? j.title}>
+                <a href={postingUrl(j.id)} target="_blank" rel="noopener noreferrer" aria-label={`${j.title} 모집 페이지 열기`}>모집 페이지 열기</a>
+              </ItemMap>
+            </>
+          )}
+        </PickList>
+      )}
+      {data && data.jobs.length > 0 && <p className="under">출처 <a className="src" href="https://work.yolo-japan.com/ko/jobs" target="_blank" rel="noopener noreferrer">YOLO WORK</a>, {data.checked} 확인. {data.live ? "내려간 공고는 하루 한 번 목록에서 빼요." : "그 뒤에 마감된 공고가 있을 수 있어요."} 워홀 비자로 지원할 수 있는지는 모집 페이지에서 확인하세요.</p>}
+
+      <h3 className="sub">다른 구인 사이트에서 더 찾기</h3>
       <p className="words">검색어 <span lang="ja">{words}</span></p>
-      <p className="under">나온 공고가 적으면 검색 화면에서 역 이름이나 外国人歓迎을 지우고 다시 찾아보세요.</p>
       <ul className="links">
         {links.map((l) => <li key={l.name}><a href={l.href} target="_blank" rel="noopener noreferrer"><b>{l.name}</b> <span>{l.ja}</span></a><small>{l.note}</small></li>)}
       </ul>
-      <MapView what={job.ja} title={`${station ? station.ko ?? station.ja : place.ko ?? place.ja} ${job.ko}`} place={station ? { ...station, pref: place.pref } : place} zoom={zoomFor(dist.hi)}
-        note=". 가게 위치예요. 지금 사람을 뽑는지는 위의 구인 사이트에서 확인하세요." />
+      {named.length > 0 && <MapView what={named.map((t) => t.ja).join(" OR ")} title={`${place.ko ?? place.ja} ${named.map((t) => t.ko).join(", ")}`} place={place} zoom={zoomFor(dist.hi)}
+        note=". 가게 위치예요. 지금 사람을 뽑는지는 공고에서 확인하세요." />}
       <p className="warn"><b>유흥업소에서는 일할 수 없어요.</b> 워킹홀리데이 비자로 바, 카바레, 스낵, 파친코 같은 풍속영업 업소에서 일하면 강제퇴거 사유가 돼요. 청소나 설거지 일이라도 업소 종류를 먼저 확인하세요. <a className="src" href={SOURCES.noBar.url} target="_blank" rel="noopener noreferrer">일본 외무성</a></p>
     </section>
   );

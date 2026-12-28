@@ -12,6 +12,7 @@ import ItemMap from "./ItemMap";
 import PickList from "./PickList";
 
 const all = data as unknown as Home[];
+const sizeText = ([lo, hi]: [number, number]) => (Math.round(lo) === Math.round(hi) ? `${Math.round(lo)}㎡` : `${Math.round(lo)}~${Math.round(hi)}㎡`);
 const r = ([lo, hi]: [number, number]): Range => ({ lo, hi });
 
 export default function Homes({ place, housing, only, fx, picked, onPick, onGo }: { place: Place; housing: Housing; only: Range | null; fx: number; picked: Home[]; onPick: (h: Home[]) => void; onGo: (pref: number) => void }) {
@@ -31,7 +32,7 @@ export default function Homes({ place, housing, only, fx, picked, onPick, onGo }
       <PickList key={`${housing}-${place.pref}-${place.lat}-${place.lng}`} title={`가까운 ${ko}`} items={fits} picked={picked.map((h) => h.id)}
         onPick={(ids) => onPick(ids.map((id) => all.find((h) => h.id === id)!))} onClear={() => onPick([])}
         name={(h) => h.ko ?? <span lang="ja">{h.name}</span>} side={(h) => `${h.approx ? "역 기준 " : ""}${km(h.km)}`}
-        intro={here.length > 0 && <p>체크하면 그 집의 월세와 입주비로 영수증을 다시 계산해요. 여러 곳을 체크하면 가장 싼 값부터 비싼 값까지 나와요.</p>}
+        intro={here.length > 0 && <p>체크하면 그 집의 월세와 입주비로 영수증을 다시 계산해요. 여러 곳을 체크하면 가장 싼 값부터 비싼 값까지 나와요. 사진과 도면은 집을 빌려주는 회사 사이트에서 열려요.</p>}
         empty={here.length > 0
           ? <p className="empty">정한 월세에 맞는 집이 목록에 없어요. 월세 범위를 넓혀 보세요.</p>
           : <p className="empty">{pref} {ko}{ko === "쉐어하우스" ? "는" : "은"} 아직 확인한 목록이 없어요. 아래 지도로 보기에서 찾거나, 목록이 많은 곳을 먼저 보세요.<GoTo to={most} onGo={onGo} /></p>}>
@@ -43,9 +44,13 @@ export default function Homes({ place, housing, only, fx, picked, onPick, onGo }
               <div><dt>관리비</dt><dd>{yenWon(r(h.common), fx)}</dd></div>
               <div><dt>입주비</dt><dd>{yenWon(r(h.once), fx)}{h.long && ", 보증회사 이용료 별도"}</dd></div>
               <div><dt>위치</dt><dd>{h.addr && <><span lang="ja">{h.addr}</span><br /></>}{h.st}{h.walk ? ` 걸어서 ${h.walk}분` : ""}</dd></div>
+              {(h.layout || h.size) && <div><dt>구조</dt><dd>{[h.layout?.join(", "), h.size && sizeText(h.size)].filter(Boolean).join(", ")}</dd></div>}
               <div><dt>조건</dt><dd>{[h.foreign ? "외국인 입주 가능" : "외국인 입주는 문의 필요", h.furnished ? "가구 있음" : "가구 없음", h.term && `${h.term}년 계약`].filter(Boolean).join(", ")}</dd></div>
             </dl>
-            <ItemMap q={h.approx ? `BORDERLESS HOUSE ${h.name}` : `${h.lat},${h.lng}`} title={h.ko ?? h.name} />
+            <ItemMap q={h.approx ? `BORDERLESS HOUSE ${h.name}` : `${h.lat},${h.lng}`} title={h.ko ?? h.name}>
+              <a href={h.photo ? `${h.url}#${h.photo}` : h.url} target="_blank" rel="noopener noreferrer" aria-label={`${h.ko ?? h.name} 사진 보기, ${h.by} 사이트`}>사진 보기</a>
+              {h.plan && <a href={`${h.url}#${h.plan}`} target="_blank" rel="noopener noreferrer" aria-label={`${h.ko ?? h.name} 도면 보기, ${h.by} 사이트`}>도면 보기</a>}
+            </ItemMap>
             <p className="under"><a className="src" href={h.url} target="_blank" rel="noopener noreferrer">{h.by}</a> {h.checked} 확인</p>
           </>
         )}

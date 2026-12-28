@@ -51,6 +51,7 @@ export default function Classes({ place, fx, picked, onPick, onGo }: { place: Pl
         {(c) => (
           <>
             <dl>
+              <div><dt>내용</dt><dd>{c.learn}</dd></div>
               <div><dt>시간</dt><dd>{c.when}</dd></div>
               <div><dt>비용</dt><dd>{classFee(c).jpy ? withWon(c.fee, fx) : "공식 목록에 표기 없음"}</dd></div>
               <div><dt>장소</dt><dd><span lang="ja">{c.place}</span><br />{c.station}</dd></div>
