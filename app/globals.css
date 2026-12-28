@@ -1,4 +1,4 @@
-:root { --ink:#111; --sub:#55524c; --line:#cfccc4; --desk:#ebe9e3; --paper:#fff; --red:#b8261c; --f:var(--body),"Apple SD Gothic Neo","Malgun Gothic",sans-serif; --n:var(--num),ui-monospace,monospace; }
+:root { --ink:#111; --sub:#55524c; --line:#cfccc4; --desk:#ebe9e3; --paper:#fff; --red:#b8261c; --f:var(--body),var(--jp),"Apple SD Gothic Neo","Malgun Gothic",sans-serif; --n:var(--num),var(--jp),ui-monospace,monospace; }
 * { box-sizing:border-box; }
 html { scroll-padding-top:16px; -webkit-text-size-adjust:100%; }
 body { margin:0; background:var(--desk); color:var(--ink); font:400 16px/1.6 var(--f); word-break:keep-all; overflow-wrap:anywhere; padding-bottom:88px; }

@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_KR, Nanum_Gothic_Coding } from "next/font/google";
+import { IBM_Plex_Sans_KR, Nanum_Gothic_Coding, Noto_Sans_JP } from "next/font/google";
 import Link from "next/link";
 import { siteUrl } from "@/lib/plans";
 import "./globals.css";
 
 const body = IBM_Plex_Sans_KR({ weight: ["400", "600"], subsets: ["latin"], variable: "--body", preload: false });
 const num = Nanum_Gothic_Coding({ weight: ["400", "700"], subsets: ["latin"], variable: "--num", preload: false });
+// 일본어 글꼴이 없는 기기에서 한자가 네모로 나오지 않게 한다. 쓰는 글자 묶음만 내려받는다
+const jp = Noto_Sans_JP({ subsets: ["latin"], variable: "--jp", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -17,7 +19,7 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={`${body.variable} ${num.variable}`}>
+    <html lang="ko" className={`${body.variable} ${num.variable} ${jp.variable}`}>
       <body>
         <header className="top"><Link href="/">워홀 첫 달</Link><nav><Link href="/sources">출처</Link></nav></header>
         {children}
