@@ -67,6 +67,9 @@ UNIT = {"HOUR": "시급", "DAY": "일급", "MONTH": "월급"}
 # 워킹홀리데이로 일할 수 없는 풍속영업으로 보이는 공고는 싣지 않는다
 NIGHT = re.compile(r"파칭코|파친코|パチンコ|슬롯|캬바|キャバ|카바레|호스트|호스티스|ホスト|스낵\s?바|スナック|나이트|ラウンジ|라운지 스태프|걸즈|ガールズ|マージャン|마작")
 
+# 제목에 다른 비자를 가진 사람을 뽑는다고 적힌 공고는 워홀로 지원할 수 없어 뺀다
+OTHER_VISA = re.compile(r"영주.{0,2}정주|정주자|배우자\s?(비자|OK)|기술.{0,2}인문지식|특정기능")
+
 
 def kinds(cat, title):
     c = " ".join(cat)
@@ -104,6 +107,8 @@ def main():
         cat = [c for c in h[2:cut] if c not in ("›", "사진")]
         if NIGHT.search(title + " " + " ".join(cat)):
             miss("풍속영업일 수 있음"); continue
+        if OTHER_VISA.search(title) and "워킹홀리데이" not in title and "워킹홀리데이 OK" not in h:
+            miss("다른 비자용"); continue
         city = next((c for c in cities if c["pref"] == pref and addr.get("addressLocality") and c["ja"].endswith(addr["addressLocality"])), None)
         m = re.match(r"（(.+?)(?:\s+(徒歩|車|バス)(\d+)分)?）$", h[h.index("근무지") + 2]) if "근무지" in h else None
         st = None

@@ -113,6 +113,7 @@ test("공고마다 모집 링크, 급여, 위치가 있고 유흥업소로 보�
     assert.ok(j.title && j.org && j.pref >= 1 && j.pref <= 47 && j.lat > 24 && j.pay[0] > 0 && j.pay[1] >= j.pay[0], j.id);
     assert.ok(j.kinds.every((k) => ids.has(k)), j.id);
     assert.doesNotMatch(j.title, /파칭코|캬바|호스티스|スナック/);
+    assert.ok(j.wh || !/영주.정주|인문지식/.test(j.title), j.title);
   }
 });
 test("집마다 사진과 도면은 업체 페이지로 열리고, 교육에는 내용이 있다", () => {
