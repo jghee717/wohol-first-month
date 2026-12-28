@@ -7,7 +7,7 @@ const src = <T extends Record<string, Omit<Source, "id" | "checked">>>(o: T) =>
   Object.fromEntries(Object.entries(o).map(([id, s]) => [id, { id, checked: C, ...s }])) as Record<keyof T, Source>;
 
 export const SOURCES = src({
-  whic: { name: "외교부 워킹홀리데이 인포센터", what: "잔고증명 약 280만 원, 신청 방법", url: "https://whic.mofa.go.kr/whic/nation/info.jsp?boardNo=100012", official: true },
+  whic: { name: "외교부 워킹홀리데이 인포센터", what: "잔고증명 약 280만 원, 신청 방법, 2026년 분기별 신청 기간", url: "https://whic.mofa.go.kr/whic/nation/info.jsp?boardNo=100012", official: true },
   wage: { name: "일본 후생노동성", what: "2026년도 지역별 최저임금 47개 현", url: "https://www.mhlw.go.jp/content/11200000/001753404.pdf", official: true },
   jasso: { name: "일본학생지원기구(JASSO)", what: "2023년도 유학생 생활실태조사: 지역별 식비·공과금·교통비·생활비·취미비·주거비 평균", url: "https://www.studyinjapan.go.jp/ja/_mt/2026/09/re_Seikatsu2023zittai.pdf", official: true },
   athome: { name: "앳홈", what: "2026년 11월 30㎡ 이하 평균 모집 월세 (낮은 값 아파트, 높은 값 맨션)", url: "https://www.athome.co.jp/corporate/news/data/market/chintai-yachin-202611/", official: false },

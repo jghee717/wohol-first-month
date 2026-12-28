@@ -36,7 +36,7 @@ export function toAnswers(res: Results): Answer[] {
   return res.responses.filter((r) => r.status === "ok" && r.response_text).map((r) => ({
     q: q.id, week: r.week_start ?? res.week_start, model: r.model_id,
     name: AI.find(([id]) => r.model_id.startsWith(id))?.[1] ?? res.models.find((m) => m.model_id === r.model_id)?.name ?? r.model_id,
-    hits: readAnswer(r.response_text!),
+    ...readAnswer(r.response_text!),
     names: [...r.entities].sort((a, b) => a.rank - b.rank).map((e) => e.name).slice(0, 12),
   }));
 }

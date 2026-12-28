@@ -3,11 +3,18 @@ import {
   AGENCY_FEE_KRW, DIRECT_FEE_KRW, INSURANCE_180D_KRW, INSURANCE_YEAR_KRW, LIVING, NONRESIDENT_TAX, PENSION_JPY,
   ROOM_FEE, SHARE_COMMON, SHARE_DEPOSIT, SHARE_FEE, FEW, cityByPref, regionOf, rentByPref, type Range, type SourceId,
 } from "@/data/costs";
+import type { CheckId } from "./ask";
 import { yen as yenText } from "./format";
 import { classFee, cover, schoolFee, SCHOOL_MONTHS } from "./picked";
 import type { ClassRoom, Home, School } from "./types";
 
 export type HomeType = Home["type"];
+/** 영수증의 돈을 AI 답과 맞춰 보는 묶음. id는 lib/ask.ts의 항목과 같다 */
+export const COSTS = [
+  { id: "rent", ko: "첫 달 월세" }, { id: "movein", ko: "입주할 때 내는 돈" }, { id: "util", ko: "관리비·공과금" }, { id: "living", ko: "식비 등 생활비" },
+  { id: "pension", ko: "국민연금·건강보험" }, { id: "insure", ko: "보험 1년" }, { id: "fee", ko: "비자 신청비" },
+] as const satisfies readonly { id: CheckId; ko: string }[];
+export type CostId = (typeof COSTS)[number]["id"];
 /** both는 두 종류를 함께 볼 때. 둘 중 한 곳에 산다고 보고 계산한다 */
 export type Housing = HomeType | "both";
 export const HOME_KO: Record<HomeType, string> = { share: "쉐어하우스", oneroom: "원룸" };
@@ -17,7 +24,7 @@ export const homeTypes = (h: Housing): HomeType[] => (h === "both" ? BOTH : [h])
 export type Inputs = { pref: number; housing: Housing; rent: Range | null; agency: boolean; homes?: Home[]; classes?: ClassRoom[]; schools?: School[] };
 export const DEFAULTS: Inputs = { pref: 13, housing: "share", rent: null, agency: false };
 
-export type Line = { label: string; krw: Range | null; jpy?: Range; sources: SourceId[]; note?: string; text?: string; /** 집 종류에 따라 달라지는 줄 */ home?: boolean };
+export type Line = { label: string; krw: Range | null; jpy?: Range; sources: SourceId[]; note?: string; text?: string; /** 집 종류에 따라 달라지는 줄 */ home?: boolean; /** AI 답과 맞춰 볼 항목 */ cost?: CostId };
 
 const add = (a: Range, b: Range): Range => ({ lo: a.lo + b.lo, hi: a.hi + b.hi });
 const mul = (a: Range, k: number): Range => ({ lo: a.lo * k, hi: a.hi * k });
@@ -103,26 +110,28 @@ function calcOne(inp: Inputs, housing: HomeType, fx: number) {
   const study = studyCost(inp.classes ?? [], inp.schools ?? [], fx);
   const picked = homes && (homes.length > 1 ? `체크한 집 ${homes.length}곳` : `체크한 집: ${homes[0].ko ?? homes[0].name}`);
   const monthly: Line[] = [
-    ...[yen("첫 달 월세", noRent ? null : rent, homes || inp.rent || noRent ? [] : average.sources, picked ? picked : inp.rent ? "직접 정한 범위" : noRent ? "이 현의 원룸 월세 자료를 찾지 못했어요" : average.note),
+    ...[{ ...yen("첫 달 월세", noRent ? null : rent, homes || inp.rent || noRent ? [] : average.sources, picked ? picked : inp.rent ? "직접 정한 범위" : noRent ? "이 현의 원룸 월세 자료를 찾지 못했어요" : average.note), cost: "rent" as CostId },
     ...(homes ? [yen("관리비", cover(homes, (h) => h.common), [], "업체가 안내한 금액. 공과금이 들어 있는지는 업체에 확인하세요")]
       : share ? [yen("관리비", SHARE_COMMON, ["shareCommon"], "전기·가스·수도·인터넷 포함")] : []),
-    ...(share ? [] : [yen("전기·가스·수도", same(area.utility), ["jasso"])])].map((l) => ({ ...l, home: true })),
-    yen("식비", same(area.food), ["jasso"]),
+    ...(share ? [] : [yen("전기·가스·수도", same(area.utility), ["jasso"])])].map((l) => ({ cost: "util" as CostId, ...l, home: true })),
+    ...[yen("식비", same(area.food), ["jasso"]),
     yen("교통비", same(area.transport), ["jasso"]),
-    yen("그 밖의 생활비", { lo: area.daily, hi: area.daily + area.hobby }, ["jasso"], "높은 값은 취미·여가 포함"),
-    yen("국민건강보험", city ? mul(city.nhiYear, 1 / 12) : null, city ? [city.nhiSource] : [],
+    yen("그 밖의 생활비", { lo: area.daily, hi: area.daily + area.hobby }, ["jasso"], "높은 값은 취미·여가 포함")].map((l) => ({ ...l, cost: "living" as CostId })),
+    ...[yen("국민건강보험", city ? mul(city.nhiYear, 1 / 12) : null, city ? [city.nhiSource] : [],
       city ? `${city.nhiCity} 40세 미만 기준. 낮은 값은 소득 신고 후 경감` : "시구정촌마다 달라 합계에서 뺐어요"),
-    yen("국민연금", { lo: 0, hi: PENSION_JPY }, ["pension", "pensionExempt"], "낮은 값은 면제가 승인된 경우"),
+    yen("국민연금", { lo: 0, hi: PENSION_JPY }, ["pension", "pensionExempt"], "낮은 값은 면제가 승인된 경우")].map((l) => ({ ...l, cost: "pension" as CostId })),
   ];
   const before: Line[] = [
-    { label: inp.agency ? "유학원 비자 대행" : "비자 신청비 (지정 여행사)", krw: inp.agency ? AGENCY_FEE_KRW : DIRECT_FEE_KRW, sources: ["agency"], note: inp.agency ? "신청비가 들어 있어요" : "유학원 한 곳의 안내에 적힌 금액" },
-    { label: "보험 1년", krw: { lo: INSURANCE_YEAR_KRW, hi: INSURANCE_180D_KRW * 2 }, sources: ["insurance"], note: "30세 예시" },
+    { label: inp.agency ? "유학원 비자 대행" : "비자 신청비 (지정 여행사)", krw: inp.agency ? AGENCY_FEE_KRW : DIRECT_FEE_KRW, sources: ["agency"], note: inp.agency ? "신청비가 들어 있어요" : "유학원 한 곳의 안내에 적힌 금액", cost: "fee" },
+    { label: "보험 1년", krw: { lo: INSURANCE_YEAR_KRW, hi: INSURANCE_180D_KRW * 2 }, sources: ["insurance"], note: "30세 예시", cost: "insure" },
   ];
   const monthlyKrw = sum(monthly);
   const monthlyJpy = mul(monthlyKrw, 1 / fx);
   const beforeKrw = sum(before);
   const onceKrw = add(move.krw, beforeKrw);
   const initialKrw = add(add(onceKrw, monthlyKrw), study.krw);
+  const costs = { movein: move.krw } as Record<CostId, Range>;
+  for (const l of [...monthly, ...before]) if (l.cost) costs[l.cost] = add(costs[l.cost] ?? same(0), l.krw ?? same(0));
 
   // 주당 근무시간은 세전. 세금은 거주자인지에 따라 달라 비거주자일 때만 따로 보여 준다
   const wage = wageOf(inp.pref);
@@ -135,7 +144,7 @@ function calcOne(inp: Inputs, housing: HomeType, fx: number) {
   const hoursTaxed = mul(hours, 1 / (1 - NONRESIDENT_TAX));
 
   return {
-    city, area, detailed: !!city, noRent, homes, rent, average, move, study, monthly, monthlyKrw, monthlyJpy, before, beforeKrw, onceKrw, initialKrw, hours, hoursTaxed, wage,
+    city, area, detailed: !!city, noRent, homes, rent, average, move, study, monthly, monthlyKrw, monthlyJpy, before, beforeKrw, onceKrw, initialKrw, costs, hours, hoursTaxed, wage,
     missing: monthly.filter((l) => !l.krw).map((l) => l.label),
     agencyDiff: { lo: AGENCY_FEE_KRW.lo - DIRECT_FEE_KRW.hi, hi: AGENCY_FEE_KRW.hi - DIRECT_FEE_KRW.lo },
   };
@@ -155,7 +164,7 @@ export function calculate(inp: Inputs, fx: number) {
   const average = averages.length > 1 ? { ...averages[0], ...span2(averages[0], averages[1]), found: averages[0].found } : averages[0];
   const [a, b] = ok;
   const shared = { homes, average, types: ok.map((x) => x.type), roomMissing: ok.length < each.length };
-  if (!b) return { ...a.r, ...shared, split: null };
+  if (!b) return { ...a.r, ...shared, each: ok, split: null };
 
   // 줄마다 더한 값이 합계와 맞도록, 집에 따라 달라지는 줄은 종류별로 한 줄로 묶는다
   const asLine = (type: HomeType, what: string, lines: Line[], krw: Range, note: string): Line => ({
@@ -168,7 +177,8 @@ export function calculate(inp: Inputs, fx: number) {
   });
   const both = (of: (r: typeof a.r) => Range) => span2(of(a.r), of(b.r));
   return {
-    ...a.r, ...shared,
+    ...a.r, ...shared, each: ok,
+    costs: Object.fromEntries(COSTS.map(({ id }) => [id, span2(a.r.costs[id], b.r.costs[id])])) as Record<CostId, Range>,
     rent: both((r) => r.rent), move: { lines: moveLines, krw: both((r) => r.move.krw) },
     monthly: [...rentLines, ...a.r.monthly.filter((l) => !l.home)],
     monthlyKrw: both((r) => r.monthlyKrw), monthlyJpy: both((r) => r.monthlyJpy), onceKrw: both((r) => r.onceKrw), initialKrw: both((r) => r.initialKrw),
@@ -177,3 +187,8 @@ export function calculate(inp: Inputs, fx: number) {
   };
 }
 export type Result = ReturnType<typeof calculate>;
+
+/** 고른 항목만 더한 돈. 집 종류를 함께 볼 때는 종류마다 더한 뒤 범위로 묶는다 */
+export function costSum(r: Pick<Result, "each">, ids: readonly CostId[]): Range {
+  return r.each.map((x) => ids.reduce((t, id) => add(t, x.r.costs[id]), same(0))).reduce(span2);
+}

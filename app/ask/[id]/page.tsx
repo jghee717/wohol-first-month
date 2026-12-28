@@ -38,16 +38,18 @@ export default async function Page({ params }: P) {
       {data && last ? (
         <section className="block">
           <h2>AI별로 무엇을 말했나</h2>
-          <table>
-            <thead><tr><th scope="col">답에 나온 말</th><th scope="col">답 수</th></tr></thead>
-            <tbody>{q.look.map((id) => { const t = tally(data, q.id, id); return <tr key={id}><th scope="row">{checkName(id)}</th><td>{t.total}개 중 {t.hit}개</td></tr>; })}</tbody>
+          <table className="ask-count">
+            <thead><tr><th scope="col">답에 나온 말</th><th scope="col">답 수</th><th scope="col">금액도 적은 답</th></tr></thead>
+            <tbody>{q.look.map((id) => { const t = tally(data, q.id, id); return <tr key={id}><th scope="row">{checkName(id)}</th><td>{t.total}개 중 {t.hit}개</td><td>{list.filter((a) => a.priced?.includes(id)).length}개</td></tr>; })}</tbody>
           </table>
+          <p className="under">{weekText(list)}. <GenRankSource href={genrankUrl(q.id)} /></p>
           <h3 className="sub">AI마다 비교하면</h3>
           <table className="byai">
             <thead><tr><th scope="col">AI</th><th scope="col">말한 것</th><th scope="col">한 번도 말하지 않은 것</th></tr></thead>
             <tbody>{byModel(data, q.id).map((m) => <tr key={m.model}><th scope="row">{m.name}</th><td>{m.said.map(checkName).join(", ") || "없음"}</td><td>{m.never.map(checkName).join(", ") || "없음"}</td></tr>)}</tbody>
           </table>
-          <h3 className="sub">{last} 주의 답</h3>
+          <p className="under">{weekText(list)}. <GenRankSource href={genrankUrl(q.id)} /></p>
+          <h3 className="sub">{last} 주에 실제로 한 말</h3>
           <ul className="models">
             {list.filter((a) => a.week === last).map((a) => {
               const said = q.look.filter((id) => a.hits[id]);
@@ -56,6 +58,7 @@ export default async function Page({ params }: P) {
                   <h4>{a.name}</h4>
                   {a.names.length > 0 && <p>말한 이름: {a.names.join(", ")}</p>}
                   {said.length ? said.map((id) => <p key={id} className="quote">{checkName(id)}: “…{a.hits[id]}…”</p>) : <p className="quote">위 항목을 말하지 않았어요.</p>}
+                  {a.hits.money && <p className="quote">비용 얘기: “…{a.hits.money}…”</p>}
                 </li>
               );
             })}

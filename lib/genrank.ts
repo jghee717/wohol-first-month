@@ -25,7 +25,7 @@ export const getAsk = cache(async (): Promise<Ask> => {
     // 측정이 끝난 주만 6시간마다 확인하고, 새 주일 때만 답을 다시 받는다
     const week = (await completedWeeks(key, 2, { next: { revalidate: 21_600 } })).at(-1) ?? "";
     if (has && week <= lastWeek(base)) return { data: base, message: null };
-    const fresh = await unstable_cache(() => fetchLatest(key), ["genrank-latest", week], { revalidate: 30 * 86_400 })();
+    const fresh = await unstable_cache(() => fetchLatest(key), ["genrank-latest-2", week], { revalidate: 30 * 86_400 })();
     const data = merge(base, fresh);
     return data.answers.length ? { data, message: null } : { data: null, message: "이번 주 답이 아직 없어요." };
   } catch (e) {

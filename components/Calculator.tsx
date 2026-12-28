@@ -1,10 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import classData from "@/data/classes.json";
+import homeData from "@/data/homes.json";
 import prefs from "@/data/prefs.json";
+import schoolData from "@/data/schools.json";
 import { BALANCE_PROOF_KRW, SOURCES, type SourceId } from "@/data/costs";
 import { averageRent, calculate, HOME_KO, homeTypes, moveIn, type HomeType, type Inputs, type Line } from "@/lib/calc";
 import type { AskData } from "@/lib/ask";
+import { dayKo, daysTo, today } from "@/lib/calendar";
+import { askAgain, gap } from "@/lib/gap";
+import { clearSaved, readSaved, writeSaved } from "@/lib/saved";
 import { sign, signs, span, won, yen, yenWon } from "@/lib/format";
 import { JOB_SITES } from "@/lib/jobs";
 import { placeZoom } from "@/lib/maps";
@@ -16,12 +22,15 @@ import Classes from "./Classes";
 import Homes from "./Homes";
 import Schools from "./Schools";
 import DualRange from "./DualRange";
+import AiGap from "./AiGap";
 import AiPicks from "./AiPicks";
+import NextSteps, { stepsOf, type Go } from "./NextSteps";
 import MapView from "./MapView";
 import Todo from "./Todo";
 
 const TABS = [{ id: "home", ko: "집 구하기" }, { id: "study", ko: "교육" }, { id: "work", ko: "일자리" }, { id: "todo", ko: "할 일" }] as const;
 const NONE = "데이터 없음";
+const find = <T extends { id: string }>(all: T[], ids: string[]) => ids.map((id) => all.find((x) => x.id === id)).filter((x) => x !== undefined);
 type TabId = (typeof TABS)[number]["id"];
 
 type Props = { initial: Inputs; fx: { rate: number; date: string; live: boolean }; startPlace: Place; ask: AskData | null; askMessage: string | null };
@@ -61,6 +70,10 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
   const [schools, setSchools] = useState<School[]>([]);
   const [copied, setCopied] = useState<"" | "ok" | "manual">("");
   const [tab, setTab] = useState<TabId>("home");
+  const [ai, setAi] = useState("");
+  const [leave, setLeave] = useState("");
+  const [now, setNow] = useState("");
+  const [back, setBack] = useState<{ day: string; fx: number } | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const manual = useRef<HTMLTextAreaElement>(null);
   const r = useMemo(() => calculate({ ...inp, homes, classes, schools }, fx.rate), [inp, homes, classes, schools, fx.rate]);
@@ -83,6 +96,38 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
   const pick = (p: Place) => { setPlace(p); setCopied(""); if (p.pref !== inp.pref) { setHomes([]); setClasses([]); setSchools([]); } setInp((v) => ({ ...v, pref: p.pref, rent: v.pref === p.pref ? v.rent : null })); };
 
   const go = (pref: number) => pick(centerOf(pref));
+  // 지난번에 고른 것을 이어서 연다. 도시별 페이지에서는 그 도시를 그대로 두고 AI와 출국일만 가져온다
+  useEffect(() => {
+    queueMicrotask(() => {
+      const s = readSaved();
+      setNow(today());
+      if (!s) return;
+      setAi(s.ai); setLeave(s.leave);
+      if (location.pathname !== "/") return;
+      const h = find(homeData as unknown as Home[], s.homes), c = find(classData as ClassRoom[], s.classes), x = find(schoolData as unknown as School[], s.schools);
+      setPlace(s.place); setHomes(h); setClasses(c); setSchools(x);
+      setInp((v) => ({ ...v, pref: s.place.pref, housing: s.housing, rent: s.rent, agency: s.agency }));
+      if (h.length || c.length || x.length || s.leave) setBack({ day: s.day, fx: s.fx });
+    });
+  }, []);
+  // now는 저장된 것을 다 읽은 뒤에 채워진다. 그 전에는 저장하지 않는다
+  useEffect(() => {
+    if (!now) return;
+    writeSaved({ place, housing: inp.housing, rent: inp.rent, agency: inp.agency, homes: homes.map((h) => h.id), classes: classes.map((c) => c.id), schools: schools.map((s) => s.id), ai, leave, fx: fx.rate, day: now });
+  }, [now, place, inp.housing, inp.rent, inp.agency, homes, classes, schools, ai, leave, fx.rate]);
+  const past = back && back.fx > 0 && Math.round(back.fx * 100) !== Math.round(fx.rate * 100) ? calculate({ ...inp, homes, classes, schools }, back.fx).initialKrw : null;
+  const moved = past ? Math.round((r.initialKrw.hi - past.hi) / 10_000) : 0;
+  function reset() {
+    clearSaved(); setBack(null); setHomes([]); setClasses([]); setSchools([]); setAi(""); setLeave(""); setCopied("");
+    setInp(initial); setPlace(startPlace);
+  }
+  const jump: Go = (id, to) => {
+    open(id);
+    requestAnimationFrame(() => document.getElementById(to)?.scrollIntoView());
+  };
+  const steps = stepsOf({ homes, places: [...classes, ...schools], days: leave && now ? daysTo(now, leave) : null, where: place.ko ?? pref.ko });
+  const nextStep = steps.find((s) => !s.done);
+  const missed = ask ? gap(ask, ai).missed : [];
   const total = (l: Line) => `- ${l.label}: ${l.text ?? (l.jpy ? yenWon(l.jpy, fx.rate) : l.krw ? signs(l.krw) : NONE)}`;
   const text = [
     `[워홀 첫 달] ${where} ${houseKo}, 추정`,
@@ -123,6 +168,10 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
 
   return (
     <>
+      {back && (
+        <p className="back">{back.day && back.day !== now ? `${dayKo(back.day)}에 고른 조건을 이어서 보여 드려요.` : "고른 조건을 이어서 보여 드려요."}{moved !== 0 && ` 100엔이 ${Math.round(back.fx * 100)}원에서 ${Math.round(fx.rate * 100)}원이 되어 초기 자금이 약 ${Math.abs(moved)}만 원 ${moved > 0 ? "늘었어요" : "줄었어요"}.`} <button type="button" className="txt" onClick={reset}>처음부터 하기</button></p>
+      )}
+      <AiGap data={ask} message={askMessage} r={r} ai={ai} onAi={setAi} />
       <div className="desk">
         <div className="left">
           <section className="form" aria-label="위치"><LocationPicker place={place} onPick={pick} /></section>
@@ -215,7 +264,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
 
           <div className="panel" role="tabpanel" id="panel-todo" aria-labelledby="tab-todo" hidden={tab !== "todo"}>
             <AiPicks data={ask} message={askMessage} id="agency" title="AI가 추천한 곳 중 일본 워홀을 돕는 곳" next="직접 신청할 때와 맡길 때의 비용은 맨 아래에서 비교할 수 있어요." />
-            <Todo place={place} />
+            <Todo place={place} leave={leave} now={now} onLeave={setLeave} />
             <section className="block">
         <h2>비자 신청을 유학원에 맡기면 {won(r.agencyDiff).replace("약 ", "")} 더 들어요</h2>
           <Choice label="비자 신청 준비" value={inp.agency ? 1 : 0} onChange={(v) => set("agency", v === 1)} options={[{ v: 0, t: "직접 준비" }, { v: 1, t: "유학원 대행" }]} />
@@ -240,6 +289,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
             <span>초기 자금 <em>추정</em></span>
             <strong>{tot(r.initialKrw)}</strong>
           </div>
+          <NextSteps steps={steps} wage={r.wage.yen} onGo={jump} question={askAgain(where, missed)} />
           {r.split && <ul>{r.split.map((x) => <li key={x.type} className="row"><span className="k">{HOME_KO[x.type]}{x.type === "share" ? "라면" : "이라면"}</span><span className="v">{won(x.krw)}</span></li>)}</ul>}
           {r.roomMissing && <p className="under">{pref.ko} 원룸은 월세 자료가 없어 쉐어하우스만 계산했어요. 월세를 직접 정하면 원룸도 계산해 드려요.</p>}
           <p className="under">
@@ -278,7 +328,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
       <div className="bar">
         <span>초기 자금<b>{tot(r.initialKrw)}</b></span>
         <span>한 달<b>{tot(r.monthlyKrw)}</b></span>
-        <button type="button" onClick={copy}>{copied === "ok" ? "복사했어요" : "복사"}</button>
+        {nextStep ? <button type="button" onClick={() => jump(...nextStep.to)}>{nextStep.short}</button> : <button type="button" onClick={copy}>{copied === "ok" ? "복사했어요" : "복사"}</button>}
       </div>
     </>
   );

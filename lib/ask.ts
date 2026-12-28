@@ -6,7 +6,11 @@ export const CHECKS = [
   { id: "fee", ko: "신청비·대행비 금액", re: /(대행|수수료|신청비|상담비|상담료)[^.\n]{0,25}\d[\d,]*\s?(만\s?)?원/ },
   { id: "longstay", ko: "석 달 넘게 머물 때의 보험", re: /장기\s?체류|유학생?\s?보험|(워홀|워킹\s?홀리데이)[^.\n]{0,10}보험|보험[^.\n]{0,20}(1년|12개월)|3개월\s?(을\s?)?(초과|넘|이상)|365일/ },
   { id: "movein", ko: "집에 들어갈 때 내는 돈", re: /보증금|입주비|초기\s?입주|시키킨|레이킨|사례금|청소비/ },
-  { id: "rent", ko: "월세", re: /월세|집세|방세|렌트비|주거비/ },
+  { id: "rent", ko: "월세·숙소비", re: /월세|집세|방세|렌트비|주거비|숙소\s?비|숙박비/ },
+  { id: "util", ko: "관리비·공과금", re: /관리비|공과금|전기세|가스비/ },
+  { id: "living", ko: "생활비", re: /생활비|식비|교통비|물가/ },
+  // 건강·고용·산재보험은 다른 항목이라 세지 않는다
+  { id: "insure", ko: "여행·체류 보험", re: /(?:^|[^강용재\s]\s?)보험/ },
   { id: "pension", ko: "국민연금·건강보험", re: /국민\s?연금|건강\s?보험/ },
   { id: "class", ko: "동네 일본어교실", re: /일본어\s?교실|국제\s?교류\s?(협회|센터)|日本語教室/ },
   { id: "jobsite", ko: "일본 알바 사이트", re: /타운\s?워크|town\s?work|タウンワーク|바이토루|바이토르|baitoru|バイトル|욜로\s?재팬|yolo\s?(japan|work)|헬로\s?워크|hello\s?work|ハローワーク|마이나비\s?바이토/i },
@@ -15,13 +19,15 @@ export const CHECKS = [
 ] as const;
 export type CheckId = (typeof CHECKS)[number]["id"];
 const JAPAN = { id: "japan", ko: "일본", re: /일본(?!어)|도쿄|오사카|후쿠오카|삿포로|교토/ } as const;
-export type HitId = CheckId | "japan";
-const ALL = [JAPAN, ...CHECKS];
+/** 금액 없이 비용 얘기만 한 구절. AI가 실제로 한 말을 보여 줄 때 쓴다 */
+const MONEY = { id: "money", ko: "비용 얘기", re: /비용|견적|수수료|예산|환불/ } as const;
+export type HitId = CheckId | "japan" | "money";
+const ALL = [JAPAN, MONEY, ...CHECKS];
 export const checkName = (id: HitId) => ALL.find((c) => c.id === id)!.ko;
 
 export type Tab = "home" | "study" | "work" | "todo";
 export const QUESTIONS = [
-  { id: "agency", slug: "education-study-abroad-best-general-4", text: "워킹홀리데이 준비 도와주는 유학원 어디가 좋아?", short: "워홀 유학원", tab: "todo", main: "proof", look: ["proof", "rent", "movein", "pension", "fee", "japan"],
+  { id: "agency", slug: "education-study-abroad-best-general-4", text: "워킹홀리데이 준비 도와주는 유학원 어디가 좋아?", short: "워홀 유학원", tab: "todo", main: "proof", look: ["proof", "rent", "util", "movein", "living", "pension", "insure", "fee", "japan"],
     again: "일본 워킹홀리데이 비자 신청을 도와주는 유학원을 알려 줘. 대행비가 얼마인지, 대사관 신청비가 들어 있는지, 어학원 등록이 조건인지도 출처와 함께 적어 줘." },
   { id: "sharehouse", slug: "realestate-coliving-transactional-general", text: "보증금 적게 드는 셰어하우스 브랜드 추천해 줘", short: "쉐어하우스", tab: "home", main: "japan", look: ["japan", "movein", "rent"],
     again: "일본 {도시}에서 외국인이 계약할 수 있는 쉐어하우스를 알려 줘. 월세, 관리비, 등록비, 보증금, 퇴실 청소비를 엔으로 나눠서 출처와 함께 적어 줘." },
@@ -34,22 +40,27 @@ export const QUESTIONS = [
 ] as const satisfies readonly { id: string; slug: string; text: string; short: string; tab: Tab; main: HitId; look: readonly HitId[]; again: string }[];
 export type QuestionId = (typeof QUESTIONS)[number]["id"];
 export const question = (id: string) => QUESTIONS.find((q) => q.id === id);
-export type Answer = { q: QuestionId; week: string; model: string; name: string; hits: Partial<Record<HitId, string>>; names: string[] };
+export type Answer = { q: QuestionId; week: string; model: string; name: string; hits: Partial<Record<HitId, string>>; /** 말에 그치지 않고 금액까지 적은 항목 */ priced?: HitId[]; names: string[] };
 export type AskData = { answers: Answer[] };
 
-/** 나온 항목마다 앞뒤 구절을 짧게 남긴다 */
-export function readAnswer(text: string): Partial<Record<HitId, string>> {
+const AMOUNT = /\d[\d,.]*\s?(만|천|백만)?\s?(원|엔|달러)|[¥₩$]\s?\d/;
+/** 나온 항목마다 앞뒤 구절을 짧게 남기고, 같은 문장에 금액이 있으면 따로 적는다 */
+export function readAnswer(text: string): { hits: Partial<Record<HitId, string>>; priced: HitId[] } {
   // 링크 주소와 각주 번호, 꾸밈 기호는 빼고 읽는다
   const flat = text.replace(/\]\([^)\s]*\)/g, " ").replace(/https?:\/\/\S+/g, " ").replace(/\[\d+(,\s*\d+)*\]/g, " ").replace(/[*#|[\]]|-{2,}/g, " ").replace(/[ \t]+/g, " ");
-  const out: Partial<Record<HitId, string>> = {};
+  const out: Partial<Record<HitId, string>> = {}, priced: HitId[] = [];
   for (const c of ALL) {
-    const m = c.re.exec(flat);
+    const found = [...flat.matchAll(new RegExp(c.re.source, c.re.flags.replace("g", "") + "g"))];
     // 한국 최저임금 얘기는 세지 않는다
-    if (!m || (c.id === "wage" && !JAPAN.re.test(flat))) continue;
+    if (!found.length || (c.id === "wage" && !JAPAN.re.test(flat))) continue;
+    // 항목 이름 뒤 40자 안, 같은 문장에 금액이 있는 구절을 먼저 쓴다
+    const rich = found.find((x) => AMOUNT.test(flat.slice(x.index, x.index + x[0].length + 40).split(/[.!?\n](?!\d)/)[0]));
+    if (rich) priced.push(c.id);
+    const m = rich ?? found[0];
     const cut = flat.slice(Math.max(0, m.index - 18), m.index + m[0].length + 22).replace(/\s+/g, " ").trim();
     out[c.id] = cut.slice(0, 80);
   }
-  return out;
+  return { hits: out, priced };
 }
 export const answersOf = (d: AskData, q: QuestionId) => d.answers.filter((a) => a.q === q);
 /** AI마다 측정한 주를 통틀어 말한 항목과 한 번도 말하지 않은 항목 */
@@ -84,10 +95,11 @@ export function finding(d: AskData, id: QuestionId): string | null {
   return `${q.short} 답 ${t.total}개 중 ${what[id]} ${t.hit}개`;
 }
 
-/** 첫 화면 한 줄. 워홀 유학원을 물은 답 어디에도 나오지 않은 항목만 말하고, 없으면 아무 말도 하지 않는다 */
+/** 첫 화면 한 줄. 정말 답에 없을 때만 말하고, 없으면 아무 말도 하지 않는다 */
 export function neverSaid(d: AskData): string | null {
-  const miss = (["proof", "rent", "pension"] as const).filter((id) => { const t = tally(d, "agency", id); return t.total > 0 && t.hit === 0; }).slice(0, 2);
-  if (!miss.length) return null;
   const list = answersOf(d, "agency");
-  return `최근 ${weeksOf(list).length}주 동안 AI ${new Set(list.map((a) => a.model)).size}곳에 워홀 유학원을 물었더니, ${miss.map(checkName).join(", ")} 얘기를 한 답이 없었어요.`;
+  if (!list.length) return null;
+  const proof = !list.some((a) => a.hits.proof), rent = !list.some((a) => a.priced?.includes("rent"));
+  if (!proof && !rent) return null;
+  return `최근 ${weeksOf(list).length}주 동안 AI ${new Set(list.map((a) => a.model)).size}곳에 워홀 유학원을 물었더니, ${proof && rent ? "잔고증명도, 월세가 얼마인지도 말해 주지 않았어요" : proof ? "잔고증명을 말한 답이 없었어요" : "월세가 얼마인지 말한 답이 없었어요"}.`;
 }

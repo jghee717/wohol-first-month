@@ -6,7 +6,11 @@ import homes from "@/data/homes.json";
 import schools from "@/data/schools.json";
 import { classFee } from "@/lib/picked";
 import type { Posting, ClassRoom, Home, School } from "@/lib/types";
-import { averageRent, calculate, DEFAULTS } from "@/lib/calc";
+import { averageRent, calculate, COSTS, costSum, DEFAULTS } from "@/lib/calc";
+import { addDays, daysTo, icsOf, isDay, planOf, visaMonth } from "@/lib/calendar";
+import { aiList, askAgain, gap } from "@/lib/gap";
+import { parseSaved } from "@/lib/saved";
+import { stepsOf } from "@/components/NextSteps";
 import { withWon, yenWon } from "@/lib/format";
 import { foldHangul, kanaToHangul } from "@/lib/hangul";
 import saved from "@/data/genrank.json";
@@ -131,7 +135,7 @@ test("교실 자료는 출처와 확인 날짜, 좌표를 갖고 오사카시 �
 test("없는 페이지는 null", () => { assert.equal(findPage("kyoto"), null); assert.equal(findPage("tokyo", "x"), null); });
 
 test("답에서 워홀 항목을 찾고 비슷한 말은 거른다", () => {
-  const ids = (t: string) => Object.keys(readAnswer(t)).sort();
+  const ids = (t: string) => Object.keys(readAnswer(t).hits).filter((x) => x !== "money").sort();
   assert.deepEqual(ids("이 학원은 100원칙을 지킵니다. 비용을 비교해 보세요."), []);
   assert.deepEqual(ids("비자 대행 수수료는 12만 원입니다"), ["fee"]);
   assert.deepEqual(ids("수수료를 확인하세요"), []);
@@ -141,7 +145,7 @@ test("답에서 워홀 항목을 찾고 비슷한 말은 거른다", () => {
   assert.deepEqual(ids("학비와 등록비, 교재비를 합한 총액"), []);
   assert.deepEqual(ids("후기 [글](https://example.com/일본) [3]"), []);
   assert.deepEqual(ids("알바몬과 알바천국의 시급을 비교"), []);
-  assert.ok(Object.values(readAnswer("가".repeat(500) + " 잔고증명 " + "나".repeat(500))).every((x) => x!.length <= 80));
+  assert.ok(Object.values(readAnswer("가".repeat(500) + " 잔고증명 " + "나".repeat(500)).hits).every((x) => x!.length <= 80));
 });
 test("항목마다 셀 질문이 있고 다시 묻는 글에 도시가 들어간다", () => {
   for (const c of CHECKS) assert.ok(QUESTIONS.some((q) => (q.look as readonly string[]).includes(c.id)), c.id);
@@ -189,9 +193,10 @@ test("AI가 추천한 곳은 표기를 합쳐 많이 나온 순서로 두고, �
   assert.deepEqual(forJapan(all).map((x) => x.name), ["보더리스 하우스", "크로스하우스 (XROSS HOUSE)"]);
 });
 test("첫 화면 한 줄은 정말 안 나온 항목만 말한다", () => {
-  const a = (hits: object) => ({ q: "agency" as const, week: "2026-12-27", model: JSON.stringify(hits), name: "", hits, names: [] });
-  assert.match(neverSaid({ answers: [a({ proof: "x" })] })!, /최근 1주 동안 AI 1곳에 .*월세, 국민연금·건강보험 얘기를 한 답이 없었어요/);
-  assert.equal(neverSaid({ answers: [a({ proof: "x", rent: "x", pension: "x" })] }), null);
+  const a = (hits: object, priced: "rent"[] = []) => ({ q: "agency" as const, week: "2026-12-27", model: JSON.stringify(hits), name: "", hits, priced, names: [] });
+  assert.match(neverSaid({ answers: [a({ proof: "x" })] })!, /최근 1주 동안 AI 1곳에 .*월세가 얼마인지 말한 답이 없었어요/);
+  assert.match(neverSaid({ answers: [a({ rent: "x" })] })!, /잔고증명도, 월세가 얼마인지도/);
+  assert.equal(neverSaid({ answers: [a({ proof: "x", rent: "x" }, ["rent"])] }), null);
   assert.equal(neverSaid({ answers: [] }), null);
 });
 test("일본 안내가 없는 1위는 단독으로 가장 많을 때만 말한다", () => {
@@ -240,8 +245,8 @@ test("집과 어학원 자료에 빈 값이나 엉뚱한 금액이 없다", () =
 });
 
 test("일본어라는 말만으로는 일본을 말했다고 세지 않는다", () => {
-  assert.equal(readAnswer("일본어 공부는 Anki로 하세요").japan, undefined);
-  assert.ok(readAnswer("일본어를 배우러 일본에 가려면").japan);
+  assert.equal(readAnswer("일본어 공부는 Anki로 하세요").hits.japan, undefined);
+  assert.ok(readAnswer("일본어를 배우러 일본에 가려면").hits.japan);
 });
 
 test("AI별 비교표는 말한 항목과 말하지 않은 항목을 겹치지 않게 나눈다", () => {
@@ -266,4 +271,62 @@ test("쉐어하우스와 원룸을 함께 고르면 둘 중 한 곳에 사는 �
   assert.deepEqual(calculate({ ...DEFAULTS, housing: "both", homes: [room] }, 8).types, ["oneroom"]);
   const two = calculate({ ...DEFAULTS, housing: "both", homes: [share, room] }, 8);
   assert.equal(two.split!.length, 2); near(two.rent.hi, Math.max(share.rent[1], room.rent[1]));
+});
+
+test("항목을 말만 꺼낸 답과 금액까지 말한 답을 나눈다", () => {
+  const p = (t: string) => readAnswer(t).priced.filter((x) => x !== "money");
+  assert.deepEqual(p("도쿄의 생활비와 숙소비를 비교해 보세요."), []);
+  assert.deepEqual(p("월세는 확인하세요. 상담은 5만 원입니다."), []);
+  assert.deepEqual(p("월세는 보통 6만 엔입니다"), ["rent"]);
+  assert.ok(readAnswer("항공권 할인, 보험 등").hits.insure);
+  for (const t of ["국민건강보험 가입", "건강 보험", "고용보험"]) assert.equal(readAnswer(t).hits.insure, undefined, t);
+});
+
+test("AI가 말하지 않은 돈은 영수증 합계와 맞는다", () => {
+  const d = saved as unknown as AskData, all = COSTS.map((c) => c.id);
+  for (let pref = 1; pref <= 47; pref++) for (const housing of ["share", "oneroom", "both"] as const) {
+    const r = calculate({ ...DEFAULTS, pref, housing }, 8);
+    // 교육비를 빼고 모든 항목을 더하면 초기 자금과 같다
+    near(costSum(r, all).lo, r.initialKrw.lo); near(costSum(r, all).hi, r.initialKrw.hi);
+    for (const x of ["", ...aiList(d).map((a) => a.name)]) {
+      const g = gap(d, x), sum = costSum(r, g.missed);
+      assert.ok(sum.lo <= sum.hi && sum.hi <= r.initialKrw.hi + 1);
+      assert.equal(g.rows.length, all.length);
+      if (x) assert.ok(g.list.every((a) => a.name === x));
+    }
+  }
+  assert.equal(aiList(d).length, 6);
+  const said = { answers: [{ q: "agency" as const, week: "2026-12-27", model: "m", name: "M", hits: { rent: "월세 6만 엔", living: "생활비" }, priced: ["rent" as const], names: [] }] };
+  assert.ok(!gap(said, "").missed.includes("rent") && gap(said, "").missed.includes("living"));
+  assert.match(askAgain("도쿄도", gap(said, "").missed), /도쿄도.*입주할 때 내는 돈.*잔고증명/);
+  assert.doesNotMatch(askAgain("도쿄도", gap(said, "").missed), /첫 달 월세/);
+});
+
+test("출국일로 할 일 날짜와 달력 파일을 만든다", () => {
+  assert.deepEqual(visaMonth("2027-06-10"), { year: 2027, month: 4 });
+  assert.deepEqual(visaMonth("2027-01-10"), { year: 2026, month: 10 });
+  assert.equal(addDays("2027-02-20", 14), "2027-03-06");
+  assert.equal(daysTo("2026-12-29", "2027-01-29"), 31);
+  for (const x of ["", "2027-02-30", "2027-1-1", null]) assert.equal(isDay(x), false);
+  const plan = planOf("2027-06-10");
+  assert.deepEqual(plan.map((p) => p.day), ["2027-04-01", "2027-05-11", "2027-06-03", "2027-06-10", "2027-06-24"]);
+  const ics = icsOf(plan, "2026-12-29");
+  assert.equal(ics.match(/BEGIN:VEVENT/g)!.length, 5);
+  assert.match(ics, /DTSTART;VALUE=DATE:20270610\r\nDTEND;VALUE=DATE:20270611/);
+  // 달력 규격에 맞게 한 줄은 75바이트를 넘지 않는다
+  assert.ok(ics.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75));
+});
+
+test("저장한 조건은 망가져 있으면 버린다", () => {
+  const place = { ja: "新宿", pref: 13, lat: 35.6, lng: 139.7 };
+  for (const t of [null, "", "{", "[]", "{}", JSON.stringify({ place: { ...place, pref: 99 } })]) assert.equal(parseSaved(t), null);
+  const s = parseSaved(JSON.stringify({ place, housing: "castle", rent: { lo: 9, hi: 1 }, homes: ["a", 3], leave: "2027-99-01" }))!;
+  assert.equal(s.housing, "share"); assert.equal(s.rent, null); assert.deepEqual(s.homes, ["a"]); assert.equal(s.leave, "");
+});
+
+test("다음에 할 일은 고른 것에 따라 이어지는 행동이 바뀐다", () => {
+  const none = stepsOf({ homes: [], places: [], days: null, where: "신주쿠" });
+  assert.ok(none.every((s) => !s.done && !s.link));
+  const some = stepsOf({ homes: [{ name: "A", url: "https://a.jp", by: "업체" }], places: [{ name: "B", url: "https://b.jp" }], days: 30, where: "신주쿠" });
+  assert.ok(some.every((s) => s.done)); assert.equal(some[0].link?.href, "https://a.jp"); assert.match(some[2].t, /30일/);
 });

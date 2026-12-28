@@ -2,11 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { SOURCES, type SourceId } from "@/data/costs";
+import { dayKo, daysTo, icsOf, isDay, planOf } from "@/lib/calendar";
 import { placeZoom } from "@/lib/maps";
 import type { Place } from "@/lib/types";
 import MapView from "./MapView";
 
 type Item = { id: string; t: string; d: string; bring?: string; src: SourceId[] };
+const BEFORE: Item[] = [
+  { id: "visa", t: "비자 신청", d: "한 해 네 번, 정해진 며칠 동안만 신청을 받아요. 2026년에는 1월 19~23일, 4월 13~17일, 7월 13~16일, 10월 12~16일이었어요. 다음 날짜는 대사관 공지에서 확인하세요.", bring: "약 280만 원 잔고증명서, 이유서, 계획서 등", src: ["whic"] },
+  { id: "house", t: "집 정하기", d: "고른 집에 빈방이 있는지, 언제부터 들어갈 수 있는지 업체에 물어보세요.", src: [] },
+  { id: "insure", t: "보험 가입", d: "일본에 머무는 기간에 맞춰 들어요. 출국한 뒤에도 가입할 수 있는지는 보험사마다 다를 수 있으니 떠나기 전에 확인하세요.", src: ["insurance"] },
+];
 const ARRIVE: Item[] = [
   { id: "card", t: "공항에서 재류카드 받기", d: "신치토세, 센다이, 나리타, 하네다, 주부, 간사이, 고베, 히로시마, 후쿠오카, 나하 공항에서는 입국할 때 바로 줘요. 다른 공항으로 들어가면 전입신고를 한 뒤 집으로 와요. 만 16세 이상은 늘 들고 다녀야 해요.", src: ["airport", "guide"] },
   { id: "address", t: "전입신고", d: "살 집이 정해지면 14일 안에 구청이나 시청에 신고해요. 휴대폰과 은행에 필요한 주소가 이때 재류카드에 적혀요.", bring: "재류카드", src: ["guide"] },
@@ -23,7 +29,9 @@ const LEAVE: Item[] = [
 ];
 const KEY = "wohol.todo";
 
-export default function Todo({ place }: { place: Place }) {
+export default function Todo({ place, leave, now, onLeave }: { place: Place; leave: string; now: string; onLeave: (d: string) => void }) {
+  const plan = isDay(leave) ? planOf(leave) : [];
+  const when = (id: string) => plan.find((p) => p.id === id);
   const [done, setDone] = useState<string[]>([]);
   useEffect(() => {
     // 서버가 그린 첫 화면과 맞춘 뒤에 불러온다
@@ -36,20 +44,42 @@ export default function Todo({ place }: { place: Place }) {
     setDone(next);
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* 이번에만 쓴다 */ }
   }
+  const left = (day: string) => { const n = daysTo(now, day); return n > 0 ? `${n}일 남음` : n === 0 ? "오늘" : "지난 날짜"; };
+  function calendar() {
+    const url = URL.createObjectURL(new Blob([icsOf(plan, now)], { type: "text/calendar;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: "워홀-할-일.ics" });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   const items = (list: Item[]) => (
     <ol className="todo">
       {list.map((x) => (
         <li key={x.id}>
           <label><input type="checkbox" checked={done.includes(x.id)} onChange={() => toggle(x.id)} /><span>{x.t}</span></label>
+          {when(x.id) && now && <p className="when"><b>{dayKo(when(x.id)!.day)}</b> {left(when(x.id)!.day)}{when(x.id)!.note && <small>{when(x.id)!.note}</small>}</p>}
           <p>{x.d}</p>
           {x.bring && <p>가져갈 것: {x.bring}</p>}
-          <p className="under">{x.src.map((s) => <a key={s} className="src" href={SOURCES[s].url} target="_blank" rel="noopener noreferrer">{SOURCES[s].name}</a>)}</p>
+          {x.src.length > 0 && <p className="under">{x.src.map((s) => <a key={s} className="src" href={SOURCES[s].url} target="_blank" rel="noopener noreferrer">{SOURCES[s].name}</a>)}</p>}
         </li>
       ))}
     </ol>
   );
   return (
     <>
+      <section className="block" id="plan">
+        <h2>출국 전 할 일</h2>
+        <p>출국일을 넣으면 언제까지 해야 하는지 날짜를 잡아 드려요.</p>
+        <div className="leave">
+          <label htmlFor="leave">출국일</label>
+          <input id="leave" type="date" value={leave} min={now || undefined} onChange={(e) => onLeave(e.target.value)} />
+          {plan.length > 0 && now && <strong>{daysTo(now, leave) > 0 ? `${daysTo(now, leave)}일 남았어요` : daysTo(now, leave) === 0 ? "오늘이에요" : "이미 출국했어요"}</strong>}
+        </div>
+        {plan.length > 0 && now && <>
+          <button type="button" className="main" onClick={calendar}>내 달력에 넣고 하루 전에 알림 받기</button>
+          <p className="under">달력 파일을 내려받아 열면 구글, 애플, 네이버 같은 달력에 넣을 수 있어요.{plan[0].day < now && " 비자 접수 달이 이미 지났다면 출국일을 다음 접수 뒤로 잡아야 해요."}</p>
+        </>}
+        {items(BEFORE)}
+      </section>
       <section className="block">
         <h2>도착 후 할 일</h2>
         <p>위에서부터 차례로 하면 돼요. 체크한 것은 이 기기에 저장돼요.</p>
