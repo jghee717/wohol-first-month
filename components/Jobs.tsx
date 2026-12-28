@@ -62,7 +62,7 @@ export default function Jobs({ place, fx, on }: { place: Place; fx: number; on: 
       {data && (
         <PickList key={`${place.lat}-${place.lng}-${types.join()}-${dist.lo}-${dist.hi}`} title="가까운 아르바이트 공고" unit="건" items={list}
           name={(j) => <a href={postingUrl(j.id)} target="_blank" rel="noopener noreferrer">{j.title}</a>} side={(j) => `${j.st ? "역" : "시"} 기준 ${km(j.km)}`}
-          intro={<p>제목을 누르면 그 공고의 모집 페이지가 열려요. 외국인을 뽑는 구인 사이트 YOLO WORK에 올라온 공고예요.</p>}
+          intro={<p>제목을 누르면 그 공고의 모집 페이지가 열려요. 외국인을 뽑는 구인 사이트 YOLO WORK에 올라온 공고 가운데 일부예요.</p>}
           empty={<p className="empty">{data.jobs.length === 0 ? `${pref}에는 확인한 공고가 없어요.` : right[0] ? `이 거리에는 공고가 없어요. 가장 가까운 공고는 ${km(right[0].km)} 떨어져 있어요.` : `${pref}에는 고른 업종의 공고가 없어요. 상관없음을 고르면 ${data.jobs.length}건을 볼 수 있어요.`} 아래 다른 구인 사이트에서도 찾아보세요.</p>}>
           {(j) => (
             <>
