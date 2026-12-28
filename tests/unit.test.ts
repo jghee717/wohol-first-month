@@ -8,7 +8,7 @@ import { classFee } from "@/lib/picked";
 import type { Posting, ClassRoom, Home, School } from "@/lib/types";
 import { averageRent, calculate, COSTS, costSum, DEFAULTS } from "@/lib/calc";
 import { addDays, daysTo, icsOf, isDay, planOf, visaMonth } from "@/lib/calendar";
-import { aiList, askAgain, gap } from "@/lib/gap";
+import { aiList, askAgain, gap, weekly } from "@/lib/gap";
 import { parseSaved } from "@/lib/saved";
 import { stepsOf } from "@/components/NextSteps";
 import { withWon, yenWon } from "@/lib/format";
@@ -171,7 +171,7 @@ test("GenRank: 한 번에 받기, 측정 주, 합치기, 오류", async () => {
     assert.equal(seen.length, 2); assert.ok(seen.every((u) => u.includes("language=ko") && !u.includes("test-only")));
     assert.equal(d.answers.length, 2); assert.deepEqual(d.answers[0].names, ["첫째", "둘째"]);
     assert.deepEqual(tally(d, "agency", "japan"), { total: 2, hit: 1 });
-    assert.equal(finding(d, "agency"), "워홀 유학원 답 2개 중 잔고증명을 말한 답은 1개"); assert.equal(finding(d, "job"), null);
+    assert.equal(finding(d, "agency"), "워홀 유학원 답 2개 중 비자를 어디에 내는지 말한 답은 0개"); assert.equal(finding(d, "job"), null);
     const old: AskData = { answers: ["2026-11-29", "2026-12-06", "2026-12-13", "2026-12-20", "2026-12-27"].map((week) => ({ ...d.answers[0], week, hits: {} })) };
     const m = merge(old, d);
     assert.equal(lastWeek(m), "2026-12-27"); assert.equal(m.answers.length, 5); // 오래된 주는 빠지고, 같은 주는 새 값으로 바뀐다
@@ -194,9 +194,10 @@ test("AI가 추천한 곳은 표기를 합쳐 많이 나온 순서로 두고, �
 });
 test("첫 화면 한 줄은 정말 안 나온 항목만 말한다", () => {
   const a = (hits: object, priced: "rent"[] = []) => ({ q: "agency" as const, week: "2026-12-27", model: JSON.stringify(hits), name: "", hits, priced, names: [] });
-  assert.match(neverSaid({ answers: [a({ proof: "x" })] })!, /최근 1주 동안 AI 1곳에 .*월세가 얼마인지 말한 답이 없었어요/);
-  assert.match(neverSaid({ answers: [a({ rent: "x" })] })!, /잔고증명도, 월세가 얼마인지도/);
-  assert.equal(neverSaid({ answers: [a({ proof: "x", rent: "x" }, ["rent"])] }), null);
+  assert.match(neverSaid({ answers: [a({ proof: "x", desk: "x" })] })!, /최근 1주 동안 AI 1곳에 .*월세가 얼마인지 말한 답이 없었어요/);
+  assert.match(neverSaid({ answers: [a({ rent: "x" })] })!, /잔고증명도, 월세가 얼마인지도, 비자를 어디에 내는지도 말해 주지/);
+  assert.match(neverSaid({ answers: [a({ desk: "x", rent: "x" }, ["rent"])] })!, /잔고증명을 말한 답이 없었어요/);
+  assert.equal(neverSaid({ answers: [a({ proof: "x", rent: "x", desk: "x" }, ["rent"])] }), null);
   assert.equal(neverSaid({ answers: [] }), null);
 });
 test("일본 안내가 없는 1위는 단독으로 가장 많을 때만 말한다", () => {
@@ -329,4 +330,22 @@ test("다음에 할 일은 고른 것에 따라 이어지는 행동이 바뀐다
   assert.ok(none.every((s) => !s.done && !s.link));
   const some = stepsOf({ homes: [{ name: "A", url: "https://a.jp", by: "업체" }], places: [{ name: "B", url: "https://b.jp" }], days: 30, where: "신주쿠" });
   assert.ok(some.every((s) => s.done)); assert.equal(some[0].link?.href, "https://a.jp"); assert.match(some[2].t, /30일/);
+});
+
+test("비자 내는 곳을 말한 답만 센다", () => {
+  for (const x of ["대사관이 지정한 대행기관에서 접수해요", "지정 대리신청기관에 맡기세요", "여행사를 통해 신청합니다"]) assert.ok(readAnswer(x).hits.desk, x);
+  for (const x of ["비자 대행이 무료인 유학원", "대사관 안내를 확인하세요", "비자 신청 지원"]) assert.equal(readAnswer(x).hits.desk, undefined, x);
+});
+
+test("인용한 구절은 낱말 중간에서 자르지 않는다", () => {
+  const text = "이 유학원은 프로모션과 추가 서비스(항공권 할인, 보험 등)가 조금씩 다릅니다. 추천하는 곳은 많아요.";
+  const q = readAnswer(text).hits.insure!;
+  assert.ok(text.includes(q)); assert.ok(` ${text} `.includes(` ${q} `), q);
+});
+
+test("지난주와 달라진 AI 답은 금액을 말한 항목만 견준다", () => {
+  const a = (week: string, name: string, priced: "fee"[]) => ({ q: "agency" as const, week, model: name, name, hits: {}, priced, names: [] });
+  const w = weekly({ answers: [a("2026-12-20", "A", ["fee"]), a("2026-12-27", "A", [])] })!;
+  assert.deepEqual(w.lost.map((x) => [x.ko, x.before]), [["비자 신청비", ["A"]]]); assert.equal(w.gained.length, 0); assert.equal(w.blank, COSTS.length);
+  assert.equal(weekly({ answers: [a("2026-12-27", "A", [])] }), null);
 });

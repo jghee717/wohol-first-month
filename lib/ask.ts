@@ -3,6 +3,8 @@
 /** 답에서 찾는 말. 순서가 곧 준비 순서다 */
 export const CHECKS = [
   { id: "proof", ko: "잔고증명", re: /잔고|예금\s?(잔액|증명)|은행\s?잔액/ },
+  // 일본 공관은 서울·부산 관할의 개인 신청을 지정 대행기관으로만 받는다. 여행사라는 말만 나와도 센다
+  { id: "desk", ko: "비자 내는 곳", re: /지정[^.\n]{0,15}(대리|대행|기관)|대리\s?신청|여행사/ },
   { id: "fee", ko: "신청비·대행비 금액", re: /(대행|수수료|신청비|상담비|상담료)[^.\n]{0,25}\d[\d,]*\s?(만\s?)?원/ },
   { id: "longstay", ko: "석 달 넘게 머물 때의 보험", re: /장기\s?체류|유학생?\s?보험|(워홀|워킹\s?홀리데이)[^.\n]{0,10}보험|보험[^.\n]{0,20}(1년|12개월)|3개월\s?(을\s?)?(초과|넘|이상)|365일/ },
   { id: "movein", ko: "집에 들어갈 때 내는 돈", re: /보증금|입주비|초기\s?입주|시키킨|레이킨|사례금|청소비/ },
@@ -27,7 +29,7 @@ export const checkName = (id: HitId) => ALL.find((c) => c.id === id)!.ko;
 
 export type Tab = "home" | "study" | "work" | "todo";
 export const QUESTIONS = [
-  { id: "agency", slug: "education-study-abroad-best-general-4", text: "워킹홀리데이 준비 도와주는 유학원 어디가 좋아?", short: "워홀 유학원", tab: "todo", main: "proof", look: ["proof", "rent", "util", "movein", "living", "pension", "insure", "fee", "japan"],
+  { id: "agency", slug: "education-study-abroad-best-general-4", text: "워킹홀리데이 준비 도와주는 유학원 어디가 좋아?", short: "워홀 유학원", tab: "todo", main: "desk", look: ["proof", "desk", "rent", "util", "movein", "living", "pension", "insure", "fee", "japan"],
     again: "일본 워킹홀리데이 비자 신청을 도와주는 유학원을 알려 줘. 대행비가 얼마인지, 대사관 신청비가 들어 있는지, 어학원 등록이 조건인지도 출처와 함께 적어 줘." },
   { id: "sharehouse", slug: "realestate-coliving-transactional-general", text: "보증금 적게 드는 셰어하우스 브랜드 추천해 줘", short: "쉐어하우스", tab: "home", main: "japan", look: ["japan", "movein", "rent"],
     again: "일본 {도시}에서 외국인이 계약할 수 있는 쉐어하우스를 알려 줘. 월세, 관리비, 등록비, 보증금, 퇴실 청소비를 엔으로 나눠서 출처와 함께 적어 줘." },
@@ -57,7 +59,11 @@ export function readAnswer(text: string): { hits: Partial<Record<HitId, string>>
     const rich = found.find((x) => AMOUNT.test(flat.slice(x.index, x.index + x[0].length + 40).split(/[.!?\n](?!\d)/)[0]));
     if (rich) priced.push(c.id);
     const m = rich ?? found[0];
-    const cut = flat.slice(Math.max(0, m.index - 18), m.index + m[0].length + 22).replace(/\s+/g, " ").trim();
+    // 낱말 중간에서 자르지 않는다
+    let from = Math.max(0, m.index - 18), to = m.index + m[0].length + 22;
+    if (from > 0 && /\S/.test(flat[from - 1])) { const gap = flat.slice(from, m.index).search(/\s/); if (gap >= 0) from += gap; }
+    if (to < flat.length && /\S/.test(flat[to])) { const gap = flat.slice(m.index + m[0].length, to).search(/\s\S*$/); if (gap > 0) to = m.index + m[0].length + gap; }
+    const cut = flat.slice(from, to).replace(/\s+/g, " ").trim();
     out[c.id] = cut.slice(0, 80);
   }
   return { hits: out, priced };
@@ -89,7 +95,7 @@ export function finding(d: AskData, id: QuestionId): string | null {
   const t = tally(d, id, q.main);
   if (!t.total) return null;
   const what: Record<QuestionId, string> = {
-    agency: "잔고증명을 말한 답은", sharehouse: "일본 집을 말한 답은", app: "동네 일본어교실을 말한 답은",
+    agency: "비자를 어디에 내는지 말한 답은", sharehouse: "일본 집을 말한 답은", app: "동네 일본어교실을 말한 답은",
     job: "일본 알바 사이트를 말한 답은", insurance: "석 달 넘게 머물 때를 말한 답은",
   };
   return `${q.short} 답 ${t.total}개 중 ${what[id]} ${t.hit}개`;
@@ -99,7 +105,10 @@ export function finding(d: AskData, id: QuestionId): string | null {
 export function neverSaid(d: AskData): string | null {
   const list = answersOf(d, "agency");
   if (!list.length) return null;
-  const proof = !list.some((a) => a.hits.proof), rent = !list.some((a) => a.priced?.includes("rent"));
-  if (!proof && !rent) return null;
-  return `최근 ${weeksOf(list).length}주 동안 AI ${new Set(list.map((a) => a.model)).size}곳에 워홀 유학원을 물었더니, ${proof && rent ? "잔고증명도, 월세가 얼마인지도 말해 주지 않았어요" : proof ? "잔고증명을 말한 답이 없었어요" : "월세가 얼마인지 말한 답이 없었어요"}.`;
+  const none = [
+    !list.some((a) => a.hits.proof) && ["잔고증명", "을"], !list.some((a) => a.priced?.includes("rent")) && ["월세가 얼마인지", ""],
+    !list.some((a) => a.hits.desk) && ["비자를 어디에 내는지", ""],
+  ].filter((x) => !!x);
+  if (!none.length) return null;
+  return `최근 ${weeksOf(list).length}주 동안 AI ${new Set(list.map((a) => a.model)).size}곳에 워홀 유학원을 물었더니, ${none.length > 1 ? `${none.map((x) => `${x[0]}도`).join(", ")} 말해 주지 않았어요` : `${none[0].join("")} 말한 답이 없었어요`}.`;
 }

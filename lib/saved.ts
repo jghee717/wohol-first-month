@@ -4,7 +4,7 @@ import type { Housing } from "./calc";
 import type { Place } from "./types";
 
 /** 이 기기에만 저장하는 고른 조건. 목록은 번호만 적어 두고 다시 열 때 최신 자료에서 찾는다 */
-export type Saved = { place: Place; housing: Housing; rent: Range | null; agency: boolean; homes: string[]; classes: string[]; schools: string[]; ai: string; leave: string; fx: number; day: string };
+export type Saved = { place: Place; housing: Housing; rent: Range | null; agency: boolean; homes: string[]; classes: string[]; schools: string[]; ai: string; leave: string; fx: number; day: string; /** 영수증의 빈칸을 다 채워 봤는지 */ filled: boolean; /** 마지막으로 본 GenRank 측정 주 */ week: string };
 const KEY = "wohol.saved";
 const ids = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string => typeof v === "string") : []);
 
@@ -16,7 +16,7 @@ export function parseSaved(text: string | null): Saved | null {
     return {
       place: p, housing: ["share", "oneroom", "both"].includes(s.housing) ? s.housing : "share", rent, agency: s.agency === true,
       homes: ids(s.homes), classes: ids(s.classes), schools: ids(s.schools), ai: typeof s.ai === "string" ? s.ai : "",
-      leave: isDay(s.leave) ? s.leave : "", fx: Number.isFinite(s.fx) ? s.fx : 0, day: isDay(s.day) ? s.day : "",
+      leave: isDay(s.leave) ? s.leave : "", fx: Number.isFinite(s.fx) ? s.fx : 0, day: isDay(s.day) ? s.day : "", filled: s.filled === true, week: isDay(s.week) ? s.week : "",
     };
   } catch { return null; }
 }

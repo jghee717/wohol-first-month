@@ -1,20 +1,49 @@
 "use client";
 
 import Link from "next/link";
+import { useRef, useState } from "react";
+import { SOURCES } from "@/data/costs";
 import { genrankUrl, neverSaid, weekText, type AskData } from "@/lib/ask";
-import { costSum, type Result } from "@/lib/calc";
+import { COSTS, costSum, type Result } from "@/lib/calc";
+import { dayKo } from "@/lib/calendar";
 import { won } from "@/lib/format";
-import { aiList, gap } from "@/lib/gap";
+import { aiList, gap, weekly } from "@/lib/gap";
 import { GenRankSource } from "./GenRankSource";
 
-/** 첫 화면의 핵심. 고른 AI의 실제 답과 영수증을 맞춰 보고, 얼마인지 말해 주지 않은 돈을 더한다 */
-export default function AiGap({ data, message, r, ai, onAi }: { data: AskData | null; message: string | null; r: Result; ai: string; onAi: (name: string) => void }) {
+export const ROWS = COSTS.length;
+const HALF = 30;
+
+/** 첫 화면의 핵심. AI가 준 영수증은 금액 칸이 비어 있고, 도장을 끌어내리면 이 서비스가 계산한 금액이 한 칸씩 찍힌다 */
+export default function AiGap({ data, message, r, ai, onAi, filled, onFill, children }: { data: AskData | null; message: string | null; r: Result; ai: string; onAi: (name: string) => void; filled: number; onFill: (n: number) => void; children?: React.ReactNode }) {
+  const list = useRef<HTMLUListElement>(null);
+  const drag = useRef({ from: 0, y: 0, moved: false, done: 0 });
+  const [y, setY] = useState(0);
   const names = data ? aiList(data) : [];
-  if (!data || !names.length) return <section className="gap"><p className="under">{message ?? "AI 답이 아직 없어요."}</p></section>;
-  const g = gap(data, ai);
-  const line = neverSaid(data);
-  const who = ai || `AI ${names.length}곳`;
-  const total = costSum(r, g.missed);
+  if (!data || !names.length) return <section className="gap"><p className="under">{message ?? "AI 답이 아직 없어요."}</p>{children}</section>;
+  const g = gap(data, ai), w = weekly(data), line = neverSaid(data);
+  const who = ai || `AI ${names.length}곳`, full = filled >= ROWS;
+  // 월세를 모르면 찍을 금액이 없다
+  const blank = (i: number) => !g.rows[i].said?.priced && i >= filled;
+  const sum = costSum(r, g.missed.filter((id) => full || filled === 0 || COSTS.findIndex((c) => c.id === id) < filled));
+
+  /** 도장이 지나간 줄까지 찍는다. 폰에서는 한 칸마다 짧게 떨린다 */
+  function press(to: number) {
+    const rows = [...(list.current?.children ?? [])].slice(0, ROWS) as HTMLElement[];
+    const end = rows.at(-1)!.offsetTop + 1;
+    const at = Math.min(Math.max(to, 0), end);
+    const n = at >= end - 4 ? ROWS : rows.filter((x) => x.offsetTop + 8 < at).length;
+    setY(at);
+    drag.current.y = at;
+    if (n > drag.current.done) { drag.current.done = n; onFill(n); navigator.vibrate?.(12); }
+    return at >= end;
+  }
+  function run() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { press(1e6); return; }
+    let last = 0;
+    const step = (t: number) => { const dt = last ? Math.min(t - last, 40) : 16; last = t; if (!press(drag.current.y + dt * .3)) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+
   return (
     <section className="gap" aria-labelledby="gap-title">
       <div className="ask-ai">
@@ -28,28 +57,52 @@ export default function AiGap({ data, message, r, ai, onAi }: { data: AskData | 
           </div>
         </fieldset>
       </div>
-      <div className="slip">
+      <div className="slip" id="slip">
         <h2 id="gap-title">{who}에서 못 들은 돈</h2>
-        <p className="sum" aria-live="polite"><strong>{r.noRent ? "데이터 없음" : won(total)}</strong><span>{r.noRent ? "월세를 정하면 계산해 드려요" : `초기 자금 ${won(r.initialKrw)} 가운데`}</span></p>
-        <ul>
-          {g.rows.map((x) => (
+        <p className="sum" aria-live="polite" aria-busy={filled > 0 && !full}><strong className={filled || r.noRent ? undefined : "blank"}>{r.noRent ? "데이터 없음" : won(sum)}</strong><span>{r.noRent ? "월세를 정하면 계산해 드려요" : full ? `초기 자금 ${won(r.initialKrw)} 가운데` : "도장을 아래로 끌면 AI가 비워 둔 칸에 금액이 찍혀요"}</span></p>
+        <div className="lines"><ul ref={list}>
+          {g.rows.map((x, i) => (
             <li key={x.id} className={x.said?.priced ? "told" : undefined}>
               <span className="k">{x.ko}</span>
-              <span className="v">{r.noRent && ["rent", "movein"].includes(x.id) ? "데이터 없음" : won(r.costs[x.id])}</span>
+              <span className={blank(i) ? "v blank" : "v"}>{r.noRent && ["rent", "movein"].includes(x.id) ? "데이터 없음" : won(r.costs[x.id])}</span>
               <span className="mark">{x.said ? (x.said.priced ? "금액을 말함" : "금액은 없음") : "말 없음"}</span>
               {x.said && <q>…{x.said.text}…{!ai && ` (${x.said.name})`}</q>}
             </li>
           ))}
-        </ul>
-        <p className="under">{weekText(g.list)}. “워킹홀리데이 준비 도와주는 유학원 어디가 좋아?”에 AI가 한 답을 이 서비스가 직접 읽고 표시했어요. 유학원을 물은 답이라 틀렸다는 뜻은 아니에요. 금액은 추정이에요. <GenRankSource href={genrankUrl("agency")} /></p>
+          <li className="desk-row">
+            <span className="k">비자 내는 곳</span><span className="v">지정 대행기관</span><span className="mark">{g.desk ? "말함" : "말 없음"}</span>
+            <q>{g.desk ? `…${g.desk.text}… ` : ""}서울과 부산 관할은 일본 공관이 지정한 곳에만 낼 수 있어요. <a className="src" href={SOURCES.whic.url} target="_blank" rel="noopener noreferrer">외교부 안내</a></q>
+          </li>
+          </ul>
+          {!full && !r.noRent && (
+            <button type="button" id="stamp" className="stamp" style={{ transform: `translateY(${y - HALF + 18}px)` }} aria-label="AI가 비워 둔 금액 채우기"
+              onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { ...drag.current, from: e.clientY - drag.current.y, moved: false }; }}
+              onPointerMove={(e) => { if (!e.currentTarget.hasPointerCapture(e.pointerId)) return; const to = e.clientY - drag.current.from; if (Math.abs(to - drag.current.y) > 4) drag.current.moved = true; if (drag.current.moved) press(to); }}
+              // 끌고 난 뒤의 클릭은 버린다. 손가락으로 끌면 클릭이 아예 오지 않아서 시간으로 푼다
+              onPointerUp={() => { setTimeout(() => { drag.current.moved = false; }, 0); }} onPointerCancel={() => { drag.current.moved = false; }}
+              onClick={() => { if (!drag.current.moved) run(); }}>찍기</button>
+          )}
+        </div>
+        <noscript><style>{".blank{color:inherit!important;background:none!important}.stamp{display:none!important}"}</style></noscript>
+        <p className="under">{weekText(g.list)}. “워킹홀리데이 준비 도와주는 유학원 어디가 좋아?”에 AI가 한 답을 이 서비스가 직접 읽고 표시했어요. 나라를 정하지 않고 유학원을 물은 답이라 틀렸다는 뜻은 아니에요. 금액은 추정이에요. <GenRankSource href={genrankUrl("agency")} /></p>
       </div>
-      {g.money && (
-        <figure>
-          <figcaption>{g.money.name}의 비용 얘기는 이 정도였어요</figcaption>
-          <blockquote>“…{g.money.text}…”</blockquote>
-          <p className="under">{g.money.week} 주의 답. <Link className="src" href="/ask/agency">AI별 답 모두 보기</Link></p>
-        </figure>
-      )}
+      <div className="more-ai">
+        {w && (
+          <div className="week">
+            <h3>이번 주에 달라진 AI 답</h3>
+            <p>{w.lost.map((x) => `${dayKo(w.prev)} 주에는 ${x.before.join(", ")}에서 ${x.ko} 금액을 들을 수 있었는데, ${dayKo(w.week)} 주에는 금액을 말한 AI가 없어요. `)}{w.gained.map((x) => `${dayKo(w.week)} 주에 ${x.now.join(", ")}에서 ${x.ko} 금액이 새로 나왔어요. `)}{!w.lost.length && !w.gained.length && `${dayKo(w.prev)} 주와 같아요. `}이 주의 답만 보면 영수증 {ROWS}칸 가운데 {w.blank}칸이 비어 있어요.</p>
+            <p className="under">매주 새로 잰 답이 나오면 바뀌어요. <GenRankSource href={genrankUrl("agency")} /></p>
+          </div>
+        )}
+        {g.money && (
+          <figure>
+            <figcaption>{g.money.name}의 비용 얘기는 이 정도였어요</figcaption>
+            <blockquote>“…{g.money.text}…”</blockquote>
+            <p className="under">{g.money.week} 주의 답. <Link className="src" href="/ask/agency">AI별 답 모두 보기</Link></p>
+          </figure>
+        )}
+        {children}
+      </div>
     </section>
   );
 }
