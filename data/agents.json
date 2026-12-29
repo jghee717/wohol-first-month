@@ -1,0 +1,353 @@
+{
+ "checked": "2026-12-29",
+ "lists": {
+  "seoul": {
+   "name": "주대한민국일본국대사관",
+   "date": "2026-10-28",
+   "url": "https://www.kr.emb-japan.go.jp/itpr_ko/visa_application.html"
+  },
+  "busan": {
+   "name": "주부산일본국총영사관",
+   "date": "2026-10-30",
+   "url": "https://www.busan.kr.emb-japan.go.jp/files/101108892.pdf"
+  }
+ },
+ "agents": [
+  {
+   "area": "seoul",
+   "name": "㈜다모아투어",
+   "en": "Damoa Tour",
+   "addr": "서울특별시 종로구 종로3길 34, 삼송빌딩 503호",
+   "tel": "02-720-3453",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "㈜리드투어",
+   "en": "Lead Tour",
+   "addr": "서울특별시 종로구 인사동5길 25 하나로빌딩 812호",
+   "tel": "02-773-4486",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "㈜보스투어클럽",
+   "en": "Boss Tour",
+   "addr": "서울특별시 중구 소공로 3길 25, 409호",
+   "tel": "02-737-4450",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "비엠투어",
+   "en": "BM Tour",
+   "addr": "서울특별시 중구 다동길 5, 광일빌딩 506호",
+   "tel": "070-4941-7126",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "비자스타",
+   "en": "Visa Star",
+   "addr": "서울특별시 종로구 종로3길 38, 진학빌딩 2층 202호",
+   "tel": "02-735-6100",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "㈜비자파크",
+   "en": "Visa Park",
+   "addr": "서울특별시 구로구 도림로6길 2, 2층",
+   "tel": "02-720-8779",
+   "lang": "중국어"
+  },
+  {
+   "area": "seoul",
+   "name": "빅홈국제여행사",
+   "en": "Bighome Travel",
+   "addr": "경기도 군포시 군포로 759, 101호",
+   "tel": "031-398-2888",
+   "lang": "중국어"
+  },
+  {
+   "area": "seoul",
+   "name": "㈜선진투어",
+   "en": "Sunjin Tour",
+   "addr": "서울특별시 종로구 종로19, 르메이에르 B동 829호",
+   "tel": "02-720-2660",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "소호트레블",
+   "en": "Soho Travel",
+   "addr": "서울특별시 마포구 월드컵북로 4길 61번지 201호",
+   "tel": "02-322-1713",
+   "lang": "영어"
+  },
+  {
+   "area": "seoul",
+   "name": "에이치글로벌",
+   "en": "H-Global",
+   "addr": "서울특별시 종로구 삼봉로 81, 두산위브 파빌리온 315호",
+   "tel": "02-732-6932",
+   "lang": "영어"
+  },
+  {
+   "area": "seoul",
+   "name": "애프터세븐여행사",
+   "en": "Afterseven Travel",
+   "addr": "서울특별시 종로구 삼봉로 81, 두산위브 파빌리온 129호",
+   "tel": "070-8255-8687",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "우영트래블",
+   "en": "Wooyoung Travel",
+   "addr": "서울특별시 종로구 종로 3길 38, 진학회관빌딩 8층 805호",
+   "tel": "02-3210-0034",
+   "lang": "영어, 중국어"
+  },
+  {
+   "area": "seoul",
+   "name": "㈜월드브릿지엘앤씨",
+   "en": "Worldbridge L&C",
+   "addr": "서울특별시 종로구 삼일대로 30길 21, 202호",
+   "tel": "02-6263-0020",
+   "lang": "일본어, 영어"
+  },
+  {
+   "area": "seoul",
+   "name": "㈜유경월드",
+   "en": "Yookyung World",
+   "addr": "서울특별시 종로구 삼봉로 81, 두산위브 파빌리온 1021호",
+   "tel": "02-725-6501",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "유니티스",
+   "en": "Unitis",
+   "addr": "서울특별시 강남구 테헤란로4길 6 센트럴푸르지오시티 B205호",
+   "tel": "070-4652-2525",
+   "lang": "일본어, 영어"
+  },
+  {
+   "area": "seoul",
+   "name": "JEC",
+   "en": "JEC",
+   "addr": "서울특별시 종로구 삼일대로 20길 19, 305호",
+   "tel": "02-730-0257",
+   "lang": "일본어"
+  },
+  {
+   "area": "seoul",
+   "name": "㈜주말여행",
+   "en": "Weekend Travel",
+   "addr": "서울특별시 중구 삼일대로 4길 14, 신원빌딩 2층",
+   "tel": "02-734-7320",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "㈜주원항공",
+   "en": "Juwon Travel",
+   "addr": "서울특별시 종로구 종로 3길 34, 삼송빌딩 803호",
+   "tel": "02-733-2999",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "중국여행사",
+   "en": "China Travel",
+   "addr": "경기도 시흥시 군서마을로 6-1, 102호",
+   "tel": "031-498-1551",
+   "lang": "일본어, 중국어"
+  },
+  {
+   "area": "seoul",
+   "name": "지마이스투어",
+   "en": "G-Mice Tour",
+   "addr": "서울특별시 마포구 잔다리로 89, 3층 303호",
+   "tel": "1544-0087",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "㈜투어타임",
+   "en": "Tour Time",
+   "addr": "경기도 고양시 일산동구 강석로 33, 208호",
+   "tel": "031-901-3318",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "㈜퍼팩트투어",
+   "en": "Perfect Tour",
+   "addr": "서울특별시 강남구 테헤란로 111, 대건빌딩 605호",
+   "tel": "02-2038-4636",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "㈜한마음코리아",
+   "en": "Onemind Korea",
+   "addr": "서울특별시 구로구 디지털로 306, 303호",
+   "tel": "02-867-9930",
+   "lang": "일본어, 영어, 중국어"
+  },
+  {
+   "area": "seoul",
+   "name": "브이에프에스코리아 유한회사",
+   "en": "VFS South Korea",
+   "addr": "서울특별시 용산구 이태원로 179, 해밀톤호텔 1층",
+   "tel": "070-4044-0009",
+   "lang": "일본어, 영어, 중국어"
+  },
+  {
+   "area": "seoul",
+   "name": "㈜외교센터",
+   "en": "Diplomatic Center Translations Apostille Co.,Ltd",
+   "addr": "서울특별시 종로구 율곡로 6 트윈트리타워 A동 B1",
+   "tel": "02-572-8879",
+   "lang": "일본어, 영어, 중국어, 베트남어, 스페인어, 아랍어"
+  },
+  {
+   "area": "seoul",
+   "name": "세중여행",
+   "en": "Sejoong travel agency",
+   "addr": "서울특별시 종로구 창경궁로 143 8층 (원남동, 세중타워)",
+   "tel": "02-2126-7710",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "에스비티엠 주식회사",
+   "en": "SBTM Corporation",
+   "addr": "서울특별시 중구 퇴계로 173 남산스퀘어빌딩 18층",
+   "tel": "010-6634-8670",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "㈜올비자여행사",
+   "en": "ALLVISA TRAVEL SERVICE",
+   "addr": "서울특별시 종로구 종로 19, 427호",
+   "tel": "02-733-0322",
+   "lang": ""
+  },
+  {
+   "area": "seoul",
+   "name": "(주)윙메이트-와우비자",
+   "en": "WINGMATE(WOWVISA)",
+   "addr": "서울특별시 강남구 논현로 507 성지하이츠3차빌딩 701호",
+   "tel": "02-558-9940",
+   "lang": "중국어"
+  },
+  {
+   "area": "seoul",
+   "name": "(주)JLH/원큐비자",
+   "en": "JLH INVESTMENT/ONEQVISA",
+   "addr": "서울특별시 중구 청계천로 318 신관 1층 1호",
+   "tel": "1661-1038",
+   "lang": "영어"
+  },
+  {
+   "area": "seoul",
+   "name": "㈜차이나인증",
+   "en": "Chinainjeung",
+   "addr": "서울특별시 종로구 우정국로 39, 502호",
+   "tel": "02-720-8886",
+   "lang": "중국어"
+  },
+  {
+   "area": "seoul",
+   "name": "㈜코리아투어",
+   "en": "KOREA TOUR",
+   "addr": "인천광역시 연수구 함박로 78, 102호",
+   "tel": "010-9634-3757",
+   "lang": "러시아어, 영어, 우즈베크어"
+  },
+  {
+   "area": "seoul",
+   "name": "㈜한서투어",
+   "en": "HANSEO TOUR CO.,LTD",
+   "addr": "인천광역시 중구 흰바위로 59번길8, 1층108-1",
+   "tel": "010-8241-1818",
+   "lang": "중국어"
+  },
+  {
+   "area": "busan",
+   "name": "마이비자",
+   "en": "MYVISA",
+   "addr": "부산광역시 동구 중앙대로 214번길 7-8, 305호",
+   "tel": "051-464-1050",
+   "lang": "일본어, 영어, 중국어"
+  },
+  {
+   "area": "busan",
+   "name": "(주)민사이",
+   "en": "Minsai Inc.",
+   "addr": "부산광역시 부산진구 서전로 8, 6층 120호(부전동, 위워크서면)",
+   "tel": "051-714-6677",
+   "lang": "일본어, 영어"
+  },
+  {
+   "area": "busan",
+   "name": "(사)부산한일문화교류협회",
+   "en": "Korea-Japan Cultural Exchange Association",
+   "addr": "부산광역시 동구 중앙대로 319, 1501호",
+   "tel": "051-714-2182",
+   "lang": "일본어, 영어"
+  },
+  {
+   "area": "busan",
+   "name": "(주)신세계관광여행사",
+   "en": "Shinsegae Travel Agency Co., Ltd",
+   "addr": "부산광역시 동구 대영로 243번길 61",
+   "tel": "051-463-8888",
+   "lang": "영어, 중국어"
+  },
+  {
+   "area": "busan",
+   "name": "(주)여행뉴스",
+   "en": "Tour News Co., Ltd",
+   "addr": "부산광역시 강서구 대저중앙로 356",
+   "tel": "051-632-7400",
+   "lang": ""
+  },
+  {
+   "area": "busan",
+   "name": "(주)온누리여행사",
+   "en": "Onnuri Travel Co., Ltd",
+   "addr": "대구광역시 중구 공평로 89 (동문동)",
+   "tel": "053-427-8000",
+   "lang": "영어"
+  },
+  {
+   "area": "busan",
+   "name": "(주)이진여행사",
+   "en": "Leejin Tour Co., Ltd",
+   "addr": "부산광역시 해운대구 센텀동로 25, 상가동 229호",
+   "tel": "051-466-9001",
+   "lang": ""
+  },
+  {
+   "area": "busan",
+   "name": "(주)한성여행",
+   "en": "HanSung Travel",
+   "addr": "부산광역시 동구 자성로 116번길 2, 105동 6층 602호",
+   "tel": "051-987-5289",
+   "lang": "영어, 중국어"
+  },
+  {
+   "area": "busan",
+   "name": "(주)행복한세계여행",
+   "en": "Happy World Tour Co., Ltd",
+   "addr": "부산광역시 중구 중앙대로 81, 2층",
+   "tel": "051-441-0216",
+   "lang": "영어, 중국어"
+  }
+ ]
+}

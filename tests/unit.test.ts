@@ -1,3 +1,6 @@
+import { compare, named, verdict, withPage, askAgency } from "../lib/agency";
+import { AGENTS, findAgent, searchAgents } from "../lib/agents";
+import { INTAKES, intakePlan, nextIntake } from "../lib/intake";
 import { mats, weekdays } from "../lib/tatami";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -138,7 +141,7 @@ test("없는 페이지는 null", () => { assert.equal(findPage("kyoto"), null); 
 test("답에서 워홀 항목을 찾고 비슷한 말은 거른다", () => {
   const ids = (t: string) => Object.keys(readAnswer(t).hits).filter((x) => x !== "money").sort();
   assert.deepEqual(ids("이 학원은 100원칙을 지킵니다. 비용을 비교해 보세요."), []);
-  assert.deepEqual(ids("비자 대행 수수료는 12만 원입니다"), ["fee"]);
+  assert.deepEqual(ids("비자 대행 수수료는 12만 원입니다"), ["agentfee"]);
   assert.deepEqual(ids("수수료를 확인하세요"), []);
   assert.deepEqual(ids("1일~365일 범위에서 단기·장기 체류 모두 대응"), ["longstay"]);
   assert.deepEqual(ids("일본에서는 타운워크로 찾고 최저임금을 확인"), ["japan", "jobsite", "wage"]);
@@ -311,7 +314,7 @@ test("출국일로 할 일 날짜와 달력 파일을 만든다", () => {
   assert.equal(daysTo("2026-12-29", "2027-01-29"), 31);
   for (const x of ["", "2027-02-30", "2027-1-1", null]) assert.equal(isDay(x), false);
   const plan = planOf("2027-06-10");
-  assert.deepEqual(plan.map((p) => p.day), ["2027-04-01", "2027-05-11", "2027-06-03", "2027-06-10", "2027-06-24"]);
+  assert.deepEqual(plan.map((p) => p.day), ["2027-04-12", "2027-05-11", "2027-06-03", "2027-06-10", "2027-06-24"]);
   const ics = icsOf(plan, "2026-12-29");
   assert.equal(ics.match(/BEGIN:VEVENT/g)!.length, 5);
   assert.match(ics, /DTSTART;VALUE=DATE:20270610\r\nDTEND;VALUE=DATE:20270611/);
@@ -361,4 +364,41 @@ test("수업 요일은 안내의 휴무나 기간 표기에 속지 않는다", (
 
 test("다다미 장수는 넓이를 넘겨 세지 않는다", () => {
   assert.equal(mats(1.62 * 8), 8); assert.equal(mats(22.56), 13); assert.equal(mats(1), 1);
+});
+
+test("유학원 이름을 공관 명단과 맞춘다", () => {
+  assert.equal(AGENTS.filter((a) => a.area === "seoul").length, 33); assert.equal(AGENTS.filter((a) => a.area === "busan").length, 9);
+  for (const a of AGENTS) { assert.equal(findAgent(a.name)?.tel, a.tel, a.name); assert.match(a.tel, /^[\d-]{9,13}$/); assert.ok(a.addr); }
+  for (const [q, name] of [["다모아투어", "㈜다모아투어"], ["jec", "JEC"], ["와우비자", "(주)윙메이트-와우비자"], ["원큐비자", "(주)JLH/원큐비자"], ["주식회사 세중여행", "세중여행"]]) assert.equal(findAgent(q)?.name, name);
+  // 일부만 겹치거나 흔한 말뿐인 이름은 같은 곳으로 보지 않는다
+  for (const q of ["비자", "투어", "중국유학네트", "한마음유학원 부산", "여행사", ""]) assert.equal(findAgent(q), null, q);
+  assert.ok(searchAgents("비자").length > 3); assert.equal(searchAgents(" ").length, 0);
+});
+
+test("대조 숫자는 답이 바뀌면 다시 세어진다", () => {
+  const a = (name: string, week: string, names: string[]) => ({ q: "agency" as const, week, model: name, name, hits: {}, names });
+  const d = { answers: [a("A", "2026-12-20", ["가나유학원", "네이버 카페", "ILSC"]), a("A", "2026-12-27", ["가나유학원"]), a("B", "2026-12-27", ["가나유학원", "세중여행", "워홀프렌즈"])] };
+  const l = named(d);
+  assert.deepEqual(l.map((x) => [x.name, x.count, x.said.length]), [["가나유학원", 3, 2], ["세중여행", 1, 1]]);
+  assert.deepEqual(compare(l), { total: 2, hit: 1, agents: AGENTS.length }); assert.match(verdict(l), /2곳 가운데 .* 1곳$/);
+  assert.deepEqual(withPage(l).map((x) => x.name), ["가나유학원"]);
+});
+
+test("저장된 답의 유학원마다 주소가 겹치지 않고 유학원이 아닌 이름은 빠진다", () => {
+  const l = named(saved as unknown as AskData);
+  assert.equal(new Set(l.map((x) => x.slug)).size, l.length);
+  assert.ok(!l.some((x) => /인포센터|카페|어학원|워홀프렌즈/.test(x.name))); assert.ok(l.length > 0);
+  assert.match(askAgency("가나유학원"), /가나유학원.*[\s\S]*지정 대행기관/);
+});
+
+test("가장 가까운 비자 접수를 찾고 지나면 다음으로 넘어간다", () => {
+  assert.equal(nextIntake("2026-12-29")?.q, 1); assert.equal(nextIntake("2027-01-22")?.q, 1); assert.equal(nextIntake("2027-01-23")?.q, 2); assert.equal(nextIntake("2027-10-16"), null);
+  for (const x of INTAKES) assert.ok(isDay(x.from) && isDay(x.to) && x.from < x.to);
+  const ics = icsOf(intakePlan(INTAKES[0]), "2026-12-29");
+  assert.match(ics, /DTSTART;VALUE=DATE:20270118/); assert.match(ics, /DTSTART;VALUE=DATE:20270122/);
+});
+
+test("비자 신청비와 유학원 수수료를 나눠 센다", () => {
+  const x = readAnswer("별도의 대행 수수료(약 10~30만 원 선)가 발생합니다."); assert.ok(x.hits.agentfee); assert.equal(x.hits.fee, undefined);
+  const y = readAnswer("대사관 신청비 5만 원을 냅니다."); assert.ok(y.hits.fee); assert.equal(y.hits.agentfee, undefined);
 });

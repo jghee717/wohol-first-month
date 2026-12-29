@@ -20,7 +20,7 @@ export function gap(d: AskData, ai: string) {
   const all = answersOf(d, "agency");
   const list = ai ? all.filter((a) => a.name === ai) : all;
   const rows = COSTS.map((c) => ({ ...c, said: quote(list, c.id) }));
-  return { list, rows, missed: rows.filter((x) => !x.said?.priced).map((x) => x.id as CostId), money: quote(list, "money"), proof: quote(list, "proof"), desk: quote(list, "desk") };
+  return { list, rows, missed: rows.filter((x) => !x.said?.priced).map((x) => x.id as CostId), money: quote(list, "money"), proof: quote(list, "proof"), desk: quote(list, "desk"), agentfee: quote(list, "agentfee") };
 }
 /** 빠진 항목만 골라 AI에게 다시 묻는 글 */
 export function askAgain(where: string, missed: readonly CostId[]) {

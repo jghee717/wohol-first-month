@@ -64,6 +64,11 @@ export default async function Page({ params }: P) {
             })}
           </ul>
           <p className="under">{weekText(list)}. 답에 나온 낱말을 이 서비스가 직접 셌어요. 이름은 AI가 말한 순서이고 품질 순위가 아니에요. 질문에 일본이 들어 있지 않으면 AI는 한국 기준으로 답하기 쉬워요. <GenRankSource href={genrankUrl(q.id)} /></p>
+          <details className="how"><summary>이렇게 센 것이라 놓칠 수 있어요</summary><ul>
+            <li>정해 둔 낱말을 찾는 방식이라, 다른 말로 쓴 답은 놓칠 수 있어요.</li>
+            <li>이름은 표기가 다르면 다른 곳으로 셀 수 있어요.</li>
+            <li>AI {new Set(list.map((a) => a.model)).size}곳의 답 {list.length}개만 본 결과예요.</li>
+          </ul></details>
         </section>
       ) : <p className="empty paper">{message ?? "이 질문의 답이 아직 없어요."} <GenRankSource href={genrankUrl(q.id)} /></p>}
       <section className="block ask">

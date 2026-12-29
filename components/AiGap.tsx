@@ -13,7 +13,7 @@ import { GenRankSource } from "./GenRankSource";
 export const ROWS = COSTS.length;
 const HALF = 30;
 
-/** 첫 화면의 핵심. AI가 준 영수증은 금액 칸이 비어 있고, 도장을 끌어내리면 이 서비스가 계산한 금액이 한 칸씩 찍힌다 */
+/** AI가 유학원을 추천하면서 말하지 않은 돈. 금액은 처음부터 보이고, 원하면 AI가 준 빈칸부터 도장으로 찍어 볼 수 있다 */
 export default function AiGap({ data, message, r, ai, onAi, filled, onFill, children }: { data: AskData | null; message: string | null; r: Result; ai: string; onAi: (name: string) => void; filled: number; onFill: (n: number) => void; children?: React.ReactNode }) {
   const list = useRef<HTMLUListElement>(null);
   const drag = useRef({ from: 0, y: 0, moved: false, done: 0 });
@@ -57,9 +57,9 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, chil
           </div>
         </fieldset>
       </div>
-      <div className="slip" id="slip">
+      <div className={full ? "slip" : "slip stamping"} id="slip">
         <h2 id="gap-title">{who}에서 못 들은 돈</h2>
-        <p className="sum" aria-live="polite" aria-busy={filled > 0 && !full}><strong className={filled || r.noRent ? undefined : "blank"}>{r.noRent ? "데이터 없음" : won(sum)}</strong><span>{r.noRent ? "월세를 정하면 계산해 드려요" : full ? `초기 자금 ${won(r.initialKrw)} 가운데` : "도장을 아래로 끌면 AI가 비워 둔 칸에 금액이 찍혀요"}</span></p>
+        <p className="sum" aria-live="polite" aria-busy={filled > 0 && !full}><strong className={filled || r.noRent ? undefined : "blank"}>{r.noRent ? "데이터 없음" : won(sum)}</strong><span>{r.noRent ? "월세를 정하면 계산해 드려요" : full ? (g.missed.length === ROWS ? "초기 자금 전체예요. 금액을 말한 AI가 없었어요" : `초기 자금 ${won(r.initialKrw)} 가운데`) : "도장을 아래로 끌면 AI가 비워 둔 칸에 금액이 찍혀요"}</span></p>
         <div className="lines"><ul ref={list}>
           {g.rows.map((x, i) => (
             <li key={x.id} className={x.said?.priced ? "told" : undefined}>
@@ -69,6 +69,12 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, chil
               {x.said && <q>…{x.said.text}…{!ai && ` (${x.said.name})`}</q>}
             </li>
           ))}
+          {g.agentfee && (
+            <li className="told">
+              <span className="k">유학원 대행 수수료</span><span className="v word">맡길 때만</span><span className="mark">금액을 말함</span>
+              <q>…{g.agentfee.text}…{!ai && ` (${g.agentfee.name})`} 합계에는 넣지 않았어요.</q>
+            </li>
+          )}
           <li className="desk-row">
             <span className="k">비자 내는 곳</span><span className="v">지정 대행기관</span><span className="mark">{g.desk ? "말함" : "말 없음"}</span>
             <q>{g.desk ? `…${g.desk.text}… ` : ""}서울과 부산 관할은 일본 공관이 지정한 곳에만 낼 수 있어요. <a className="src" href={SOURCES.whic.url} target="_blank" rel="noopener noreferrer">외교부 안내</a></q>
@@ -83,6 +89,7 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, chil
               onClick={() => { if (!drag.current.moved) run(); }}>찍기</button>
           )}
         </div>
+        {full && !r.noRent && <button type="button" className="txt" onClick={() => { drag.current = { from: 0, y: 0, moved: false, done: 0 }; setY(0); onFill(0); }}>AI가 준 빈칸부터 도장 찍어 보기</button>}
         <noscript><style>{".blank{color:inherit!important;background:none!important}.stamp,.under-thumb,.wherebar{display:none!important}.app .left{display:block!important}"}</style></noscript>
         <p className="under">{weekText(g.list)}. “워킹홀리데이 준비 도와주는 유학원 어디가 좋아?”에 AI가 한 답을 이 서비스가 직접 읽고 표시했어요. 나라를 정하지 않고 유학원을 물은 답이라 틀렸다는 뜻은 아니에요. 금액은 추정이에요. <GenRankSource href={genrankUrl("agency")} /></p>
       </div>
@@ -90,7 +97,7 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, chil
         {w && (
           <div className="week">
             <h3>이번 주에 달라진 AI 답</h3>
-            <p>{w.lost.map((x) => `${dayKo(w.prev)} 주에는 ${x.before.join(", ")}에서 ${x.ko} 금액을 들을 수 있었는데, ${dayKo(w.week)} 주에는 금액을 말한 AI가 없어요. `)}{w.gained.map((x) => `${dayKo(w.week)} 주에 ${x.now.join(", ")}에서 ${x.ko} 금액이 새로 나왔어요. `)}{!w.lost.length && !w.gained.length && `${dayKo(w.prev)} 주와 같아요. `}이 주의 답만 보면 영수증 {ROWS}칸 가운데 {w.blank}칸이 비어 있어요.</p>
+            <p>{w.lost.map((x) => `${dayKo(w.prev)} 주에는 ${x.before.join(", ")}에서 ${x.ko} 금액을 들을 수 있었는데, ${dayKo(w.week)} 주에는 금액을 말한 AI가 없어요. `)}{w.gained.map((x) => `${dayKo(w.week)} 주에 ${x.now.join(", ")}에서 ${x.ko} 금액이 새로 나왔어요. `)}{!w.lost.length && !w.gained.length && `금액을 말한 항목은 ${dayKo(w.prev)} 주와 같아요.`}</p>
             <p className="under">매주 새로 잰 답이 나오면 바뀌어요. <GenRankSource href={genrankUrl("agency")} /></p>
           </div>
         )}

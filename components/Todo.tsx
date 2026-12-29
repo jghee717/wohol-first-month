@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { SOURCES, type SourceId } from "@/data/costs";
-import { dayKo, daysTo, icsOf, isDay, planOf } from "@/lib/calendar";
+import { dayKo, daysTo, icsOf, isDay, planOf, saveIcs } from "@/lib/calendar";
 import { placeZoom } from "@/lib/maps";
 import type { Place } from "@/lib/types";
 import MapView from "./MapView";
 
 type Item = { id: string; t: string; d: string; bring?: string; src: SourceId[] };
 const BEFORE: Item[] = [
-  { id: "visa", t: "비자 신청", d: "서울과 부산 관할에 살면 대사관 창구나 우편으로는 못 내고, 일본 공관이 지정한 대행기관에 맡겨야 해요. 제주는 총영사관에 직접 내요. 한 해 네 번, 정해진 며칠 동안만 신청을 받아요. 2026년에는 1월 19~23일, 4월 13~17일, 7월 13~16일, 10월 12~16일이었어요. 다음 날짜는 대사관 공지에서 확인하세요.", bring: "약 280만 원 잔고증명서, 이유서, 계획서 등", src: ["whic"] },
+  { id: "visa", t: "비자 신청", d: "서울과 부산 관할에 살면 대사관 창구나 우편으로는 못 내고, 일본 공관이 지정한 대행기관에 맡겨야 해요. 제주는 2026년까지 총영사관에 직접 냈어요. 한 해 네 번, 며칠 동안만 신청을 받아요. 2027년은 1월 18~22일, 4월 12~16일, 7월 12~16일, 10월 12~15일로 예정돼 있고, 대사관은 아직 발표하지 않았어요. 내기 전에 대사관 공지를 확인하세요.", bring: "약 280만 원 잔고증명서, 이유서, 계획서 등", src: ["whic", "jec"] },
   { id: "house", t: "집 정하기", d: "고른 집에 빈방이 있는지, 언제부터 들어갈 수 있는지 업체에 물어보세요.", src: [] },
   { id: "insure", t: "보험 가입", d: "일본에 머무는 기간에 맞춰 들어요. 출국한 뒤에도 가입할 수 있는지는 보험사마다 다를 수 있으니 떠나기 전에 확인하세요.", src: ["insurance"] },
 ];
@@ -45,12 +45,7 @@ export default function Todo({ place, leave, now, onLeave }: { place: Place; lea
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* 이번에만 쓴다 */ }
   }
   const left = (day: string) => { const n = daysTo(now, day); return n > 0 ? `${n}일 남음` : n === 0 ? "오늘" : "지난 날짜"; };
-  function calendar() {
-    const url = URL.createObjectURL(new Blob([icsOf(plan, now)], { type: "text/calendar;charset=utf-8" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: "워홀-할-일.ics" });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  const calendar = () => saveIcs(icsOf(plan, now), "워홀-할-일.ics");
   const items = (list: Item[]) => (
     <ol className="todo">
       {list.map((x) => (
@@ -76,7 +71,7 @@ export default function Todo({ place, leave, now, onLeave }: { place: Place; lea
         </div>
         {plan.length > 0 && now && <>
           <button type="button" className="main" onClick={calendar}>내 달력에 넣고 하루 전에 알림 받기</button>
-          <p className="under">달력 파일을 내려받아 열면 구글, 애플, 네이버 같은 달력에 넣을 수 있어요.{plan[0].day < now && " 비자 접수 달이 이미 지났다면 출국일을 다음 접수 뒤로 잡아야 해요."}</p>
+          <p className="under">달력 파일을 내려받아 열면 구글, 애플, 네이버 같은 달력에 넣을 수 있어요.{plan[0].day < now && " 비자 접수가 이미 지났다면 출국일을 다음 접수 뒤로 잡아야 해요."}</p>
         </>}
         {items(BEFORE)}
       </section>

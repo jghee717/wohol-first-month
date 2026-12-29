@@ -28,6 +28,7 @@ export const SOURCES = src({
   tax: { name: "일본 국세청", what: "비거주자 급여는 일률 20.42% 원천징수", url: "https://www.nta.go.jp/publication/pamph/gensen/0022011-083.pdf", official: true },
   resident: { name: "일본 국세청 거주자 기준", what: "일본에 주소가 있거나 1년 이상 계속 거소가 있으면 거주자", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2875.htm", official: true },
   agency: { name: "MH유학", what: "2027년 1분기 워홀 비자 대행 12만~15만 원 (대사관 지정 여행사 신청비 5만 원 포함)", url: "https://www.mhuhak.com/%EC%9B%8C%ED%82%B9%ED%99%80%EB%A6%AC%EB%8D%B0%EC%9D%B4/%EC%9D%BC%EB%B3%B8%EC%9B%8C%ED%82%B9%ED%99%80%EB%A6%AC%EB%8D%B0%EC%9D%B4-%EB%8C%80%ED%96%89/", official: false },
+  jec: { name: "JEC투어", what: "일본대사관 지정 대행기관. 2027년 1분기 워홀 접수비 50,000원, 대사관 접수 예정일(발표 전)", url: "https://jectour.co.kr/xe/Period", official: false },
   schoolTokyoA: { name: "슈토쿠 교육학원", what: "도쿄 단기과정 3개월 197,000엔", url: "http://syutoku-edu.jp/shortterm/", official: false },
   schoolTokyoB: { name: "도쿄일본어학교(나가누마)", what: "도쿄 3개월 330,000엔", url: "https://www.naganuma-school.ac.jp/jp/courses/fees.html", official: false },
   schoolOsaka: { name: "오사카YWCA", what: "오사카 단기과정 12주 학비", url: "http://nihongo.osakaywca.ac.jp/ja/fees/", official: false },

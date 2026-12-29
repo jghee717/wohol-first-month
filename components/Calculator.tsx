@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import classData from "@/data/classes.json";
 import homeData from "@/data/homes.json";
 import prefs from "@/data/prefs.json";
@@ -84,7 +85,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
   const [leave, setLeave] = useState("");
   const [now, setNow] = useState("");
   const [back, setBack] = useState<{ day: string; fx: number; week: string } | null>(null);
-  const [filled, setFilled] = useState(0);
+  const [filled, setFilled] = useState<number>(ROWS);
   const week = (ask && weeksOf(answersOf(ask, "agency")).at(-1)) || "";
   const [round, setRound] = useState(0);
   const top = useRef<HTMLDivElement>(null);
@@ -116,7 +117,6 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
       setNow(today());
       if (!s) return;
       setAi(s.ai); setLeave(s.leave);
-      if (s.filled) setFilled(ROWS);
       if (location.pathname !== "/") return;
       const h = find(homeData as unknown as Home[], s.homes), c = find(classData as ClassRoom[], s.classes), x = find(schoolData as unknown as School[], s.schools);
       setPlace(s.place); setHomes(h); setClasses(c); setSchools(x);
@@ -127,12 +127,12 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
   // now는 저장된 것을 다 읽은 뒤에 채워진다. 그 전에는 저장하지 않는다
   useEffect(() => {
     if (!now) return;
-    writeSaved({ place, housing: inp.housing, rent: inp.rent, agency: inp.agency, homes: homes.map((h) => h.id), classes: classes.map((c) => c.id), schools: schools.map((s) => s.id), ai, leave, fx: fx.rate, day: now, filled: filled >= ROWS, week });
-  }, [now, place, inp.housing, inp.rent, inp.agency, homes, classes, schools, ai, leave, fx.rate, filled, week]);
+    writeSaved({ place, housing: inp.housing, rent: inp.rent, agency: inp.agency, homes: homes.map((h) => h.id), classes: classes.map((c) => c.id), schools: schools.map((s) => s.id), ai, leave, fx: fx.rate, day: now, week });
+  }, [now, place, inp.housing, inp.rent, inp.agency, homes, classes, schools, ai, leave, fx.rate, week]);
   const past = back && back.fx > 0 && Math.round(back.fx * 100) !== Math.round(fx.rate * 100) ? calculate({ ...inp, homes, classes, schools }, back.fx).initialKrw : null;
   const moved = past ? Math.round((r.initialKrw.hi - past.hi) / 10_000) : 0;
   function reset() {
-    clearSaved(); setBack(null); setHomes([]); setClasses([]); setSchools([]); setAi(""); setLeave(""); setFilled(0); setRound((n) => n + 1); setCopied("");
+    clearSaved(); setBack(null); setHomes([]); setClasses([]); setSchools([]); setAi(""); setLeave(""); setFilled(ROWS); setRound((n) => n + 1); setCopied("");
     setInp(initial); setPlace(startPlace);
   }
   const jump = (id: View, to: string) => {
@@ -209,7 +209,8 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
       {back && (
         <p className="back">{back.day && back.day !== now ? `${dayKo(back.day)}에 고른 조건을 이어서 보여 드려요.` : "고른 조건을 이어서 보여 드려요."}{moved !== 0 && ` 100엔이 ${Math.round(back.fx * 100)}원에서 ${Math.round(fx.rate * 100)}원이 되어 초기 자금이 약 ${Math.abs(moved)}만 원 ${moved > 0 ? "늘었어요" : "줄었어요"}.`}{back.week && back.week < week && ` 그 뒤로 ${dayKo(week)} 주의 AI 답이 새로 들어왔어요.`} <button type="button" className="txt" onClick={reset}>처음부터 하기</button></p>
       )}
-      {leave && now && <Leave leave={leave} now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />}
+      {/* 다시 연 사람에게는 남은 날이 유학원 대조보다 먼저 보이게 맨 위 자리에 그린다 */}
+      {leave && now && createPortal(<Leave leave={leave} now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />, document.getElementById("dday") ?? document.body)}
       <AiGap key={round} data={ask} message={askMessage} r={r} ai={ai} onAi={setAi} filled={filled} onFill={setFilled}>
         {!leave && now && <Leave leave="" now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />}
       </AiGap>

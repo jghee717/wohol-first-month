@@ -122,7 +122,7 @@ function calcOne(inp: Inputs, housing: HomeType, fx: number) {
     yen("국민연금", { lo: 0, hi: PENSION_JPY }, ["pension", "pensionExempt"], "낮은 값은 면제가 승인된 경우")].map((l) => ({ ...l, cost: "pension" as CostId })),
   ];
   const before: Line[] = [
-    { label: inp.agency ? "유학원 비자 대행" : "비자 신청비 (지정 여행사)", krw: inp.agency ? AGENCY_FEE_KRW : DIRECT_FEE_KRW, sources: ["agency"], note: inp.agency ? "신청비가 들어 있어요" : "유학원 한 곳의 안내에 적힌 금액", cost: "fee" },
+    { label: inp.agency ? "유학원 비자 대행" : "비자 신청비 (지정 기관)", krw: inp.agency ? AGENCY_FEE_KRW : DIRECT_FEE_KRW, sources: [inp.agency ? "agency" : "jec"], note: inp.agency ? "신청비가 들어 있어요" : "지정 기관 한 곳의 접수비예요. 곳마다 다를 수 있어요", cost: "fee" },
     { label: "보험 1년", krw: { lo: INSURANCE_YEAR_KRW, hi: INSURANCE_180D_KRW * 2 }, sources: ["insurance"], note: "30세 예시", cost: "insure" },
   ];
   const monthlyKrw = sum(monthly);

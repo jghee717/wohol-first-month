@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
-import { SOURCES } from "@/data/costs";
+import { FX_BASE, SOURCES } from "@/data/costs";
+import { AGENTS, LISTS, LISTS_CHECKED } from "@/lib/agents";
+import { answersOf, weeksOf } from "@/lib/ask";
+import { getAsk } from "@/lib/genrank";
+import { getFx } from "@/lib/fx";
+
+export const revalidate = 3600;
 export const metadata: Metadata = { title: "자료 출처와 확인 날짜", description: "워홀 첫 달이 계산에 쓰는 비용, 최저임금, 일본어교실 자료의 출처와 확인 날짜.", alternates: { canonical: "/sources" } };
 
-export default function Page() {
+export default async function Page() {
+  const [ask, fx] = await Promise.all([getAsk(), getFx()]);
+  const last = ask.data && weeksOf(answersOf(ask.data, "agency")).at(-1);
   const list = Object.values(SOURCES);
   const group = (official: boolean) => (
     <ul className="srcs">{list.filter((s) => s.official === official).map((s) => <li key={s.id}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a><p>{s.what}</p><small>{s.checked} 확인</small></li>)}</ul>
@@ -10,6 +18,14 @@ export default function Page() {
   return (
     <main>
       <div className="intro"><h1>자료 출처와 확인 날짜</h1><p>확인하지 못한 금액은 넣지 않고 합계에서 뺐어요. 그런 항목은 계산 결과에 “데이터 없음”으로 나와요.</p></div>
+      <section className="block" id="status">
+        <h2>자료 상태</h2>
+        <dl className="status">
+          <div><dt>AI 답</dt><dd>{last ? `${last} 주 측정. ${ask.message ?? (ask.fresh ? "GenRank에서 새로 받은 답이에요." : "GenRank의 가장 최근 주와 같아서 저장해 둔 답을 보여 줘요.")}` : ask.message}</dd></div>
+          <div><dt>환율</dt><dd>{fx.live ? `${fx.date} 환율을 받아 쓰고 있어요.` : `환율을 새로 받지 못해 ${FX_BASE.date}에 저장한 값을 쓰고 있어요.`}</dd></div>
+          <div><dt>비자 대행기관 명단</dt><dd>{Object.entries(LISTS).map(([k, l]) => <span key={k}><a className="src" href={l.url} target="_blank" rel="noopener noreferrer">{l.name}</a> {l.date} 기준 {AGENTS.filter((a) => a.area === k).length}곳<br /></span>)}{LISTS_CHECKED} 확인</dd></div>
+        </dl>
+      </section>
       <section className="block"><h2>공공기관</h2>{group(true)}</section>
       <section className="block"><h2>민간 자료</h2><p>공식 통계가 없는 항목은 공개된 판매가와 조사값을 썼어요. 실제 금액은 업체에 확인하세요.</p>{group(false)}</section>
       <section className="block"><h2>AI 답변</h2><p>GenRank.com이 매주 측정한 자료예요. 추천 목록은 AI가 많이 언급한 순서이고 품질 순위가 아니에요.</p><p><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer">출처: GenRank.com</a></p></section>

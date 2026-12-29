@@ -5,7 +5,9 @@ export const CHECKS = [
   { id: "proof", ko: "잔고증명", re: /잔고|예금\s?(잔액|증명)|은행\s?잔액/ },
   // 일본 공관은 서울·부산 관할의 개인 신청을 지정 대행기관으로만 받는다. 여행사라는 말만 나와도 센다
   { id: "desk", ko: "비자 내는 곳", re: /지정[^.\n]{0,15}(대리|대행|기관)|대리\s?신청|여행사/ },
-  { id: "fee", ko: "신청비·대행비 금액", re: /(대행|수수료|신청비|상담비|상담료)[^.\n]{0,25}\d[\d,]*\s?(만\s?)?원/ },
+  // 지정 기관에 내는 신청비와 유학원이 받는 수수료는 다른 돈이다
+  { id: "fee", ko: "비자 신청비 금액", re: /(신청비|접수비|비자\s?(비용|발급비))[^.\n]{0,25}\d[\d,]*\s?(만\s?)?원/ },
+  { id: "agentfee", ko: "유학원 수수료 금액", re: /(대행|수수료|상담비|상담료)[^.\n]{0,25}\d[\d,]*\s?(만\s?)?원/ },
   { id: "longstay", ko: "석 달 넘게 머물 때의 보험", re: /장기\s?체류|유학생?\s?보험|(워홀|워킹\s?홀리데이)[^.\n]{0,10}보험|보험[^.\n]{0,20}(1년|12개월)|3개월\s?(을\s?)?(초과|넘|이상)|365일/ },
   { id: "movein", ko: "집에 들어갈 때 내는 돈", re: /보증금|입주비|초기\s?입주|시키킨|레이킨|사례금|청소비/ },
   { id: "rent", ko: "월세·숙소비", re: /월세|집세|방세|렌트비|주거비|숙소\s?비|숙박비/ },
@@ -29,7 +31,7 @@ export const checkName = (id: HitId) => ALL.find((c) => c.id === id)!.ko;
 
 export type Tab = "home" | "study" | "work" | "todo";
 export const QUESTIONS = [
-  { id: "agency", slug: "education-study-abroad-best-general-4", text: "워킹홀리데이 준비 도와주는 유학원 어디가 좋아?", short: "워홀 유학원", tab: "todo", main: "desk", look: ["proof", "desk", "rent", "util", "movein", "living", "pension", "insure", "fee", "japan"],
+  { id: "agency", slug: "education-study-abroad-best-general-4", text: "워킹홀리데이 준비 도와주는 유학원 어디가 좋아?", short: "워홀 유학원", tab: "todo", main: "desk", look: ["proof", "desk", "rent", "util", "movein", "living", "pension", "insure", "fee", "agentfee", "japan"],
     again: "일본 워킹홀리데이 비자 신청을 도와주는 유학원을 알려 줘. 대행비가 얼마인지, 대사관 신청비가 들어 있는지, 어학원 등록이 조건인지도 출처와 함께 적어 줘." },
   { id: "sharehouse", slug: "realestate-coliving-transactional-general", text: "보증금 적게 드는 셰어하우스 브랜드 추천해 줘", short: "쉐어하우스", tab: "home", main: "japan", look: ["japan", "movein", "rent"],
     again: "일본 {도시}에서 외국인이 계약할 수 있는 쉐어하우스를 알려 줘. 월세, 관리비, 등록비, 보증금, 퇴실 청소비를 엔으로 나눠서 출처와 함께 적어 줘." },
