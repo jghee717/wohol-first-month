@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description: "일본 워킹홀리데이 가기 전, 도시와 집을 고르면 초기 자금과 한 달 생활비, 주 몇 시간 일해야 하는지 계산해요.",
   openGraph: { siteName: "워홀 첫 달", locale: "ko_KR", type: "website" },
 };
-export const viewport: Viewport = { themeColor: "#c8201a" };
+export const viewport: Viewport = { themeColor: "#f8e6e3" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
