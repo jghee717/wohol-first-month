@@ -31,7 +31,7 @@ export default async function Page({ params }: P) {
   const japan = PICKS.find((p) => p.match.test(x.name));
   return (
     <main>
-      <div className="intro"><h1>{x.name}, 일본 워홀 비자를 접수할 수 있을까요?</h1><p>AI가 추천한 이름을 일본 공관이 지정한 비자 대행기관 명단과 맞춰 봤어요.</p></div>
+      <div className="intro"><h1>{x.name}에 일본 워홀 비자를 맡겨도 될까요?</h1><p>AI가 추천한 이름을 일본 공관이 지정한 비자 대행기관 명단과 맞춰 봤어요.</p></div>
       <section className="block one">
         <dl className="pair">
           <div><dt>AI가 추천한 이름</dt><dd>{x.name}</dd></div>

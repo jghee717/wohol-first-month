@@ -6,8 +6,8 @@ export default function Tatami({ size }: { size: number }) {
   const n = mats(size), draw = Math.min(n, MAX);
   return (
     <span className="tatami" title={`다다미 1장은 ${TATAMI}㎡로 계산`}>
-      <svg viewBox={`0 0 ${COLS * W} ${(MAX / COLS) * H}`} aria-hidden="true">
-        {Array.from({ length: draw }, (_, i) => <rect key={i} x={(i % COLS) * W + .5} y={(MAX / COLS - 1 - Math.floor(i / COLS)) * H + .5} width={W - 1} height={H - 1} />)}
+      <svg viewBox={`0 0 ${COLS * W} ${Math.ceil(draw / COLS) * H}`} aria-hidden="true">
+        {Array.from({ length: draw }, (_, i) => <rect key={i} x={(i % COLS) * W + .5} y={Math.floor(i / COLS) * H + .5} width={W - 1} height={H - 1} />)}
       </svg>
       <small>다다미 {n}장</small>
     </span>

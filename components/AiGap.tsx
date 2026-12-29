@@ -14,7 +14,7 @@ export const ROWS = COSTS.length;
 const HALF = 30;
 
 /** AI가 유학원을 추천하면서 말하지 않은 돈. 금액은 처음부터 보이고, 원하면 AI가 준 빈칸부터 도장으로 찍어 볼 수 있다 */
-export default function AiGap({ data, message, r, ai, onAi, filled, onFill, note, children }: { data: AskData | null; message: string | null; r: Result; ai: string; onAi: (name: string) => void; filled: number; onFill: (n: number) => void; note?: React.ReactNode; children?: React.ReactNode }) {
+export default function AiGap({ data, message, r, ai, onAi, filled, onFill, cta, note, children }: { data: AskData | null; message: string | null; r: Result; ai: string; onAi: (name: string) => void; filled: number; onFill: (n: number) => void; /** 영수증 끝의 다음 할 일 */ cta?: React.ReactNode; note?: React.ReactNode; children?: React.ReactNode }) {
   const list = useRef<HTMLUListElement>(null);
   const drag = useRef({ from: 0, y: 0, moved: false, done: 0 });
   const [y, setY] = useState(0);
@@ -48,7 +48,8 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, note
     <section className="gap" aria-labelledby="gap-title">
       <div className="ask-ai">
         {line && <p className="lead-line"><strong>{line}</strong> 빠진 금액은 여기서 미리 계산해 드려요.</p>}
-        {note}
+      </div>
+      <div className={full ? "slip" : "slip stamping"} id="slip">
         <fieldset className="ais">
           <legend>어느 AI에게 물어보셨나요?</legend>
           <div>
@@ -57,8 +58,6 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, note
             ))}
           </div>
         </fieldset>
-      </div>
-      <div className={full ? "slip" : "slip stamping"} id="slip">
         <h2 id="gap-title">{who}에서 못 들은 돈</h2>
         <p className="sum" aria-live="polite" aria-busy={filled > 0 && !full}><strong className={filled || r.noRent ? undefined : "blank"}>{r.noRent ? "데이터 없음" : won(sum)}</strong><span>{r.noRent ? "월세를 정하면 계산해 드려요" : full ? (g.missed.length === ROWS ? "초기 자금 전체예요. 금액을 말한 AI가 없었어요" : `초기 자금 ${won(r.initialKrw)} 가운데`) : "도장을 아래로 끌면 AI가 비워 둔 칸에 금액이 찍혀요"}</span></p>
         <div className="lines"><ul ref={list}>
@@ -67,18 +66,15 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, note
               <span className="k">{x.ko}</span>
               <span className={blank(i) ? "v blank" : "v"}>{r.noRent && ["rent", "movein"].includes(x.id) ? "데이터 없음" : won(r.costs[x.id])}</span>
               <span className="mark">{x.said ? (x.said.priced ? "금액을 말함" : "금액은 없음") : "말 없음"}</span>
-              {x.said && <q>…{x.said.text}…{!ai && ` (${x.said.name})`}</q>}
             </li>
           ))}
           {g.agentfee && (
             <li className="told">
               <span className="k">유학원 대행 수수료</span><span className="v word">맡길 때만</span><span className="mark">금액을 말함</span>
-              <q>…{g.agentfee.text}…{!ai && ` (${g.agentfee.name})`} 합계에는 넣지 않았어요.</q>
             </li>
           )}
           <li className="desk-row">
             <span className="k">비자 내는 곳</span><span className="v">지정 대행기관</span><span className="mark">{g.desk ? "말함" : "말 없음"}</span>
-            <q>{g.desk ? `…${g.desk.text}… ` : ""}서울과 부산 관할은 일본 공관이 지정한 곳에만 낼 수 있어요. <a className="src" href={SOURCES.whic.url} target="_blank" rel="noopener noreferrer">외교부 안내</a></q>
           </li>
           </ul>
           {!full && !r.noRent && (
@@ -91,6 +87,16 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, note
           )}
         </div>
         {full && !r.noRent && <button type="button" className="txt" onClick={() => { drag.current = { from: 0, y: 0, moved: false, done: 0 }; setY(0); onFill(0); }}>AI가 준 빈칸부터 도장 찍어 보기</button>}
+        {note}
+        {cta}
+        <details className="said">
+          <summary>AI가 실제로 한 말</summary>
+          <dl>
+            {g.rows.map((x) => x.said && <div key={x.id}><dt>{x.ko}</dt><dd>“…{x.said.text}…”{!ai && ` ${x.said.name}`}</dd></div>)}
+            {g.agentfee && <div><dt>유학원 대행 수수료</dt><dd>“…{g.agentfee.text}…”{!ai && ` ${g.agentfee.name}`}. 합계에는 넣지 않았어요.</dd></div>}
+            <div><dt>비자 내는 곳</dt><dd>{g.desk ? `“…${g.desk.text}…” ` : "말한 AI가 없어요. "}서울과 부산 관할은 일본 공관이 지정한 곳에만 낼 수 있어요. <a className="src" href={SOURCES.whic.url} target="_blank" rel="noopener noreferrer">외교부 안내</a></dd></div>
+          </dl>
+        </details>
         <noscript><style>{".blank{color:inherit!important;background:none!important}.stamp,.under-thumb,.wherebar{display:none!important}.app .left{display:block!important}"}</style></noscript>
         <p className="under">{weekText(g.list)}. “워킹홀리데이 준비 도와주는 유학원 어디가 좋아?”에 AI가 한 답을 이 서비스가 직접 읽고 표시했어요. 나라를 정하지 않고 유학원을 물은 답이라 틀렸다는 뜻은 아니에요. 금액은 추정이에요. <GenRankSource href={genrankUrl("agency")} /></p>
       </div>

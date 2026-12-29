@@ -42,7 +42,7 @@ export async function ogAsk(asked: string, found: string) {
           <div style={{ fontSize: 34 }}>워홀 첫 달</div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <span style={{ fontSize: 30, paddingBottom: 28, marginBottom: 32, borderBottom: "3px dashed #111", wordBreak: "keep-all" }}>{`“${asked}”`}</span>
-            <span style={{ fontSize: 64, lineHeight: 1.3, color: "#b8261c", wordBreak: "keep-all" }}>{found}</span>
+            <span style={{ fontSize: 64, lineHeight: 1.3, color: "#c8201a", wordBreak: "keep-all" }}>{found}</span>
           </div>
           <div style={{ fontSize: 28 }}>출처: GenRank.com</div>
         </div>

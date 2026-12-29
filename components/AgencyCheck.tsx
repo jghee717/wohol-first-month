@@ -21,7 +21,7 @@ export default function AgencyCheck({ list, pages, weeks, when }: { list: Named[
   return (
     <>
     <section className="block" id="agents" aria-labelledby="agents-title">
-      <h2 id="agents-title">일본 워홀 비자, 여기에 맡길 수 있어요</h2>
+      <h2 id="agents-title">일본 워홀 비자를 맡길 수 있는 곳</h2>
       <p>서울이나 부산 쪽에 살면 일본 공관이 지정한 기관에만 낼 수 있어요. 유학원을 거치지 않고 바로 맡겨도 돼요.</p>
       <AgentFinder />
     </section>

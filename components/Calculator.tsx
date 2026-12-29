@@ -199,7 +199,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
       <div className="wherebar">
         <button type="button" aria-haspopup="dialog" aria-label={`위치 바꾸기. 지금은 ${where}`} onClick={() => setSheet(true)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20" /></svg>
-          <span><b>{place.ko ?? place.ja}</b><small>{place.area === "일본" ? "" : `${place.area}, `}{houseKo}</small></span><i>바꾸기</i>
+          <span className="at"><b>{place.ko ?? place.ja}</b><small>{place.area === "일본" ? "" : `${place.area}, `}{houseKo}</small></span><i>바꾸기</i>
         </button>
       </div>
       {sheet && <Sheet title="어디에서 살까요?" done={`${place.ko ?? place.ja} 보기`} onClose={() => setSheet(false)}>
@@ -212,6 +212,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
       {/* 다시 연 사람에게는 남은 날이 접수일 대신 맨 위에 보이게 그 자리에 그린다 */}
       {leave && now && createPortal(<Leave leave={leave} now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />, document.getElementById("dday") ?? document.body)}
       <AiGap key={round} data={ask} message={askMessage} r={r} ai={ai} onAi={setAi} filled={filled} onFill={setFilled}
+        cta={!blanks && nextStep && <button type="button" className="main" onClick={() => jump(...nextStep.to)}>{nextStep.short}</button>}
         note={found && <button type="button" className="found" onClick={() => { open("agency"); if (!matchMedia(SMALL).matches) top.current?.scrollIntoView(); }}><span>AI가 추천한 유학원 {found.total}곳 중 비자를 접수하는 지정 기관은 <b>{found.hit}곳</b></span><i>지정 기관 보기</i></button>}>
         {!leave && now && <Leave leave="" now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />}
       </AiGap>
@@ -376,13 +377,10 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
       </div>
 
       <div className="under-thumb">
-        {view === "bill" ? (
+        {view === "bill" ? blanks > 0 && (
           <div className="bar">
-            {blanks > 0 ? <span>AI가 금액을 비워 둔 칸<b>{blanks}칸</b></span> : <>
-              <span>초기 자금<b>{tot(r.initialKrw)}</b></span>
-              <span className="mon">한 달<b>{tot(r.monthlyKrw)}</b></span>
-            </>}
-            {blanks > 0 ? <button type="button" onClick={fill}>빈칸 채우기</button> : nextStep ? <button type="button" onClick={() => jump(...nextStep.to)}>{nextStep.short}</button> : <button type="button" onClick={copy}>{copied === "ok" ? "복사했어요" : "복사"}</button>}
+            <span>AI가 금액을 비워 둔 칸<b>{blanks}칸</b></span>
+            <button type="button" onClick={fill}>빈칸 채우기</button>
           </div>
         ) : (view === "home" || view === "study") && (
           <div className="bar" aria-live="polite">

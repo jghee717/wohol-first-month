@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_KR, Nanum_Gothic_Coding, Noto_Sans_JP } from "next/font/google";
+import { Do_Hyeon, IBM_Plex_Sans_KR, Noto_Sans_JP } from "next/font/google";
 import Link from "next/link";
 import { siteUrl } from "@/lib/plans";
 import "./globals.css";
 
 const body = IBM_Plex_Sans_KR({ weight: ["400", "600"], subsets: ["latin"], variable: "--body", preload: false });
-const num = Nanum_Gothic_Coding({ weight: ["400", "700"], subsets: ["latin"], variable: "--num", preload: false });
+// 제목과 합계에만 쓰는 간판 글씨
+const title = Do_Hyeon({ weight: "400", subsets: ["latin"], variable: "--title", preload: false });
 // 일본어 글꼴이 없는 기기에서 한자가 네모로 나오지 않게 한다. 쓰는 글자 묶음만 내려받는다
 const jp = Noto_Sans_JP({ subsets: ["latin"], variable: "--jp", preload: false });
 
@@ -15,11 +16,11 @@ export const metadata: Metadata = {
   description: "일본 워킹홀리데이 가기 전, 도시와 집을 고르면 초기 자금과 한 달 생활비, 주 몇 시간 일해야 하는지 계산해요.",
   openGraph: { siteName: "워홀 첫 달", locale: "ko_KR", type: "website" },
 };
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#c8201a" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={`${body.variable} ${num.variable} ${jp.variable}`}>
+    <html lang="ko" className={`${body.variable} ${title.variable} ${jp.variable}`}>
       <body>
         <header className="top"><Link href="/">워홀 첫 달</Link><nav><Link href="/sources">출처</Link></nav></header>
         {children}
