@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { SOURCES, type SourceId } from "@/data/costs";
 import { dayKo, daysTo, icsOf, isDay, planOf, saveIcs } from "@/lib/calendar";
+import { intakePlan, nextIntake } from "@/lib/intake";
 import { placeZoom } from "@/lib/maps";
 import type { Place } from "@/lib/types";
 import MapView from "./MapView";
@@ -46,6 +47,8 @@ export default function Todo({ place, leave, now, onLeave }: { place: Place; lea
   }
   const left = (day: string) => { const n = daysTo(now, day); return n > 0 ? `${n}일 남음` : n === 0 ? "오늘" : "지난 날짜"; };
   const calendar = () => saveIcs(icsOf(plan, now), "워홀-할-일.ics");
+  // 출국일을 넣으면 위의 버튼이 접수일까지 함께 저장하므로 그때는 숨긴다
+  const intake = now && !plan.length ? nextIntake(now) : null;
   const items = (list: Item[]) => (
     <ol className="todo">
       {list.map((x) => (
@@ -53,6 +56,10 @@ export default function Todo({ place, leave, now, onLeave }: { place: Place; lea
           <label><input type="checkbox" checked={done.includes(x.id)} onChange={() => toggle(x.id)} /><span>{x.t}</span></label>
           {when(x.id) && now && <p className="when"><b>{dayKo(when(x.id)!.day)}</b> {left(when(x.id)!.day)}{when(x.id)!.note && <small>{when(x.id)!.note}</small>}</p>}
           <p>{x.d}</p>
+          {x.id === "visa" && intake && <>
+            <button type="button" className="more" onClick={() => saveIcs(icsOf(intakePlan(intake), now), "워홀-비자-접수일.ics")}>접수일을 내 달력에 저장</button>
+            <p className="under">받은 파일을 열면 {intake.q}분기 접수 시작일과 마감일이 달력에 들어가고, 하루 전에 알려 줘요.</p>
+          </>}
           {x.bring && <p>가져갈 것: {x.bring}</p>}
           {x.src.length > 0 && <p className="under">{x.src.map((s) => <a key={s} className="src" href={SOURCES[s].url} target="_blank" rel="noopener noreferrer">{SOURCES[s].name}</a>)}</p>}
         </li>
@@ -70,8 +77,8 @@ export default function Todo({ place, leave, now, onLeave }: { place: Place; lea
           {plan.length > 0 && now && <strong>{daysTo(now, leave) > 0 ? `${daysTo(now, leave)}일 남았어요` : daysTo(now, leave) === 0 ? "오늘이에요" : "이미 출국했어요"}</strong>}
         </div>
         {plan.length > 0 && now && <>
-          <button type="button" className="main" onClick={calendar}>내 달력에 넣고 하루 전에 알림 받기</button>
-          <p className="under">달력 파일을 내려받아 열면 구글, 애플, 네이버 같은 달력에 넣을 수 있어요.{plan[0].day < now && " 비자 접수가 이미 지났다면 출국일을 다음 접수 뒤로 잡아야 해요."}</p>
+          <button type="button" className="main" onClick={calendar}>할 일 날짜를 내 달력에 저장</button>
+          <p className="under">받은 파일을 열면 날짜가 달력에 들어가고, 하루 전에 알려 줘요.{plan[0].day < now && " 비자 접수가 이미 지났다면 출국일을 다음 접수 뒤로 잡아야 해요."}</p>
         </>}
         {items(BEFORE)}
       </section>

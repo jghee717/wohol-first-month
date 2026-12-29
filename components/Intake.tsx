@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { SOURCES } from "@/data/costs";
-import { daysTo, icsOf, saveIcs, today } from "@/lib/calendar";
-import { intakePlan, nextIntake, rangeKo } from "@/lib/intake";
+import { daysTo, today } from "@/lib/calendar";
+import { nextIntake, rangeKo } from "@/lib/intake";
 
 /** 출국일을 넣지 않아도 보이는 가장 가까운 비자 접수일. start는 서버가 그린 날짜라 화면이 뜬 뒤에 이 기기의 오늘로 맞춘다 */
 export default function Intake({ start }: { start: string }) {
@@ -16,7 +16,6 @@ export default function Intake({ start }: { start: string }) {
     <div className="intake">
       <p><b>{n > 0 ? `${x.q}분기 비자 접수까지 ${n}일` : end > 0 ? `${x.q}분기 비자 접수 중, ${end}일 남음` : `${x.q}분기 비자 접수 오늘 마감`}</b>
         <small>{rangeKo(x)} 예정, 대사관 발표 전 <a className="src" href={SOURCES.jec.url} target="_blank" rel="noopener noreferrer">JEC 안내</a></small></p>
-      <button type="button" onClick={() => saveIcs(icsOf(intakePlan(x), now), "워홀-비자-접수.ics")}>달력에 넣기</button>
     </div>
   );
 }
