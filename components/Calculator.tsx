@@ -24,7 +24,7 @@ import Classes from "./Classes";
 import Homes from "./Homes";
 import Schools from "./Schools";
 import DualRange from "./DualRange";
-import AiGap, { ROWS } from "./AiGap";
+import AiGap, { AiLead, ROWS } from "./AiGap";
 import AiPicks from "./AiPicks";
 import Dock, { type View } from "./Dock";
 import Fold from "./Fold";
@@ -140,7 +140,6 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
     requestAnimationFrame(() => document.getElementById(to)?.scrollIntoView());
   };
   const steps = stepsOf({ homes, places: [...classes, ...schools], days: leave && now ? daysTo(now, leave) : null, where: place.ko ?? pref.ko });
-  const nextStep = steps.find((s) => !s.done);
   const missed = ask ? gap(ask, ai).missed : [];
   const blanks = r.noRent || !week ? 0 : missed.filter((id) => COSTS.findIndex((c) => c.id === id) >= filled).length;
   // 아래 막대에서도 도장을 찍을 수 있다
@@ -211,11 +210,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
       )}
       {/* 다시 연 사람에게는 남은 날이 접수일 대신 맨 위에 보이게 그 자리에 그린다 */}
       {leave && now && createPortal(<Leave leave={leave} now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />, document.getElementById("dday") ?? document.body)}
-      <AiGap key={round} data={ask} message={askMessage} r={r} ai={ai} onAi={setAi} filled={filled} onFill={setFilled}
-        cta={!blanks && nextStep && <button type="button" className="main" onClick={() => jump(...nextStep.to)}>{nextStep.short}</button>}
-        note={found && <button type="button" className="found" onClick={() => { open("agency"); if (!matchMedia(SMALL).matches) top.current?.scrollIntoView(); }}><span>AI가 추천한 유학원 {found.total}곳 중 비자를 접수하는 지정 기관은 <b>{found.hit}곳</b></span><i>지정 기관 보기</i></button>}>
-        {!leave && now && <Leave leave="" now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />}
-      </AiGap>
+      <AiLead data={ask} onMore={() => document.getElementById("ai-gap")?.scrollIntoView()} />
       </div>
       <div className="desk">
         <div className="left">
@@ -374,6 +369,13 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
           <p className="under tip">PDF는 인쇄 창이 열리면 프린터에서 “PDF로 저장”을 고르세요.</p>
           {copied === "manual" && <><p className="under">자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 주세요.</p><textarea ref={manual} readOnly value={text} rows={9} /></>}
         </section>
+      </div>
+
+      <div className="bill" id="ai-gap">
+      <AiGap key={round} data={ask} message={askMessage} r={r} ai={ai} onAi={setAi} filled={filled} onFill={setFilled}
+        note={found && <button type="button" className="found" onClick={() => { open("agency"); if (!matchMedia(SMALL).matches) top.current?.scrollIntoView(); }}><span>AI가 추천한 유학원 {found.total}곳 중 비자를 접수하는 지정 기관은 <b>{found.hit}곳</b></span><i>지정 기관 보기</i></button>}>
+        {!leave && now && <Leave leave="" now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />}
+      </AiGap>
       </div>
 
       <div className="under-thumb">

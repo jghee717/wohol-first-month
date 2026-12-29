@@ -13,14 +13,21 @@ import { GenRankSource } from "./GenRankSource";
 export const ROWS = COSTS.length;
 const HALF = 30;
 
-/** AI가 유학원을 추천하면서 말하지 않은 돈. 금액은 처음부터 보이고, 원하면 AI가 준 빈칸부터 도장으로 찍어 볼 수 있다 */
-export default function AiGap({ data, message, r, ai, onAi, filled, onFill, cta, note, children }: { data: AskData | null; message: string | null; r: Result; ai: string; onAi: (name: string) => void; filled: number; onFill: (n: number) => void; /** 영수증 끝의 다음 할 일 */ cta?: React.ReactNode; note?: React.ReactNode; children?: React.ReactNode }) {
+/** 제목 아래 한 문장. 자세한 비교는 화면 맨 아래에 있다 */
+export function AiLead({ data, onMore }: { data: AskData | null; onMore: () => void }) {
+  const line = data && neverSaid(data);
+  if (!line) return null;
+  return <div className="lead"><p className="lead-line"><strong>{line}</strong> 빠진 금액은 여기서 미리 계산해 드려요.</p><button type="button" className="txt" onClick={onMore}>AI가 뭐라고 했는지 보기</button></div>;
+}
+
+/** 화면 맨 아래. AI가 유학원을 추천하면서 말하지 않은 돈. 금액은 처음부터 보이고, 원하면 AI가 준 빈칸부터 도장으로 찍어 볼 수 있다 */
+export default function AiGap({ data, message, r, ai, onAi, filled, onFill, note, children }: { data: AskData | null; message: string | null; r: Result; ai: string; onAi: (name: string) => void; filled: number; onFill: (n: number) => void; note?: React.ReactNode; children?: React.ReactNode }) {
   const list = useRef<HTMLUListElement>(null);
   const drag = useRef({ from: 0, y: 0, moved: false, done: 0 });
   const [y, setY] = useState(0);
   const names = data ? aiList(data) : [];
   if (!data || !names.length) return <section className="gap"><p className="under">{message ?? "AI 답이 아직 없어요."}</p>{children}</section>;
-  const g = gap(data, ai), w = weekly(data), line = neverSaid(data);
+  const g = gap(data, ai), w = weekly(data);
   const who = ai || `AI ${names.length}곳`, full = filled >= ROWS;
   // 월세를 모르면 찍을 금액이 없다
   const blank = (i: number) => !g.rows[i].said?.priced && i >= filled;
@@ -47,7 +54,8 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, cta,
   return (
     <section className="gap" aria-labelledby="gap-title">
       <div className="ask-ai">
-        {line && <p className="lead-line"><strong>{line}</strong> 빠진 금액은 여기서 미리 계산해 드려요.</p>}
+        <h2>AI 답에서 빠진 돈</h2>
+        <p>유학원을 추천한 AI 답을 읽고, 말해 주지 않은 금액을 채웠어요.</p>
       </div>
       <div className={full ? "slip" : "slip stamping"} id="slip">
         <fieldset className="ais">
@@ -88,7 +96,6 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, cta,
         </div>
         {full && !r.noRent && <button type="button" className="txt" onClick={() => { drag.current = { from: 0, y: 0, moved: false, done: 0 }; setY(0); onFill(0); }}>AI가 준 빈칸부터 도장 찍어 보기</button>}
         {note}
-        {cta}
         <details className="said">
           <summary>AI가 실제로 한 말</summary>
           <dl>
