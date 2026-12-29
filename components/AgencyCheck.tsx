@@ -8,7 +8,7 @@ import AgencyResult from "./AgencyResult";
 import { GenRankSource } from "./GenRankSource";
 
 const TOP = 6;
-/** 유학원 메뉴의 핵심. 왼쪽은 AI가 추천한 이름, 오른쪽은 일본 공관 명단에서 찾은 칸이다. 없으면 비어 있다 */
+/** 유학원 메뉴의 핵심. 왼쪽은 AI가 추천한 이름, 오른쪽은 일본 공관 명단에 같은 이름이 있는지다 */
 export default function AgencyCheck({ list, pages, weeks, when }: { list: Named[]; pages: string[]; weeks: number; when: string }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState("");
@@ -20,10 +20,11 @@ export default function AgencyCheck({ list, pages, weeks, when }: { list: Named[
   return (
     <section className="block check" aria-labelledby="agency-title">
       <h2 id="agency-title">AI가 추천한 유학원, 일본 비자도 받아 줄까요?</h2>
+      <p>서울이나 부산 쪽에 살면 워홀 비자는 일본 공관이 지정한 기관에만 낼 수 있어요. 상담받을 유학원이 그 명단에 있는지 확인해 보세요.</p>
       <p id="verdict" className="verdict"><b>{c.hit}곳</b><span>AI가 추천한 유학원 {c.total}곳 가운데<br />일본 공관 비자 접수 명단에 있는 곳</span></p>
       <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setOpen(""); }} placeholder="상담받을 유학원 이름" aria-label="유학원 이름 찾기" enterKeyHint="search" autoComplete="off" />
       <div className="match">
-        <p className="cols" aria-hidden="true"><span>{word ? "찾은 이름" : "AI가 추천한 이름"}</span><span>공관 명단</span></p>
+        <p className="cols" aria-hidden="true"><span>{word ? "찾은 이름" : "AI가 추천한 이름"}</span><span>지정 명단</span></p>
         <ul>
           {rows.map((x) => {
             const on = open === x.name;
@@ -31,7 +32,7 @@ export default function AgencyCheck({ list, pages, weeks, when }: { list: Named[
               <li key={x.name}>
                 <button type="button" aria-expanded={on} onClick={() => setOpen(on ? "" : x.name)}>
                   <span className="who">{x.name}<small>{x.said.length ? `AI ${x.said.length}곳이 추천` : x.agent ? "지정 대행기관" : "AI 답에 없는 이름"}</small></span>
-                  <span className={x.agent ? "slot yes" : "slot"}>{x.agent ? "있음" : <span className="sr">같은 이름 없음</span>}</span>
+                  <span className={x.agent ? "slot yes" : "slot"}>{x.agent ? "있음" : "없음"}</span>
                 </button>
                 {on && <div className="res"><AgencyResult x={x} path={pages.includes(x.slug) ? `/agency/${x.slug}` : "/#agency"} /></div>}
               </li>
@@ -39,7 +40,7 @@ export default function AgencyCheck({ list, pages, weeks, when }: { list: Named[
           })}
         </ul>
         {word && !hit.length && <p className="under">AI 답과 명단에 모두 없는 이름이에요. 상호를 짧게 넣어 다시 찾아보세요.</p>}
-        {hit.length > TOP && <p className="under">{word ? "더 있어요. 이름을 길게 넣어 보세요." : "이름을 누르면 물어볼 말과 접수하는 곳이 나와요. 다른 곳은 위에서 찾아보세요."}</p>}
+        {hit.length > TOP && <p className="under">{word ? "더 있어요. 이름을 길게 넣어 보세요." : "없음이어도 지정 기관에 대신 맡겨 주는 유학원일 수 있어요. 이름을 누르면 물어볼 말과 지정 기관 전화번호가 나와요."}</p>}
       </div>
       <details className="how">
         <summary>어떻게 맞춰 봤나요?</summary>

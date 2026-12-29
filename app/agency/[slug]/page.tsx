@@ -34,7 +34,7 @@ export default async function Page({ params }: P) {
       <section className="block one">
         <dl className="pair">
           <div><dt>AI가 추천한 이름</dt><dd>{x.name}</dd></div>
-          <div><dt>공관 명단</dt><dd>{x.agent ? <span className="slot yes">있음</span> : <span className="slot"><span className="sr">같은 이름 없음</span></span>}</dd></div>
+          <div><dt>지정 명단</dt><dd>{x.agent ? <span className="slot yes">있음</span> : <span className="slot">없음</span>}</dd></div>
         </dl>
         <AgencyResult x={x} path={`/agency/${encodeURIComponent(x.slug)}`} />
       </section>
