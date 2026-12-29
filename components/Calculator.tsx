@@ -9,10 +9,10 @@ import schoolData from "@/data/schools.json";
 import { BALANCE_PROOF_KRW, SOURCES, type SourceId } from "@/data/costs";
 import { COSTS, averageRent, calculate, HOME_KO, homeTypes, moveIn, type HomeType, type Inputs, type Line } from "@/lib/calc";
 import type { AskData } from "@/lib/ask";
-import { dayKo, daysTo, today } from "@/lib/calendar";
+import { daysTo, today } from "@/lib/calendar";
 import { answersOf, weeksOf } from "@/lib/ask";
-import { askAgain, gap } from "@/lib/gap";
-import { clearSaved, readSaved, writeSaved } from "@/lib/saved";
+import { gap } from "@/lib/gap";
+import { readSaved, writeSaved } from "@/lib/saved";
 import { sign, signs, span, won, yen, yenWon } from "@/lib/format";
 import { JOB_SITES } from "@/lib/jobs";
 import { placeZoom } from "@/lib/maps";
@@ -84,10 +84,8 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
   const [ai, setAi] = useState("");
   const [leave, setLeave] = useState("");
   const [now, setNow] = useState("");
-  const [back, setBack] = useState<{ day: string; fx: number; week: string } | null>(null);
   const [filled, setFilled] = useState<number>(ROWS);
   const week = (ask && weeksOf(answersOf(ask, "agency")).at(-1)) || "";
-  const [round, setRound] = useState(0);
   const top = useRef<HTMLDivElement>(null);
   const manual = useRef<HTMLTextAreaElement>(null);
   const r = useMemo(() => calculate({ ...inp, homes, classes, schools }, fx.rate), [inp, homes, classes, schools, fx.rate]);
@@ -121,7 +119,6 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
       const h = find(homeData as unknown as Home[], s.homes), c = find(classData as ClassRoom[], s.classes), x = find(schoolData as unknown as School[], s.schools);
       setPlace(s.place); setHomes(h); setClasses(c); setSchools(x);
       setInp((v) => ({ ...v, pref: s.place.pref, housing: s.housing, rent: s.rent, agency: s.agency }));
-      if (h.length || c.length || x.length || s.leave) setBack({ day: s.day, fx: s.fx, week: s.week });
     });
   }, []);
   // now는 저장된 것을 다 읽은 뒤에 채워진다. 그 전에는 저장하지 않는다
@@ -129,12 +126,6 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
     if (!now) return;
     writeSaved({ place, housing: inp.housing, rent: inp.rent, agency: inp.agency, homes: homes.map((h) => h.id), classes: classes.map((c) => c.id), schools: schools.map((s) => s.id), ai, leave, fx: fx.rate, day: now, week });
   }, [now, place, inp.housing, inp.rent, inp.agency, homes, classes, schools, ai, leave, fx.rate, week]);
-  const past = back && back.fx > 0 && Math.round(back.fx * 100) !== Math.round(fx.rate * 100) ? calculate({ ...inp, homes, classes, schools }, back.fx).initialKrw : null;
-  const moved = past ? Math.round((r.initialKrw.hi - past.hi) / 10_000) : 0;
-  function reset() {
-    clearSaved(); setBack(null); setHomes([]); setClasses([]); setSchools([]); setAi(""); setLeave(""); setFilled(ROWS); setRound((n) => n + 1); setCopied("");
-    setInp(initial); setPlace(startPlace);
-  }
   const jump = (id: View, to: string) => {
     open(id);
     requestAnimationFrame(() => document.getElementById(to)?.scrollIntoView());
@@ -205,9 +196,6 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
         <LocationPicker place={place} onPick={pick} restore={false} onDone={() => setSheet(false)} />
       </Sheet>}
       <div className="bill">
-      {back && (
-        <p className="back">{back.day && back.day !== now ? `${dayKo(back.day)}에 고른 조건을 이어서 보여 드려요.` : "고른 조건을 이어서 보여 드려요."}{moved !== 0 && ` 100엔이 ${Math.round(back.fx * 100)}원에서 ${Math.round(fx.rate * 100)}원이 되어 초기 자금이 약 ${Math.abs(moved)}만 원 ${moved > 0 ? "늘었어요" : "줄었어요"}.`}{back.week && back.week < week && ` 그 뒤로 ${dayKo(week)} 주의 AI 답이 새로 들어왔어요.`} <button type="button" className="txt" onClick={reset}>처음부터 하기</button></p>
-      )}
       {/* 다시 연 사람에게는 남은 날이 접수일 대신 맨 위에 보이게 그 자리에 그린다 */}
       {leave && now && createPortal(<Leave leave={leave} now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />, document.getElementById("dday") ?? document.body)}
       <AiLead data={ask} onMore={() => document.getElementById("ai-gap")?.scrollIntoView()} />
@@ -335,7 +323,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
             <span>초기 자금 <em>추정</em></span>
             <strong>{tot(r.initialKrw)}</strong>
           </div>
-          <NextSteps steps={steps} wage={r.wage.yen} onGo={jump} question={askAgain(where, missed)} />
+          <NextSteps steps={steps} wage={r.wage.yen} onGo={jump} />
           {r.split && <ul>{r.split.map((x) => <li key={x.type} className="row"><span className="k">{HOME_KO[x.type]}{x.type === "share" ? "라면" : "이라면"}</span><span className="v">{won(x.krw)}</span></li>)}</ul>}
           {r.roomMissing && <p className="under">{pref.ko} 원룸은 월세 자료가 없어 쉐어하우스만 계산했어요. 월세를 직접 정하면 원룸도 계산해 드려요.</p>}
           <p className="under">
@@ -372,7 +360,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
       </div>
 
       <div className="bill" id="ai-gap">
-      <AiGap key={round} data={ask} message={askMessage} r={r} ai={ai} onAi={setAi} filled={filled} onFill={setFilled}
+      <AiGap data={ask} message={askMessage} r={r} ai={ai} onAi={setAi} filled={filled} onFill={setFilled}
         note={found && <button type="button" className="found" onClick={() => { open("agency"); if (!matchMedia(SMALL).matches) top.current?.scrollIntoView(); }}><span>AI가 추천한 유학원 {found.total}곳 중 비자를 접수하는 지정 기관은 <b>{found.hit}곳</b></span><i>지정 기관 보기</i></button>}>
         {!leave && now && <Leave leave="" now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />}
       </AiGap>

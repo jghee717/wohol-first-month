@@ -1,4 +1,4 @@
-:root { --ink:#111; --sub:#5b5b5b; --line:#dedede; --edge:#8c8c8c; --desk:#ededed; --paper:#fff; --btn:#f0f0f0; --red:#c8201a; --tint:#f8e6e3; --d:var(--title),var(--body),"Malgun Gothic",sans-serif; --f:var(--body),var(--jp),"Apple SD Gothic Neo","Malgun Gothic",sans-serif; --n:var(--f); }
+:root { --ink:#111; --sub:#5b5b5b; --line:#dedede; --edge:#8c8c8c; --desk:#f8e6e3; --paper:#fff; --btn:#f0f0f0; --red:#c8201a; --tint:#f8e6e3; --d:var(--title),var(--body),"Malgun Gothic",sans-serif; --f:var(--body),var(--jp),"Apple SD Gothic Neo","Malgun Gothic",sans-serif; --n:var(--f); }
 * { box-sizing:border-box; }
 html { scroll-padding-top:16px; -webkit-text-size-adjust:100%; }
 body { margin:0; background:var(--desk); color:var(--ink); font:400 16px/1.6 var(--f); font-variant-numeric:tabular-nums; word-break:keep-all; overflow-wrap:anywhere; padding-bottom:140px; }
@@ -154,7 +154,6 @@ blockquote { margin:16px 0 0; padding:14px 0; border-block:1px solid var(--line)
 .pager { display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-family:var(--n); } .pager button { min-width:88px; min-height:48px;  border:0; border-radius:4px; background:var(--btn); } .pager button:disabled { opacity:.35; }
 /* 목록을 내리며 체크할 때 PC에서도 영수증이 보이게 한다 */
 /* AI 답과 맞춰 보는 첫 영수증 */
-.back { background:var(--paper); padding:10px 14px; margin-bottom:16px; font-size:15px; border-left:0; border-block:1px solid var(--line); } .back .txt { padding:0; min-height:32px; }
 .gap { display:grid; gap:18px; margin-bottom:26px; }
 .gap>* { min-width:0; }
 .lead-line { font-size:17px; line-height:1.55; } .lead-line strong { font-weight:600; }
@@ -216,7 +215,7 @@ dl.pair { display:flex; justify-content:space-between; gap:14px; padding-bottom:
 @media print {
   @page { size:A4; margin:14mm; }
   body:has(.receipt) { padding:0; background:#fff; }
-  body:has(.receipt) :is(.top,.intro,.strip,.left,.pages,.under-thumb,.wherebar,.save,.tip,.lead,.gap,.back,.dday,.next,.receipt textarea) { display:none; }
+  body:has(.receipt) :is(.top,.intro,.strip,.left,.pages,.under-thumb,.wherebar,.save,.tip,.lead,.gap,.dday,.next,.receipt textarea) { display:none; }
   .desk { display:block; }
   .receipt { position:static; max-height:none; overflow:visible; margin:0 auto; padding:0; max-width:150mm; }
   .receipt::after { display:none; }
@@ -251,7 +250,6 @@ dl.pair { display:flex; justify-content:space-between; gap:14px; padding-bottom:
 .said { border-bottom:1px solid var(--line); } .said summary { min-height:48px; padding:12px 0; cursor:pointer; font-size:15px; } .said dl { padding-bottom:12px; font-size:14px; line-height:1.55; } .said dl div+div { margin-top:10px; } .said dt { font-weight:600; } .said dd { color:var(--sub); }
 .slip .said~.under { border:0; } .slip .mark { font-size:13px; }
 .intake,.strip .dday { border-top:0; } .intake button { text-decoration:none; }
-.back { border:0; border-radius:4px; background:#fff; margin-top:12px; }
 /* 목록: 이름, 위치, 금액만 크게 두고 할 일은 글자로 줄인다 */
 .look { gap:4px 22px; flex-wrap:wrap; } :is(.spot,.agents) .look>:is(a,button) { min-height:44px; padding:0; background:none; font-size:15px; font-weight:600; text-decoration:underline; text-decoration-color:#a9a9a9; text-underline-offset:5px; } .spot .look .det { font-weight:400; }
 .agents .look>a:first-child { padding:0 16px; background:var(--ink); color:#fff; text-decoration:none; }

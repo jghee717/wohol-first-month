@@ -17,7 +17,7 @@ const HALF = 30;
 export function AiLead({ data, onMore }: { data: AskData | null; onMore: () => void }) {
   const line = data && neverSaid(data);
   if (!line) return null;
-  return <div className="lead"><p className="lead-line"><strong>{line}</strong> 빠진 금액은 여기서 미리 계산해 드려요.</p><button type="button" className="txt" onClick={onMore}>AI가 뭐라고 했는지 보기</button></div>;
+  return <div className="lead"><p className="lead-line"><strong>{line}</strong> 빠진 금액은 여기서 미리 계산해 드려요.</p><button type="button" className="txt" onClick={onMore}>AI별 답 골라 보기</button></div>;
 }
 
 /** 화면 맨 아래. AI가 유학원을 추천하면서 말하지 않은 돈. 금액은 처음부터 보이고, 원하면 AI가 준 빈칸부터 도장으로 찍어 볼 수 있다 */
@@ -54,8 +54,8 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, note
   return (
     <section className="gap" aria-labelledby="gap-title">
       <div className="ask-ai">
-        <h2>AI 답에서 빠진 돈</h2>
-        <p>유학원을 추천한 AI 답을 읽고, 말해 주지 않은 금액을 채웠어요.</p>
+        <h2>AI {names.length}곳은 뭐라고 답했을까요?</h2>
+        <p>이름을 누르면 AI마다 말해 준 돈과 빠뜨린 돈을 볼 수 있어요.</p>
       </div>
       <div className={full ? "slip" : "slip stamping"} id="slip">
         <fieldset className="ais">

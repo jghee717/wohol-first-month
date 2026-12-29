@@ -16,7 +16,7 @@ export async function ogImage(heading: string, inputs: Inputs = DEFAULTS) {
   );
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", justifyContent: "center", background: "#e9e7e1", fontFamily: "N", color: "#111" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", justifyContent: "center", background: "#f8e6e3", fontFamily: "N", color: "#111" }}>
         <div style={{ width: 960, height: 630, background: "#fff", padding: "44px 64px", display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 34 }}>워홀 첫 달</div>
           <div style={{ fontSize: 44, marginTop: 18 }}>{heading}</div>
@@ -37,7 +37,7 @@ export async function ogAsk(asked: string, found: string) {
   const font = await readFile(join(process.cwd(), "assets/NanumGothicCoding-Bold.ttf"));
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", justifyContent: "center", background: "#e9e7e1", fontFamily: "N", color: "#111" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", justifyContent: "center", background: "#f8e6e3", fontFamily: "N", color: "#111" }}>
         <div style={{ width: 960, height: 630, background: "#fff", padding: "56px 64px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           <div style={{ fontSize: 34 }}>워홀 첫 달</div>
           <div style={{ display: "flex", flexDirection: "column" }}>

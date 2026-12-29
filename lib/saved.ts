@@ -22,4 +22,3 @@ export function parseSaved(text: string | null): Saved | null {
 }
 export const readSaved = () => { try { return parseSaved(localStorage.getItem(KEY)); } catch { return null; } };
 export const writeSaved = (s: Saved) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* 저장이 막혀 있으면 이번에만 쓴다 */ } };
-export const clearSaved = () => { try { localStorage.removeItem(KEY); } catch { /* 지울 것이 없다 */ } };

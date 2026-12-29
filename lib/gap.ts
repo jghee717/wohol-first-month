@@ -22,11 +22,6 @@ export function gap(d: AskData, ai: string) {
   const rows = COSTS.map((c) => ({ ...c, said: quote(list, c.id) }));
   return { list, rows, missed: rows.filter((x) => !x.said?.priced).map((x) => x.id as CostId), money: quote(list, "money"), proof: quote(list, "proof"), desk: quote(list, "desk"), agentfee: quote(list, "agentfee") };
 }
-/** 빠진 항목만 골라 AI에게 다시 묻는 글 */
-export function askAgain(where: string, missed: readonly CostId[]) {
-  const what = COSTS.filter((c) => missed.includes(c.id)).map((c) => c.ko);
-  return `일본 ${where}에서 워킹홀리데이를 시작하려고 해. ${what.length ? `${what.join(", ")}, 이 돈이` : "초기 비용이"} 각각 얼마쯤 드는지 엔과 원으로 나눠서 알려 줘. 잔고증명은 얼마가 필요한지도 적고, 금액마다 출처 링크를 붙여 줘.`;
-}
 /** 가장 최근 주와 그 전 주를 견줘, 금액을 말한 항목이 어떻게 달라졌는지 */
 export function weekly(d: AskData) {
   const all = answersOf(d, "agency"), weeks = weeksOf(all), week = weeks.at(-1), prev = weeks.at(-2);

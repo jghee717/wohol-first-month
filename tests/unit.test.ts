@@ -12,7 +12,7 @@ import { classFee } from "@/lib/picked";
 import type { Posting, ClassRoom, Home, School } from "@/lib/types";
 import { averageRent, calculate, COSTS, costSum, DEFAULTS } from "@/lib/calc";
 import { addDays, daysTo, icsOf, isDay, planOf, visaMonth } from "@/lib/calendar";
-import { aiList, askAgain, gap, weekly } from "@/lib/gap";
+import { aiList, gap, weekly } from "@/lib/gap";
 import { parseSaved } from "@/lib/saved";
 import { stepsOf } from "@/components/NextSteps";
 import { withWon, yenWon } from "@/lib/format";
@@ -303,8 +303,6 @@ test("AI가 말하지 않은 돈은 영수증 합계와 맞는다", () => {
   assert.equal(aiList(d).length, 6);
   const said = { answers: [{ q: "agency" as const, week: "2026-12-27", model: "m", name: "M", hits: { rent: "월세 6만 엔", living: "생활비" }, priced: ["rent" as const], names: [] }] };
   assert.ok(!gap(said, "").missed.includes("rent") && gap(said, "").missed.includes("living"));
-  assert.match(askAgain("도쿄도", gap(said, "").missed), /도쿄도.*입주할 때 내는 돈.*잔고증명/);
-  assert.doesNotMatch(askAgain("도쿄도", gap(said, "").missed), /첫 달 월세/);
 });
 
 test("출국일로 할 일 날짜와 달력 파일을 만든다", () => {

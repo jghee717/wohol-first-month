@@ -1,7 +1,6 @@
 "use client";
 
 import type { Home } from "@/lib/types";
-import CopyButton from "./CopyButton";
 
 type To = [tab: "home" | "study" | "work" | "todo", id: string];
 export type Go = (...to: To) => void;
@@ -20,7 +19,7 @@ export function stepsOf({ homes, places, days, where }: { homes: Pick<Home, "nam
   ];
 }
 
-export default function NextSteps({ steps, wage, onGo, question }: { steps: Step[]; wage: number; onGo: Go; question: string }) {
+export default function NextSteps({ steps, wage, onGo }: { steps: Step[]; wage: number; onGo: Go }) {
   const next = steps.find((s) => !s.done);
   return (
     <section className="next" aria-labelledby="next-title" id="next">
@@ -34,7 +33,6 @@ export default function NextSteps({ steps, wage, onGo, question }: { steps: Step
         ))}
         <li><div><b>생활비를 벌 일자리 보기</b><small>최저임금 시급 {wage.toLocaleString()}엔부터</small></div><button type="button" onClick={() => onGo("work", "jobs")}>공고 보기</button></li>
       </ol>
-      <CopyButton text={question} label="AI에게 빠진 돈 다시 묻는 글 복사" />
       <p className="under">고른 집과 교실, 출국일은 이 기기에 저장돼서 다음에 이어서 볼 수 있어요.</p>
     </section>
   );
