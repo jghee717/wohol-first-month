@@ -1,5 +1,5 @@
 import { compare, named, verdict, withPage, askAgency } from "../lib/agency";
-import { AGENTS, findAgent, searchAgents } from "../lib/agents";
+import { AGENTS, agentsIn, findAgent, searchAgents } from "../lib/agents";
 import { INTAKES, intakePlan, nextIntake } from "../lib/intake";
 import { mats, weekdays } from "../lib/tatami";
 import assert from "node:assert/strict";
@@ -401,4 +401,10 @@ test("가장 가까운 비자 접수를 찾고 지나면 다음으로 넘어간�
 test("비자 신청비와 유학원 수수료를 나눠 센다", () => {
   const x = readAnswer("별도의 대행 수수료(약 10~30만 원 선)가 발생합니다."); assert.ok(x.hits.agentfee); assert.equal(x.hits.fee, undefined);
   const y = readAnswer("대사관 신청비 5만 원을 냅니다."); assert.ok(y.hits.fee); assert.equal(y.hits.agentfee, undefined);
+});
+
+test("워홀 접수를 확인한 지정 기관이 먼저 나온다", () => {
+  assert.deepEqual(agentsIn("seoul").slice(0, 3).map((a) => !!a.wh), [true, true, false]); assert.equal(agentsIn("busan")[0].name, "(사)부산한일문화교류협회");
+  assert.equal(agentsIn("seoul").length + agentsIn("busan").length, AGENTS.length); assert.equal(agentsIn("jeju").length, 0);
+  for (const a of AGENTS) if (a.wh) { assert.match(a.wh.fee, /50,000원$/); assert.match(a.wh.url, /^https:/); }
 });

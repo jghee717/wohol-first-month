@@ -212,7 +212,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
       {/* 다시 연 사람에게는 남은 날이 접수일 대신 맨 위에 보이게 그 자리에 그린다 */}
       {leave && now && createPortal(<Leave leave={leave} now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />, document.getElementById("dday") ?? document.body)}
       <AiGap key={round} data={ask} message={askMessage} r={r} ai={ai} onAi={setAi} filled={filled} onFill={setFilled}
-        note={found && <button type="button" className="found" onClick={() => { open("agency"); if (!matchMedia(SMALL).matches) top.current?.scrollIntoView(); }}><span>AI가 추천한 유학원 {found.total}곳 중 비자 접수 명단에 있는 곳은 <b>{found.hit}곳</b></span><i>확인하기</i></button>}>
+        note={found && <button type="button" className="found" onClick={() => { open("agency"); if (!matchMedia(SMALL).matches) top.current?.scrollIntoView(); }}><span>AI가 추천한 유학원 {found.total}곳 중 비자를 접수하는 지정 기관은 <b>{found.hit}곳</b></span><i>지정 기관 보기</i></button>}>
         {!leave && now && <Leave leave="" now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />}
       </AiGap>
       </div>

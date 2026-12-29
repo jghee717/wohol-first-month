@@ -1,7 +1,7 @@
 import list from "@/data/agents.json";
 
 export type Area = "seoul" | "busan";
-export type Agent = { area: Area; name: string; en: string; addr: string; tel: string; lang: string };
+export type Agent = { area: Area; name: string; en: string; addr: string; tel: string; lang: string; /** 워홀 접수를 받는다고 그 기관이 직접 적어 둔 곳만. 금액과 적힌 페이지 */ wh?: { fee: string; url: string } };
 export const AGENTS = list.agents as Agent[];
 export const LISTS = list.lists;
 export const LISTS_CHECKED = list.checked;
@@ -14,6 +14,8 @@ const parts = (s: string) => [s, ...s.split(/[/()]|(?<=[가-힣])-/)].map(core).
 const INDEX = new Map(AGENTS.flatMap((a) => [...parts(a.name), ...parts(a.en)].map((k) => [k, a] as const)));
 /** 명단에 같은 이름이 있으면 그 기관. 일부만 겹치는 이름은 같은 곳으로 보지 않는다 */
 export const findAgent = (name: string): Agent | null => INDEX.get(core(name)) ?? null;
+/** 관할의 지정 기관. 워홀 접수를 확인한 곳이 먼저고, 나머지는 명단에 적힌 순서다 */
+export const agentsIn = (area: string) => { const l = AGENTS.filter((a) => a.area === area); return [...l.filter((a) => a.wh), ...l.filter((a) => !a.wh)]; };
 /** 검색 칸에 친 글자가 이름에 들어 있는 기관 */
 export const searchAgents = (q: string) => { const k = bare(q); return k ? AGENTS.filter((a) => bare(a.name).includes(k) || bare(a.en).includes(k)) : []; };
 export const nameHas = (name: string, q: string) => bare(name).includes(bare(q));

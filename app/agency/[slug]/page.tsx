@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AgencyResult from "@/components/AgencyResult";
+import AgentFinder from "@/components/AgentFinder";
 import { GenRankSource } from "@/components/GenRankSource";
 import { PICKS, PICKS_CHECKED } from "@/data/picks";
 import { LISTS } from "@/lib/agents";
@@ -36,7 +37,7 @@ export default async function Page({ params }: P) {
           <div><dt>AI가 추천한 이름</dt><dd>{x.name}</dd></div>
           <div><dt>지정 명단</dt><dd>{x.agent ? <span className="slot yes">있음</span> : <span className="slot">없음</span>}</dd></div>
         </dl>
-        <AgencyResult x={x} path={`/agency/${encodeURIComponent(x.slug)}`} />
+        <AgencyResult x={x} path={`/agency/${encodeURIComponent(x.slug)}`}><h2 className="sub">여기에 맡길 수 있어요</h2><AgentFinder /></AgencyResult>
       </section>
       {japan && <section className="block"><h2>일본 워홀을 도와주나요?</h2><p>공식 사이트에서 본 내용이에요: {japan.note}</p><p className="under"><a className="src" href={japan.url} target="_blank" rel="noopener noreferrer">공식 사이트</a> {PICKS_CHECKED} 확인</p></section>}
       <section className="block">

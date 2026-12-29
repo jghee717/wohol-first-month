@@ -139,7 +139,11 @@
    "en": "JEC",
    "addr": "서울특별시 종로구 삼일대로 20길 19, 305호",
    "tel": "02-730-0257",
-   "lang": "일본어"
+   "lang": "일본어",
+   "wh": {
+    "fee": "워홀 접수비 50,000원",
+    "url": "https://jectour.co.kr/xe/Period"
+   }
   },
   {
    "area": "seoul",
@@ -251,7 +255,11 @@
    "en": "JLH INVESTMENT/ONEQVISA",
    "addr": "서울특별시 중구 청계천로 318 신관 1층 1호",
    "tel": "1661-1038",
-   "lang": "영어"
+   "lang": "영어",
+   "wh": {
+    "fee": "워홀 비자 50,000원",
+    "url": "https://www.oneqvisa.com/shop_view/?idx=22"
+   }
   },
   {
    "area": "seoul",
@@ -299,7 +307,11 @@
    "en": "Korea-Japan Cultural Exchange Association",
    "addr": "부산광역시 동구 중앙대로 319, 1501호",
    "tel": "051-714-2182",
-   "lang": "일본어, 영어"
+   "lang": "일본어, 영어",
+   "wh": {
+    "fee": "장기 비자 대행 수수료 50,000원",
+    "url": "https://www.kojac.or.kr/webpage/news/asso_notice.html"
+   }
   },
   {
    "area": "busan",
