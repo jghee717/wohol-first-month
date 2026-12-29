@@ -8,7 +8,7 @@ import AgencyResult from "./AgencyResult";
 import { GenRankSource } from "./GenRankSource";
 
 const TOP = 6;
-/** 첫 화면의 핵심. 왼쪽은 AI가 추천한 이름, 오른쪽은 일본 공관 명단에서 찾은 칸이다. 없으면 비어 있다 */
+/** 유학원 메뉴의 핵심. 왼쪽은 AI가 추천한 이름, 오른쪽은 일본 공관 명단에서 찾은 칸이다. 없으면 비어 있다 */
 export default function AgencyCheck({ list, pages, weeks, when }: { list: Named[]; pages: string[]; weeks: number; when: string }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState("");
@@ -18,8 +18,9 @@ export default function AgencyCheck({ list, pages, weeks, when }: { list: Named[
   // 어디에도 없는 이름도 명단과 맞춰 본 결과를 보여 준다
   const rows = word && !hit.length ? [{ name: word, slug: "", said: [], count: 0, agent: findAgent(word) }] : hit.slice(0, TOP);
   return (
-    <section className="check" aria-labelledby="verdict">
-      <h2 id="verdict" className="verdict"><b>{c.hit}곳</b><span>AI가 추천한 유학원 {c.total}곳 가운데<br />일본 공관의 비자 접수 명단에 있는 곳</span></h2>
+    <section className="block check" aria-labelledby="agency-title">
+      <h2 id="agency-title">AI가 추천한 유학원, 일본 비자도 받아 줄까요?</h2>
+      <p id="verdict" className="verdict"><b>{c.hit}곳</b><span>AI가 추천한 유학원 {c.total}곳 가운데<br />일본 공관 비자 접수 명단에 있는 곳</span></p>
       <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setOpen(""); }} placeholder="상담받을 유학원 이름" aria-label="유학원 이름 찾기" enterKeyHint="search" autoComplete="off" />
       <div className="match">
         <p className="cols" aria-hidden="true"><span>{word ? "찾은 이름" : "AI가 추천한 이름"}</span><span>공관 명단</span></p>
@@ -32,7 +33,7 @@ export default function AgencyCheck({ list, pages, weeks, when }: { list: Named[
                   <span className="who">{x.name}<small>{x.said.length ? `AI ${x.said.length}곳이 추천` : x.agent ? "지정 대행기관" : "AI 답에 없는 이름"}</small></span>
                   <span className={x.agent ? "slot yes" : "slot"}>{x.agent ? "있음" : <span className="sr">같은 이름 없음</span>}</span>
                 </button>
-                {on && <div className="res"><AgencyResult x={x} path={pages.includes(x.slug) ? `/agency/${x.slug}` : "/"} /></div>}
+                {on && <div className="res"><AgencyResult x={x} path={pages.includes(x.slug) ? `/agency/${x.slug}` : "/#agency"} /></div>}
               </li>
             );
           })}

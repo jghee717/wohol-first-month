@@ -14,7 +14,7 @@ export const ROWS = COSTS.length;
 const HALF = 30;
 
 /** AI가 유학원을 추천하면서 말하지 않은 돈. 금액은 처음부터 보이고, 원하면 AI가 준 빈칸부터 도장으로 찍어 볼 수 있다 */
-export default function AiGap({ data, message, r, ai, onAi, filled, onFill, children }: { data: AskData | null; message: string | null; r: Result; ai: string; onAi: (name: string) => void; filled: number; onFill: (n: number) => void; children?: React.ReactNode }) {
+export default function AiGap({ data, message, r, ai, onAi, filled, onFill, note, children }: { data: AskData | null; message: string | null; r: Result; ai: string; onAi: (name: string) => void; filled: number; onFill: (n: number) => void; note?: React.ReactNode; children?: React.ReactNode }) {
   const list = useRef<HTMLUListElement>(null);
   const drag = useRef({ from: 0, y: 0, moved: false, done: 0 });
   const [y, setY] = useState(0);
@@ -48,6 +48,7 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, chil
     <section className="gap" aria-labelledby="gap-title">
       <div className="ask-ai">
         {line && <p className="lead-line"><strong>{line}</strong> 빠진 금액은 여기서 미리 계산해 드려요.</p>}
+        {note}
         <fieldset className="ais">
           <legend>어느 AI에게 물어보셨나요?</legend>
           <div>

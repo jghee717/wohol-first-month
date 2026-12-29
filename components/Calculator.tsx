@@ -34,14 +34,14 @@ import NextSteps, { stepsOf } from "./NextSteps";
 import MapView from "./MapView";
 import Todo from "./Todo";
 
-const TABS = [{ id: "home", ko: "집 구하기" }, { id: "study", ko: "교육" }, { id: "work", ko: "일자리" }, { id: "todo", ko: "할 일" }] as const;
+const TABS = [{ id: "home", ko: "집 구하기" }, { id: "study", ko: "교육" }, { id: "work", ko: "일자리" }, { id: "agency", ko: "유학원" }, { id: "todo", ko: "할 일" }] as const;
 const NONE = "데이터 없음";
 /** 이보다 좁으면 메뉴마다 한 화면씩 보여 준다. globals.css와 같은 값 */
 const SMALL = "(max-width:859px)";
 const find = <T extends { id: string }>(all: T[], ids: string[]) => ids.map((id) => all.find((x) => x.id === id)).filter((x) => x !== undefined);
 type TabId = (typeof TABS)[number]["id"];
 
-type Props = { initial: Inputs; fx: { rate: number; date: string; live: boolean }; startPlace: Place; ask: AskData | null; askMessage: string | null };
+type Props = { initial: Inputs; fx: { rate: number; date: string; live: boolean }; startPlace: Place; ask: AskData | null; askMessage: string | null; /** 유학원 대조의 숫자와 화면. 서버가 그려서 넘긴다 */ found: { total: number; hit: number } | null; agency: React.ReactNode };
 
 export function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { v: T; t: string }[]; onChange: (v: T) => void }) {
   return (
@@ -70,7 +70,7 @@ function Row({ l }: { l: Line }) {
   );
 }
 
-export default function Calculator({ initial, fx, startPlace, ask, askMessage }: Props) {
+export default function Calculator({ initial, fx, startPlace, ask, askMessage, found, agency }: Props) {
   const [inp, setInp] = useState(initial);
   const [place, setPlace] = useState<Place>(startPlace);
   const [homes, setHomes] = useState<Home[]>([]);
@@ -174,7 +174,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
   }
   // 주소 끝의 #study 처럼 탭을 바로 열 수 있고, 휴대폰의 뒤로 가기는 영수증으로 돌아온다
   useEffect(() => {
-    const read = () => { const t = TABS.find((x) => `#${x.id}` === location.hash); if (t) setTab(t.id); setView(t ? t.id : "bill"); };
+    const read = () => { const t = TABS.find((x) => `#${x.id}` === location.hash); if (t) setTab(t.id); setView(t ? t.id : "bill"); if (t && !matchMedia(SMALL).matches) requestAnimationFrame(() => top.current?.scrollIntoView()); };
     queueMicrotask(read);
     window.addEventListener("hashchange", read);
     window.addEventListener("popstate", read);
@@ -209,9 +209,10 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
       {back && (
         <p className="back">{back.day && back.day !== now ? `${dayKo(back.day)}에 고른 조건을 이어서 보여 드려요.` : "고른 조건을 이어서 보여 드려요."}{moved !== 0 && ` 100엔이 ${Math.round(back.fx * 100)}원에서 ${Math.round(fx.rate * 100)}원이 되어 초기 자금이 약 ${Math.abs(moved)}만 원 ${moved > 0 ? "늘었어요" : "줄었어요"}.`}{back.week && back.week < week && ` 그 뒤로 ${dayKo(week)} 주의 AI 답이 새로 들어왔어요.`} <button type="button" className="txt" onClick={reset}>처음부터 하기</button></p>
       )}
-      {/* 다시 연 사람에게는 남은 날이 유학원 대조보다 먼저 보이게 맨 위 자리에 그린다 */}
+      {/* 다시 연 사람에게는 남은 날이 접수일 대신 맨 위에 보이게 그 자리에 그린다 */}
       {leave && now && createPortal(<Leave leave={leave} now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />, document.getElementById("dday") ?? document.body)}
-      <AiGap key={round} data={ask} message={askMessage} r={r} ai={ai} onAi={setAi} filled={filled} onFill={setFilled}>
+      <AiGap key={round} data={ask} message={askMessage} r={r} ai={ai} onAi={setAi} filled={filled} onFill={setFilled}
+        note={found && <button type="button" className="found" onClick={() => { open("agency"); if (!matchMedia(SMALL).matches) top.current?.scrollIntoView(); }}><span>AI가 추천한 유학원 {found.total}곳 중 비자 접수 명단에 있는 곳은 <b>{found.hit}곳</b></span><i>확인하기</i></button>}>
         {!leave && now && <Leave leave="" now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />}
       </AiGap>
       </div>
@@ -307,21 +308,25 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage }:
             </section>
           </div>
 
-          <div className="panel" role="tabpanel" id="panel-todo" aria-labelledby="tab-todo" hidden={tab !== "todo"}>
+          <div className="panel" role="tabpanel" id="panel-agency" aria-labelledby="tab-agency" hidden={tab !== "agency"}>
+            {agency ?? <section className="block"><h2>유학원 확인</h2><p>{askMessage ?? "AI 답이 아직 없어요."}</p></section>}
             <AiPicks data={ask} message={askMessage} id="agency" title="AI가 추천한 곳 중 일본 워홀을 돕는 곳" next="직접 신청할 때와 맡길 때의 비용은 맨 아래에서 비교할 수 있어요." />
-            <Todo place={place} leave={leave} now={now} onLeave={setLeave} />
             <section className="block">
         <h2>비자 신청을 유학원에 맡기면 {won(r.agencyDiff).replace("약 ", "")} 더 들어요</h2>
           <Choice label="비자 신청 준비" value={inp.agency ? 1 : 0} onChange={(v) => set("agency", v === 1)} options={[{ v: 0, t: "직접 준비" }, { v: 1, t: "유학원 대행" }]} />
         <table>
           <thead><tr><th scope="col">비자 신청 준비</th><th scope="col">비용</th><th scope="col">들어 있는 것</th></tr></thead>
           <tbody>
-            <tr><th scope="row">직접 준비 + 지정 여행사 접수</th><td>약 5만 원</td><td>대사관이 지정한 여행사에 내는 신청비. 서류는 직접 작성</td></tr>
+            <tr><th scope="row">직접 준비 + 지정 기관 접수</th><td>약 5만 원</td><td>공관이 지정한 기관에 내는 신청비. 서류는 직접 작성</td></tr>
             <tr><th scope="row">유학원 대행</th><td>12만~15만 원</td><td>같은 신청비 + 서류 안내·첨삭·번역</td></tr>
           </tbody>
         </table>
         <p className="under">유학원 한 곳의 2027년 1분기 공개 가격이에요. 어학원 등록을 조건으로 대행비를 빼 주는 곳도 있을 수 있으니 상담 때 물어보세요. 개인은 대사관 창구에 직접 낼 수 없어 신청비는 양쪽 모두 들어요. <Src ids={["agency", "whic"]} /></p>
             </section>
+          </div>
+
+          <div className="panel" role="tabpanel" id="panel-todo" aria-labelledby="tab-todo" hidden={tab !== "todo"}>
+            <Todo place={place} leave={leave} now={now} onLeave={setLeave} />
           </div>
         </div>
 

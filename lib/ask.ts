@@ -29,9 +29,9 @@ export type HitId = CheckId | "japan" | "money";
 const ALL = [JAPAN, MONEY, ...CHECKS];
 export const checkName = (id: HitId) => ALL.find((c) => c.id === id)!.ko;
 
-export type Tab = "home" | "study" | "work" | "todo";
+export type Tab = "home" | "study" | "work" | "agency" | "todo";
 export const QUESTIONS = [
-  { id: "agency", slug: "education-study-abroad-best-general-4", text: "워킹홀리데이 준비 도와주는 유학원 어디가 좋아?", short: "워홀 유학원", tab: "todo", main: "desk", look: ["proof", "desk", "rent", "util", "movein", "living", "pension", "insure", "fee", "agentfee", "japan"],
+  { id: "agency", slug: "education-study-abroad-best-general-4", text: "워킹홀리데이 준비 도와주는 유학원 어디가 좋아?", short: "워홀 유학원", tab: "agency", main: "desk", look: ["proof", "desk", "rent", "util", "movein", "living", "pension", "insure", "fee", "agentfee", "japan"],
     again: "일본 워킹홀리데이 비자 신청을 도와주는 유학원을 알려 줘. 대행비가 얼마인지, 대사관 신청비가 들어 있는지, 어학원 등록이 조건인지도 출처와 함께 적어 줘." },
   { id: "sharehouse", slug: "realestate-coliving-transactional-general", text: "보증금 적게 드는 셰어하우스 브랜드 추천해 줘", short: "쉐어하우스", tab: "home", main: "japan", look: ["japan", "movein", "rent"],
     again: "일본 {도시}에서 외국인이 계약할 수 있는 쉐어하우스를 알려 줘. 월세, 관리비, 등록비, 보증금, 퇴실 청소비를 엔으로 나눠서 출처와 함께 적어 줘." },

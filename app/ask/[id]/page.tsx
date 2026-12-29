@@ -10,7 +10,7 @@ export const revalidate = 3600;
 export const dynamicParams = false;
 export const generateStaticParams = () => QUESTIONS.map((q) => ({ id: q.id }));
 type P = { params: Promise<{ id: string }> };
-const TAB = { home: "집 구하기", study: "교육", work: "일자리", todo: "할 일" } as const;
+const TAB = { home: "집 구하기", study: "교육", work: "일자리", agency: "유학원", todo: "할 일" } as const;
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const q = question((await params).id);
