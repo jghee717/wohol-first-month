@@ -30,7 +30,7 @@ export function planOf(leave: string): Plan[] {
     { id: "insure", day: addDays(leave, -7), t: "보험 가입", note: "권장 날짜예요." },
     { id: "card", day: leave, t: "출국, 공항에서 재류카드 받기", note: "" },
     { id: "address", day: addDays(leave, 14), t: "전입신고 마감", note: "도착한 날 집에 들어갔을 때의 날짜예요. 집이 정해진 날부터 14일 안에 신고해요." },
-  ].sort((a, b) => a.day.localeCompare(b.day));
+  ].sort((a, b) => a.day.localeCompare(b.day, "en"));
 }
 /** 달력 파일을 이 기기에 내려받는다 */
 export function saveIcs(text: string, name: string) {

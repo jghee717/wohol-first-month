@@ -19,7 +19,7 @@ npm run dev
 
 http://localhost:3000 을 엽니다. 키가 없어도 저장해 둔 GenRank 답으로 모두 작동합니다. 최신 답을 받으려면 `.env.example`을 `.env.local`로 복사하고 `GENRANK_API_KEY`를 적습니다. 키는 서버에서만 읽고, `.env.local`은 Git에 올라가지 않습니다.
 
-`npm test`는 테스트 52개, `npm run test:phone`은 크롬으로 휴대폰 화면 48개를 재는 검사, `npm run build`는 배포용 빌드, `npm run genrank`는 최근 4주의 답을 다시 받는 명령입니다. Vercel에서는 저장소를 Import하고 환경변수 `GENRANK_API_KEY`만 넣으면 됩니다.
+`npm test`는 테스트 53개, `npm run test:phone`은 크롬으로 휴대폰 화면 48개를 재는 검사, `npm run build`는 배포용 빌드, `npm run genrank`는 최근 4주의 답을 다시 받는 명령입니다. Vercel에서는 저장소를 Import하고 환경변수 `GENRANK_API_KEY`만 넣으면 됩니다.
 
 ## 사용한 GenRank.com API 경로
 

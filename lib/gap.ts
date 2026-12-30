@@ -22,7 +22,7 @@ type Quote = { text: string; name: string; week: string; priced: boolean };
 const quote = (list: Answer[], id: HitId): Quote | null => {
   // 금액까지 말한 답, 그다음 가장 최근 답의 구절을 쓴다
   const rank = (a: Answer) => (id !== "money" && a.priced?.includes(id) ? "1" : "0") + a.week;
-  const a = list.filter((x) => x.hits[id]).sort((x, y) => rank(y).localeCompare(rank(x)) || at(x.name) - at(y.name))[0];
+  const a = list.filter((x) => x.hits[id]).sort((x, y) => rank(y).localeCompare(rank(x), "en") || at(x.name) - at(y.name))[0];
   return a ? { text: a.hits[id]!.replace(/[\s.]+$/, ""), name: a.name, week: a.week, priced: !!a.priced?.includes(id) } : null;
 };
 /** 영수증 항목마다 AI가 얼마인지 말했는지. ai가 비면 모든 AI를 함께 본다. 말만 꺼내고 금액이 없으면 빠진 돈이다 */

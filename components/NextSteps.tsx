@@ -34,7 +34,7 @@ export default function NextSteps({ steps, wage, onGo }: { steps: Step[]; wage: 
             {s.link ? <a href={s.link.href} target="_blank" rel="noopener noreferrer">{s.link.t}</a> : <button type="button" onClick={() => onGo(...s.to)}>{s.short}</button>}
           </li>
         ))}
-        <li><div><b>생활비를 벌 일자리 보기</b><small>최저임금 시급 {wage.toLocaleString()}엔부터</small></div><button type="button" onClick={() => onGo("work", "jobs")}>공고 보기</button></li>
+        <li><div><b>생활비를 벌 일자리 보기</b><small>최저임금 시급 {wage.toLocaleString("ko-KR")}엔부터</small></div><button type="button" onClick={() => onGo("work", "jobs")}>공고 보기</button></li>
       </ol>
       <p className="under">챙긴 서류와 고른 집, 교실, 출국일은 이 기기에 저장돼서 다음에 이어서 할 수 있어요.</p>
     </section>

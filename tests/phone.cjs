@@ -32,6 +32,13 @@ function measure() {
   const browser = await chromium.launch({ channel: "chrome" });
   const bad = [];
   let screens = 0, ratio = 99, height = 999;
+  // 서버와 폰의 언어가 달라도 같은 화면이어야 한다. 순서나 숫자 모양이 다르면 React가 오류를 낸다
+  const lang = async (locale) => {
+    const page = await (await browser.newContext({ locale, timezoneId: "Asia/Seoul" })).newPage();
+    page.on("pageerror", (e) => bad.push(`${locale} 오류 ${e.message}`));
+    await page.goto(SITE, { waitUntil: "load" });
+    await page.waitForFunction(() => localStorage.getItem("wohol.saved"));
+  };
   const one = async ([width, height0]) => {
     const ctx = await browser.newContext({ viewport: { width, height: height0 }, isMobile: true, hasTouch: true, locale: "ko-KR", timezoneId: "Asia/Seoul" });
     const page = await ctx.newPage();
@@ -65,6 +72,7 @@ function measure() {
     await ctx.close();
   };
   for (let i = 0; i < SIZES.length; i += 4) await Promise.all(SIZES.slice(i, i + 4).map(one));
+  await Promise.all(["en-US", "ja-JP"].map(lang));
   await browser.close();
   console.log(`화면 ${screens}개, 작은 글자의 가장 낮은 대비 ${ratio.toFixed(2)}:1, 가장 낮은 단추 ${Math.round(height)}px, 문제 ${bad.length}건`);
   for (const b of bad) console.log("-", b);

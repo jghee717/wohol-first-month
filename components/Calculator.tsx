@@ -179,7 +179,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, a
     ...(homes.length ? ["", "체크한 집", ...homes.map((h) => `- ${h.ko ?? h.name}: ${h.url}`)] : []),
     ...(r.study.lines.length ? ["", `교육비: ${won(r.study.krw)}`, ...r.study.lines.map(total)] : []),
     "", `출발 전: ${won(r.beforeKrw)}`, ...r.before.map(total),
-    "", `생활비를 벌려면: ${r.noRent ? NONE : `주 ${span(r.hours, "시간")}`} (최저임금 ${r.wage.yen.toLocaleString()}엔, 세전)`,
+    "", `생활비를 벌려면: ${r.noRent ? NONE : `주 ${span(r.hours, "시간")}`} (최저임금 ${r.wage.yen.toLocaleString("ko-KR")}엔, 세전)`,
     `항공권 별도. 환율 100엔=${Math.round(fx.rate * 100)}원 (${fx.date})`,
   ].join("\n");
 
@@ -312,7 +312,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, a
                 </div>
               </fieldset>
               <Fold label="월세" value={homes.length ? `체크한 집 ${homes.length}곳 기준` : noBar ? NONE : `${yen(bar)}${inp.rent ? "" : " (지역 평균)"}`}>
-                <DualRange label="월세" min={10_000} max={200_000} step={1_000} value={bar} onChange={(v) => { setHomes([]); set("rent", v); }} format={(n) => `${n.toLocaleString()}엔`}>
+                <DualRange label="월세" min={10_000} max={200_000} step={1_000} value={bar} onChange={(v) => { setHomes([]); set("rent", v); }} format={(n) => `${n.toLocaleString("ko-KR")}엔`}>
                   {noBar ? <p className="picked">데이터 없음</p> : <p className="picked two">
                     <span>최소 <b>{yen({ lo: bar.lo, hi: bar.lo })}</b> ({sign(bar.lo * fx.rate)})</span>
                     <span>최대 <b>{yen({ lo: bar.hi, hi: bar.hi })}</b> ({sign(bar.hi * fx.rate)})</span>
@@ -368,7 +368,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, a
             <Jobs place={place} fx={fx.rate} on={tab === "work"} />
             <section className="block">
               <h2>{r.noRent ? "생활비를 벌려면 몇 시간 일할까" : <>생활비를 벌려면 <span className="nw">{`주 ${span(r.hours, "시간")}`}</span> (세전)</>}</h2>
-              <p>{pref.ko} 최저임금은 시간당 {r.wage.yen.toLocaleString()}엔({sign(r.wage.yen * fx.rate)})이에요. <Src ids={["wage"]} /></p>
+              <p>{pref.ko} 최저임금은 시간당 {r.wage.yen.toLocaleString("ko-KR")}엔({sign(r.wage.yen * fx.rate)})이에요. <Src ids={["wage"]} /></p>
               {r.noRent ? <p className="under">데이터 없음. 집 구하기에서 원룸 월세를 직접 정하면 계산해 드려요.</p> : <p className="under">월세를 넣은 한 달 생활비 {yenWon(r.monthlyJpy, fx.rate)}을 버는 데 필요한 시간이에요. 세금을 떼기 전 기준이에요. 일본 세법에서 비거주자로 보면 20.42%를 떼서 주 {span(r.hoursTaxed, "시간")}으로 늘어요. 일본에 주소가 있거나 1년 이상 살면 거주자라 세금이 달라요. 조세조약에 따라서도 달라질 수 있어요. <Src ids={["tax", "resident"]} /></p>}
             </section>
           </div>

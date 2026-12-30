@@ -386,6 +386,11 @@ test("대조 숫자는 답이 바뀌면 다시 세어진다", () => {
   assert.deepEqual(withPage(l).map((x) => x.name), ["가나유학원"]);
 });
 
+test("횟수가 같은 유학원의 순서는 기기 언어와 상관없이 같다", () => {
+  const d = { answers: [{ q: "agency" as const, week: "2026-12-27", model: "A", name: "A", hits: {}, names: ["종로유학원", "edm 유학센터", "에버그린유학원", "iBN유학"] }] };
+  assert.deepEqual(named(d).map((x) => x.name), ["edm 유학센터", "iBN유학", "에버그린유학원", "종로유학원"]);
+});
+
 test("저장된 답의 유학원마다 주소가 겹치지 않고 유학원이 아닌 이름은 빠진다", () => {
   const l = named(saved as unknown as AskData);
   assert.equal(new Set(l.map((x) => x.slug)).size, l.length);

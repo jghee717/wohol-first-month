@@ -18,10 +18,11 @@ export function named(d: AskData): Named[] {
     const by = map.get(n) ?? map.set(n, new Map()).get(n)!;
     (by.get(a.name) ?? by.set(a.name, new Set()).get(a.name)!).add(a.week);
   }
+  // 마지막 순서는 글자 번호로 정한다. localeCompare는 서버와 폰의 언어가 다르면 순서가 달라진다
   return [...map].map(([name, by]) => {
     const said = [...by].map(([ai, w]) => ({ ai, weeks: [...w].sort() }));
     return { name, slug: SLUG[name] ?? name.replace(/\s+/g, "-"), said, count: said.reduce((n, x) => n + x.weeks.length, 0), agent: findAgent(name) };
-  }).sort((a, b) => b.count - a.count || b.said.length - a.said.length || a.name.localeCompare(b.name));
+  }).sort((a, b) => b.count - a.count || b.said.length - a.said.length || (a.name < b.name ? -1 : 1));
 }
 /** 따로 주소를 만드는 유학원. 한 번만 나온 이름은 적을 내용이 없어 만들지 않는다 */
 export const withPage = (list: Named[]) => list.filter((x) => x.count >= 2);

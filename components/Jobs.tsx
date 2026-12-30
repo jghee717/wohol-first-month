@@ -68,7 +68,7 @@ export default function Jobs({ place, fx, on }: { place: Place; fx: number; on: 
           empty={<p className="empty">{data.jobs.length === 0 ? `${pref}에는 확인한 공고가 없어요.` : right[0] ? `이 거리에는 공고가 없어요. 가장 가까운 공고는 ${km(right[0].km)} 떨어져 있어요.` : `${pref}에는 고른 업종의 공고가 없어요. 상관없음을 고르면 ${data.jobs.length}건을 볼 수 있어요.`} 아래 다른 구인 사이트에서도 찾아보세요.</p>}>
           {(j) => (
             <>
-              <p className="what">{[j.level && `일본어 ${j.level.replace(/^일본어 /, "")}`, j.novice && "경험 없어도 됨", j.wh && "워킹홀리데이 가능"].filter(Boolean).join(", ") || "지원 조건은 공고에서 확인"}{j.unit === "시급" && j.pay[0] < wage && <><br />{pref} 최저임금 {wage.toLocaleString()}엔보다 낮게 적혀 있어요. 지금 시급을 물어보세요.</>}</p>
+              <p className="what">{[j.level && `일본어 ${j.level.replace(/^일본어 /, "")}`, j.novice && "경험 없어도 됨", j.wh && "워킹홀리데이 가능"].filter(Boolean).join(", ") || "지원 조건은 공고에서 확인"}{j.unit === "시급" && j.pay[0] < wage && <><br />{pref} 최저임금 {wage.toLocaleString("ko-KR")}엔보다 낮게 적혀 있어요. 지금 시급을 물어보세요.</>}</p>
               <ItemMap q={`${j.lat},${j.lng}`} title={j.st ?? j.city ?? j.title} detail={<dl>
                 {j.cat && <div><dt>업종</dt><dd>{j.cat}</dd></div>}
                 <div><dt>위치</dt><dd>{[j.city, j.st && `${j.st}${j.min ? ` ${j.by} ${j.min}분` : ""}`].filter(Boolean).join(", ")}</dd></div>
