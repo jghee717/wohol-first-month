@@ -10,7 +10,7 @@ export const CHECKS = [
   { id: "agentfee", ko: "유학원 수수료 금액", re: /(대행|수수료|상담비|상담료)[^.\n]{0,25}\d[\d,]*\s?(만\s?)?원/ },
   { id: "longstay", ko: "석 달 넘게 머물 때의 보험", re: /장기\s?체류|유학생?\s?보험|(워홀|워킹\s?홀리데이)[^.\n]{0,10}보험|보험[^.\n]{0,20}(1년|12개월)|3개월\s?(을\s?)?(초과|넘|이상)|365일/ },
   { id: "movein", ko: "집에 들어갈 때 내는 돈", re: /보증금|입주비|초기\s?입주|시키킨|레이킨|사례금|청소비/ },
-  { id: "rent", ko: "월세·숙소비", re: /월세|집세|방세|렌트비|주거비|숙소\s?비|숙박비/ },
+  { id: "rent", ko: "월세·숙소비", re: /월세|집세|방세|렌트비|주거비|임대료|숙소\s?비|숙박비|[쉐셰]어\s?하우스[^.\n]{0,12}월\s?\d/ },
   { id: "util", ko: "관리비·공과금", re: /관리비|공과금|전기세|가스비/ },
   { id: "living", ko: "생활비", re: /생활비|식비|교통비|물가/ },
   // 건강·고용·산재보험은 다른 항목이라 세지 않는다
@@ -47,7 +47,7 @@ export const question = (id: string) => QUESTIONS.find((q) => q.id === id);
 export type Answer = { q: QuestionId; week: string; model: string; name: string; hits: Partial<Record<HitId, string>>; /** 말에 그치지 않고 금액까지 적은 항목 */ priced?: HitId[]; names: string[] };
 export type AskData = { answers: Answer[] };
 
-const AMOUNT = /\d[\d,.]*\s?(만|천|백만)?\s?(원|엔|달러)|[¥₩$]\s?\d/;
+const AMOUNT = /\d[\d,.]*\s?(만|천|백만)?\s?(원|엔|円|달러)|[¥₩$]\s?\d/;
 /** 나온 항목마다 앞뒤 구절을 짧게 남기고, 같은 문장에 금액이 있으면 따로 적는다 */
 export function readAnswer(text: string): { hits: Partial<Record<HitId, string>>; priced: HitId[] } {
   // 링크 주소와 각주 번호, 꾸밈 기호는 빼고 읽는다
@@ -112,5 +112,5 @@ export function neverSaid(d: AskData): string | null {
     !list.some((a) => a.hits.desk) && ["비자를 어디에 내는지", ""],
   ].filter((x) => !!x);
   if (!none.length) return null;
-  return `최근 ${weeksOf(list).length}주 동안 AI ${new Set(list.map((a) => a.model)).size}곳에 워홀 유학원을 물었더니, ${none.length > 1 ? `${none.map((x) => `${x[0]}도`).join(", ")} 말해 주지 않았어요` : `${none[0].join("")} 말한 답이 없었어요`}.`;
+  return `AI ${new Set(list.map((a) => a.model)).size}곳에 워홀 유학원을 물었더니, ${none.length > 1 ? `${none.map((x) => `${x[0]}도`).join(", ")} 말해 주지 않았어요` : `${none[0].join("")} 말한 답이 없었어요`}.`;
 }

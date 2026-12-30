@@ -1,5 +1,5 @@
 import { compare, named, verdict, withPage, askAgency } from "../lib/agency";
-import { AGENTS, agentsIn, findAgent, searchAgents } from "../lib/agents";
+import { AGENTS, agentsIn, agentsInText, findAgent, searchAgents } from "../lib/agents";
 import { INTAKES, intakePlan, nextIntake } from "../lib/intake";
 import { mats, weekdays } from "../lib/tatami";
 import assert from "node:assert/strict";
@@ -12,7 +12,9 @@ import { classFee } from "@/lib/picked";
 import type { Posting, ClassRoom, Home, School } from "@/lib/types";
 import { averageRent, calculate, COSTS, costSum, DEFAULTS } from "@/lib/calc";
 import { addDays, daysTo, icsOf, isDay, planOf, visaMonth } from "@/lib/calendar";
-import { aiList, gap, weekly } from "@/lib/gap";
+import { aiList, gap, MINE, readMine, weekly } from "@/lib/gap";
+import { parseDone } from "@/lib/done";
+import { PAPERS, papersDone } from "@/lib/papers";
 import { parseSaved } from "@/lib/saved";
 import { stepsOf } from "@/components/NextSteps";
 import { withWon, yenWon } from "@/lib/format";
@@ -198,7 +200,7 @@ test("AI가 추천한 곳은 표기를 합쳐 많이 나온 순서로 두고, �
 });
 test("첫 화면 한 줄은 정말 안 나온 항목만 말한다", () => {
   const a = (hits: object, priced: "rent"[] = []) => ({ q: "agency" as const, week: "2026-12-27", model: JSON.stringify(hits), name: "", hits, priced, names: [] });
-  assert.match(neverSaid({ answers: [a({ proof: "x", desk: "x" })] })!, /최근 1주 동안 AI 1곳에 .*월세가 얼마인지 말한 답이 없었어요/);
+  assert.match(neverSaid({ answers: [a({ proof: "x", desk: "x" })] })!, /^AI 1곳에 .*월세가 얼마인지 말한 답이 없었어요/);
   assert.match(neverSaid({ answers: [a({ rent: "x" })] })!, /잔고증명도, 월세가 얼마인지도, 비자를 어디에 내는지도 말해 주지/);
   assert.match(neverSaid({ answers: [a({ desk: "x", rent: "x" }, ["rent"])] })!, /잔고증명을 말한 답이 없었어요/);
   assert.equal(neverSaid({ answers: [a({ proof: "x", rent: "x", desk: "x" }, ["rent"])] }), null);
@@ -328,10 +330,11 @@ test("저장한 조건은 망가져 있으면 버린다", () => {
 });
 
 test("다음에 할 일은 고른 것에 따라 이어지는 행동이 바뀐다", () => {
-  const none = stepsOf({ homes: [], places: [], days: null, where: "신주쿠" });
+  const none = stepsOf({ papers: 0, homes: [], places: [], days: null, where: "신주쿠" });
   assert.ok(none.every((s) => !s.done && !s.link));
-  const some = stepsOf({ homes: [{ name: "A", url: "https://a.jp", by: "업체" }], places: [{ name: "B", url: "https://b.jp" }], days: 30, where: "신주쿠" });
-  assert.ok(some.every((s) => s.done)); assert.equal(some[0].link?.href, "https://a.jp"); assert.match(some[2].t, /30일/);
+  const some = stepsOf({ papers: PAPERS.length, homes: [{ name: "A", url: "https://a.jp", by: "업체" }], places: [{ name: "B", url: "https://b.jp" }], days: 30, where: "신주쿠" });
+  assert.ok(some.every((s) => s.done)); assert.equal(some[1].link?.href, "https://a.jp"); assert.match(some[3].t, /30일/);
+  assert.deepEqual(none[0].to, ["todo", "papers"]); assert.deepEqual(some[0].to, ["agency", "agents"]);
 });
 
 test("비자 내는 곳을 말한 답만 센다", () => {
@@ -405,4 +408,31 @@ test("워홀 접수를 확인한 지정 기관이 먼저 나온다", () => {
   assert.deepEqual(agentsIn("seoul").slice(0, 3).map((a) => !!a.wh), [true, true, false]); assert.equal(agentsIn("busan")[0].name, "(사)부산한일문화교류협회");
   assert.equal(agentsIn("seoul").length + agentsIn("busan").length, AGENTS.length); assert.equal(agentsIn("jeju").length, 0);
   for (const a of AGENTS) if (a.wh) { assert.match(a.wh.fee, /50,000원$/); assert.match(a.wh.url, /^https:/); }
+});
+
+test("붙여 넣은 답을 GenRank 답과 같은 방법으로 읽는다", () => {
+  const none = { answers: [] };
+  const text = "일본 워홀은 종로유학원과 (주)제이이씨투어 같은 곳이 도와줘요.\n- 월세: 5만~8만엔\n- 생활비는 넉넉히 준비하세요.\n| 보증금 | 30,000円 |\n은행 잔고증명도 필요합니다.";
+  const m = readMine(text, ["종로유학원", "유학네트"])!;
+  assert.ok(m.names.includes("종로유학원")); assert.ok(!m.names.includes("유학네트"));
+  const g = gap(none, MINE, m);
+  assert.deepEqual(g.rows.filter((x) => x.said?.priced).map((x) => x.id), ["rent", "movein"]);
+  assert.ok(g.missed.includes("living")); assert.ok(g.proof); assert.equal(g.desk, null);
+  // 워홀 얘기가 아니거나 너무 짧으면 읽지 않는다
+  assert.equal(readMine("오늘 점심으로 먹을 만한 김치찌개 맛집을 알려 드릴게요. 가격은 9,000원이에요.", []), null);
+  assert.equal(readMine("일본", []), null);
+  // 아직 붙여 넣지 않았으면 다른 AI의 답을 섞지 않는다
+  assert.equal(gap(saved as AskData, MINE).list.length, 0);
+});
+
+test("긴 글에서 지정 기관 이름을 찾는다", () => {
+  const a = AGENTS.find((x) => x.wh)!;
+  assert.ok(agentsInText(`비자는 ${a.name}에 맡기면 돼요`).includes(a));
+  assert.equal(agentsInText("비자는 가까운 여행사에 맡기면 돼요. 서울과 부산에 여러 곳이 있어요.").length, 0);
+});
+
+test("비자 서류 11가지와 챙긴 수", () => {
+  assert.equal(PAPERS.length, 11); assert.equal(new Set(PAPERS.map((p) => p.id)).size, 11);
+  assert.equal(papersDone(["p-form", "visa", "없는 것"]), 1);
+  assert.deepEqual(parseDone('["visa",3]'), ["visa"]); assert.deepEqual(parseDone("망가짐"), []); assert.deepEqual(parseDone('{"a":1}'), []);
 });

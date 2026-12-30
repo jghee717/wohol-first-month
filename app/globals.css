@@ -275,3 +275,14 @@ dl.pair { display:flex; justify-content:space-between; gap:14px; padding-bottom:
 }
 @media print { body { background:#fff!important; } }
 .todo .more { width:calc(100% - 34px); margin-left:34px; }
+/* 영수증 합계 밑의 AI 답: 합계와 같은 줄 모양으로 두고 숫자만 크게 */
+.ai-bill { margin-top:10px; } .ai-bill dl { margin-top:4px; } .ai-bill dl div { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:8px 0; } .ai-bill dl div+div { border-top:1px solid var(--line); }
+.ai-bill dt { font-size:15px; line-height:1.45; } .ai-bill dd { flex:none; font:400 30px/1.1 var(--d); } .ai-bill .under { margin-top:2px; } .ai-bill .two { margin-top:10px; } .ai-bill .two .more { padding:0 6px; font-size:15px; font-weight:600; } .ai-bill .how { margin-top:4px; font-size:14px; line-height:1.6; }
+.intake .papers-go { flex:none; display:flex; align-items:center; gap:5px; min-height:44px; padding:0 14px; border-radius:4px; background:var(--btn); font-size:15px; text-decoration:none; } .intake .papers-go b { display:inline; }
+.papers { margin:12px 0 4px 34px; } .papers h3 { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 12px; font-size:15px; font-weight:600; } .papers h3 b { font-weight:600; color:var(--red); }
+.todo .papers li { padding:0; } .todo .papers label { align-items:flex-start; padding:10px 0; } .papers small { display:block; font-size:14px; line-height:1.45; font-weight:400; color:var(--sub); } .todo .papers p { padding-left:0; } #papers { scroll-margin-top:80px; }
+.mine { padding-bottom:16px; } .mine label { display:block; font-weight:600; } .mine textarea { display:block; width:100%; margin-top:8px; padding:12px; border:1px solid var(--edge); border-radius:4px; background:var(--paper); font-size:16px; line-height:1.5; resize:vertical; } .mine textarea::placeholder { color:var(--sub); opacity:1; } .mine .under { padding-top:6px; border-top:0; } .mine [role=status] { margin-top:8px; color:var(--red); font-weight:600; } .mine+h2 { padding-top:16px; border-top:2px dashed var(--ink); }
+.slip .names { margin-top:14px; font-size:15px; } .slip .names b { font-weight:600; color:var(--red); } .slip .names+.more { margin-top:12px; }
+@media (min-width:860px) { .desk>.left { grid-column:1; grid-row:1; } .desk>.receipt { grid-column:2; grid-row:1; } }
+@media print { .ai-bill { display:none; } }
+.todo .papers input:checked+span { text-decoration:none; } .papers label b { font-weight:600; } .papers input:checked+span b { text-decoration:line-through; }

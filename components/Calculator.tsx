@@ -11,7 +11,10 @@ import { COSTS, averageRent, calculate, HOME_KO, homeTypes, moveIn, type HomeTyp
 import type { AskData } from "@/lib/ask";
 import { daysTo, today } from "@/lib/calendar";
 import { answersOf, weeksOf } from "@/lib/ask";
-import { gap } from "@/lib/gap";
+import { gap, MINE, readMine } from "@/lib/gap";
+import { named } from "@/lib/agency";
+import { useDone } from "@/lib/done";
+import { papersDone } from "@/lib/papers";
 import { readSaved, writeSaved } from "@/lib/saved";
 import { sign, signs, span, won, yen, yenWon } from "@/lib/format";
 import { JOB_SITES } from "@/lib/jobs";
@@ -24,6 +27,7 @@ import Classes from "./Classes";
 import Homes from "./Homes";
 import Schools from "./Schools";
 import DualRange from "./DualRange";
+import AiBill from "./AiBill";
 import AiGap, { AiLead, ROWS } from "./AiGap";
 import AiPicks from "./AiPicks";
 import Dock, { type View } from "./Dock";
@@ -41,7 +45,7 @@ const SMALL = "(max-width:859px)";
 const find = <T extends { id: string }>(all: T[], ids: string[]) => ids.map((id) => all.find((x) => x.id === id)).filter((x) => x !== undefined);
 type TabId = (typeof TABS)[number]["id"];
 
-type Props = { initial: Inputs; fx: { rate: number; date: string; live: boolean }; startPlace: Place; ask: AskData | null; askMessage: string | null; /** 유학원 대조의 숫자와 화면. 서버가 그려서 넘긴다 */ found: { total: number; hit: number } | null; agency: React.ReactNode };
+type Props = { initial: Inputs; fx: { rate: number; date: string; live: boolean }; startPlace: Place; ask: AskData | null; askMessage: string | null; /** 유학원 대조 화면. 서버가 그려서 넘긴다 */ agency: React.ReactNode };
 
 export function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { v: T; t: string }[]; onChange: (v: T) => void }) {
   return (
@@ -70,7 +74,7 @@ function Row({ l }: { l: Line }) {
   );
 }
 
-export default function Calculator({ initial, fx, startPlace, ask, askMessage, found, agency }: Props) {
+export default function Calculator({ initial, fx, startPlace, ask, askMessage, agency }: Props) {
   const [inp, setInp] = useState(initial);
   const [place, setPlace] = useState<Place>(startPlace);
   const [homes, setHomes] = useState<Home[]>([]);
@@ -82,6 +86,10 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
   const [sheet, setSheet] = useState(false);
   const seen = useRef<Partial<Record<View, number>>>({});
   const [ai, setAi] = useState("");
+  const [mineText, setMineText] = useState("");
+  const [done] = useDone();
+  const list = useMemo(() => (ask ? named(ask) : []), [ask]);
+  const mine = useMemo(() => (mineText ? readMine(mineText, list.map((x) => x.name)) : null), [mineText, list]);
   const [leave, setLeave] = useState("");
   const [now, setNow] = useState("");
   const [filled, setFilled] = useState<number>(ROWS);
@@ -124,15 +132,20 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
   // now는 저장된 것을 다 읽은 뒤에 채워진다. 그 전에는 저장하지 않는다
   useEffect(() => {
     if (!now) return;
-    writeSaved({ place, housing: inp.housing, rent: inp.rent, agency: inp.agency, homes: homes.map((h) => h.id), classes: classes.map((c) => c.id), schools: schools.map((s) => s.id), ai, leave, fx: fx.rate, day: now, week });
+    writeSaved({ place, housing: inp.housing, rent: inp.rent, agency: inp.agency, homes: homes.map((h) => h.id), classes: classes.map((c) => c.id), schools: schools.map((s) => s.id), ai: ai === MINE ? "" : ai, leave, fx: fx.rate, day: now, week });
   }, [now, place, inp.housing, inp.rent, inp.agency, homes, classes, schools, ai, leave, fx.rate, week]);
   const jump = (id: View, to: string) => {
     open(id);
     requestAnimationFrame(() => document.getElementById(to)?.scrollIntoView());
   };
-  const steps = stepsOf({ homes, places: [...classes, ...schools], days: leave && now ? daysTo(now, leave) : null, where: place.ko ?? pref.ko });
-  const missed = ask ? gap(ask, ai).missed : [];
+  const steps = stepsOf({ papers: papersDone(done), homes, places: [...classes, ...schools], days: leave && now ? daysTo(now, leave) : null, where: place.ko ?? pref.ko });
+  const missed = ask && ai !== MINE ? gap(ask, ai).missed : [];
   const blanks = r.noRent || !week ? 0 : missed.filter((id) => COSTS.findIndex((c) => c.id === id) >= filled).length;
+  function askMine() {
+    setAi(MINE); setFilled(ROWS);
+    requestAnimationFrame(() => { document.getElementById("slip")?.scrollIntoView(); document.getElementById("mine")?.focus({ preventScroll: true }); });
+  }
+  const goAgents = () => { open("agency"); if (!matchMedia(SMALL).matches) top.current?.scrollIntoView(); };
   // 아래 막대에서도 도장을 찍을 수 있다
   function fill() {
     document.getElementById("slip")?.scrollIntoView();
@@ -164,7 +177,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
   }
   // 주소 끝의 #study 처럼 탭을 바로 열 수 있고, 휴대폰의 뒤로 가기는 영수증으로 돌아온다
   useEffect(() => {
-    const read = () => { const t = TABS.find((x) => `#${x.id}` === location.hash); if (t) setTab(t.id); setView(t ? t.id : "bill"); if (t && !matchMedia(SMALL).matches) requestAnimationFrame(() => top.current?.scrollIntoView()); };
+    const read = () => { const t = TABS.find((x) => `#${x.id}` === location.hash); if (t) setTab(t.id); setView(t ? t.id : "bill"); if (location.hash === "#mine") { setAi(MINE); requestAnimationFrame(() => document.getElementById("slip")?.scrollIntoView()); } if (t && !matchMedia(SMALL).matches) requestAnimationFrame(() => top.current?.scrollIntoView()); };
     queueMicrotask(read);
     window.addEventListener("hashchange", read);
     window.addEventListener("popstate", read);
@@ -198,9 +211,55 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
       <div className="bill">
       {/* 다시 연 사람에게는 남은 날이 접수일 대신 맨 위에 보이게 그 자리에 그린다 */}
       {leave && now && createPortal(<Leave leave={leave} now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />, document.getElementById("dday") ?? document.body)}
-      <AiLead data={ask} onMore={() => document.getElementById("ai-gap")?.scrollIntoView()} />
+      <AiLead data={ask} />
       </div>
       <div className="desk">
+        {/* 휴대폰의 첫 화면이고 검색엔진도 먼저 읽게 영수증을 앞에 둔다. 넓은 화면에서는 오른쪽에 선다 */}
+        <section className="receipt" id="receipt" aria-label="계산 결과">
+          <header>
+            <h2>워홀 첫 달 영수증</h2>
+            <p>{pref.ko} · {houseKo}</p>
+          </header>
+          <div className="total" aria-live="polite">
+            <span>초기 자금 <em>추정</em></span>
+            <strong>{tot(r.initialKrw)}</strong>
+          </div>
+          <AiBill data={ask} list={list} r={r} onMine={askMine} onAgents={goAgents} />
+          <NextSteps steps={steps} wage={r.wage.yen} onGo={jump} />
+          {r.split && <ul>{r.split.map((x) => <li key={x.type} className="row"><span className="k">{HOME_KO[x.type]}{x.type === "share" ? "라면" : "이라면"}</span><span className="v">{won(x.krw)}</span></li>)}</ul>}
+          {r.roomMissing && <p className="under">{pref.ko} 원룸은 월세 자료가 없어 쉐어하우스만 계산했어요. 월세를 직접 정하면 원룸도 계산해 드려요.</p>}
+          <p className="under">
+            잔고증명 약 280만 원은 비자를 신청할 때 보여 주는 돈이고, 초기 자금은 실제로 쓰는 돈이에요. <Src ids={["whic"]} />{" "}
+            {r.noRent ? "원룸 월세 자료가 없어 초기 자금을 계산하지 않았어요. 집 구하기에서 월세를 정하면 계산해 드려요." : r.initialKrw.hi <= BALANCE_PROOF_KRW ? "여기 넣은 항목만 보면 280만 원보다 적어요. 항공권, 통신비, 가구는 따로 들어요." : r.initialKrw.lo > BALANCE_PROOF_KRW ? "여기 넣은 항목만으로도 280만 원보다 많이 들어요." : "여기 넣은 항목만으로 280만 원을 넘을 수도 있어요."}
+          </p>
+
+          <h3>입주할 때 한 번 <b>{tot(r.move.krw)}</b></h3>
+          <p className="under">{r.split ? "쉐어하우스와 원룸 중 한 곳에 들어가는 것으로 계산해요." : homes.length ? "체크한 집의 업체가 안내한 금액이에요." : r.types[0] === "share" ? "등록비와 청소비가 포함되어 있어요." : "보증금, 사례금, 수수료, 열쇠 교환비가 포함되어 있어요. 청소비는 보통 보증금에서 빼요."}</p>
+          <ul>{r.move.lines.map((l) => <Row key={l.label} l={l} />)}</ul>
+          <h3>첫 달 월세와 생활비 <b>{tot(r.monthlyKrw)}</b></h3>
+          <ul>{r.monthly.map((l) => <Row key={l.label} l={l} />)}</ul>
+          {r.study.lines.length > 0 && <>
+            <h3>교육비 <b>{won(r.study.krw)}</b></h3>
+            <ul>{r.study.lines.map((l) => <Row key={l.label} l={l} />)}</ul>
+          </>}
+          <h3>출발 전 <b>{won(r.beforeKrw)}</b></h3>
+          <ul>{r.before.map((l) => <Row key={l.label} l={l} />)}</ul>
+
+          <dl className="facts">
+            <div><dt>생활비를 벌려면</dt><dd>{r.noRent ? NONE : `주 ${span(r.hours, "시간")} (세전)`}</dd></div>
+          </dl>
+          {!r.detailed && <p className="warn">{r.average.found || inp.rent || r.noRent ? "월세 말고는 " : ""}{r.area.ko} 지역 평균으로 어림잡은 값이에요. 국민건강보험은 자료가 없어 뺐으니 실제로는 더 들어요.</p>}
+          <p className="under">항공권, 통신비, 가구는 따로예요. 환율은 100엔 = {Math.round(fx.rate * 100)}원 ({fx.date}{fx.live ? "" : " 기준 환율, 실시간 환율을 못 받았어요"}). <Src ids={["fx"]} /></p>
+
+          {homes.length > 0 && <div className="paper"><h3>체크한 집</h3><ul>{homes.map((h) => <li key={h.url}>{h.ko ?? h.name}<br />{h.url}</li>)}</ul></div>}
+          <div className="save">
+            <button type="button" className="main" onClick={copy}>{copied === "ok" ? "복사했어요" : "텍스트로 복사"}</button>
+            <button type="button" className="main line" onClick={savePdf}>PDF로 저장</button>
+          </div>
+          <p className="under tip">PDF는 인쇄 창이 열리면 프린터에서 “PDF로 저장”을 고르세요.</p>
+          {copied === "manual" && <><p className="under">자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 주세요.</p><textarea ref={manual} readOnly value={text} rows={9} /></>}
+        </section>
+
         <div className="left">
           <section className="form" aria-label="위치"><LocationPicker place={place} onPick={pick} /></section>
           <div ref={top} className="anchor" />
@@ -313,55 +372,11 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, f
             <Todo place={place} leave={leave} now={now} onLeave={setLeave} />
           </div>
         </div>
-
-        <section className="receipt" id="receipt" aria-label="계산 결과">
-          <header>
-            <h2>워홀 첫 달 영수증</h2>
-            <p>{pref.ko} · {houseKo}</p>
-          </header>
-          <div className="total" aria-live="polite">
-            <span>초기 자금 <em>추정</em></span>
-            <strong>{tot(r.initialKrw)}</strong>
-          </div>
-          <NextSteps steps={steps} wage={r.wage.yen} onGo={jump} />
-          {r.split && <ul>{r.split.map((x) => <li key={x.type} className="row"><span className="k">{HOME_KO[x.type]}{x.type === "share" ? "라면" : "이라면"}</span><span className="v">{won(x.krw)}</span></li>)}</ul>}
-          {r.roomMissing && <p className="under">{pref.ko} 원룸은 월세 자료가 없어 쉐어하우스만 계산했어요. 월세를 직접 정하면 원룸도 계산해 드려요.</p>}
-          <p className="under">
-            잔고증명 약 280만 원은 비자를 신청할 때 보여 주는 돈이고, 초기 자금은 실제로 쓰는 돈이에요. <Src ids={["whic"]} />{" "}
-            {r.noRent ? "원룸 월세 자료가 없어 초기 자금을 계산하지 않았어요. 집 구하기에서 월세를 정하면 계산해 드려요." : r.initialKrw.hi <= BALANCE_PROOF_KRW ? "여기 넣은 항목만 보면 280만 원보다 적어요. 항공권, 통신비, 가구는 따로 들어요." : r.initialKrw.lo > BALANCE_PROOF_KRW ? "여기 넣은 항목만으로도 280만 원보다 많이 들어요." : "여기 넣은 항목만으로 280만 원을 넘을 수도 있어요."}
-          </p>
-
-          <h3>입주할 때 한 번 <b>{tot(r.move.krw)}</b></h3>
-          <p className="under">{r.split ? "쉐어하우스와 원룸 중 한 곳에 들어가는 것으로 계산해요." : homes.length ? "체크한 집의 업체가 안내한 금액이에요." : r.types[0] === "share" ? "등록비와 청소비가 포함되어 있어요." : "보증금, 사례금, 수수료, 열쇠 교환비가 포함되어 있어요. 청소비는 보통 보증금에서 빼요."}</p>
-          <ul>{r.move.lines.map((l) => <Row key={l.label} l={l} />)}</ul>
-          <h3>첫 달 월세와 생활비 <b>{tot(r.monthlyKrw)}</b></h3>
-          <ul>{r.monthly.map((l) => <Row key={l.label} l={l} />)}</ul>
-          {r.study.lines.length > 0 && <>
-            <h3>교육비 <b>{won(r.study.krw)}</b></h3>
-            <ul>{r.study.lines.map((l) => <Row key={l.label} l={l} />)}</ul>
-          </>}
-          <h3>출발 전 <b>{won(r.beforeKrw)}</b></h3>
-          <ul>{r.before.map((l) => <Row key={l.label} l={l} />)}</ul>
-
-          <dl className="facts">
-            <div><dt>생활비를 벌려면</dt><dd>{r.noRent ? NONE : `주 ${span(r.hours, "시간")} (세전)`}</dd></div>
-          </dl>
-          {!r.detailed && <p className="warn">{r.average.found || inp.rent || r.noRent ? "월세 말고는 " : ""}{r.area.ko} 지역 평균으로 어림잡은 값이에요. 국민건강보험은 자료가 없어 뺐으니 실제로는 더 들어요.</p>}
-          <p className="under">항공권, 통신비, 가구는 따로예요. 환율은 100엔 = {Math.round(fx.rate * 100)}원 ({fx.date}{fx.live ? "" : " 기준 환율, 실시간 환율을 못 받았어요"}). <Src ids={["fx"]} /></p>
-
-          {homes.length > 0 && <div className="paper"><h3>체크한 집</h3><ul>{homes.map((h) => <li key={h.url}>{h.ko ?? h.name}<br />{h.url}</li>)}</ul></div>}
-          <div className="save">
-            <button type="button" className="main" onClick={copy}>{copied === "ok" ? "복사했어요" : "텍스트로 복사"}</button>
-            <button type="button" className="main line" onClick={savePdf}>PDF로 저장</button>
-          </div>
-          <p className="under tip">PDF는 인쇄 창이 열리면 프린터에서 “PDF로 저장”을 고르세요.</p>
-          {copied === "manual" && <><p className="under">자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 주세요.</p><textarea ref={manual} readOnly value={text} rows={9} /></>}
-        </section>
       </div>
 
       <div className="bill" id="ai-gap">
       <AiGap data={ask} message={askMessage} r={r} ai={ai} onAi={setAi} filled={filled} onFill={setFilled}
-        note={found && <button type="button" className="found" onClick={() => { open("agency"); if (!matchMedia(SMALL).matches) top.current?.scrollIntoView(); }}><span>AI가 추천한 유학원 {found.total}곳 중 비자를 접수하는 지정 기관은 <b>{found.hit}곳</b></span><i>지정 기관 보기</i></button>}>
+        text={mineText} onText={(t) => { setMineText(t); return !!readMine(t, list.map((x) => x.name)); }} mine={mine}>
         {!leave && now && <Leave leave="" now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />}
       </AiGap>
       </div>

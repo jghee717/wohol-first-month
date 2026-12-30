@@ -18,4 +18,6 @@ export const findAgent = (name: string): Agent | null => INDEX.get(core(name)) ?
 export const agentsIn = (area: string) => { const l = AGENTS.filter((a) => a.area === area); return [...l.filter((a) => a.wh), ...l.filter((a) => !a.wh)]; };
 /** 검색 칸에 친 글자가 이름에 들어 있는 기관 */
 export const searchAgents = (q: string) => { const k = bare(q); return k ? AGENTS.filter((a) => bare(a.name).includes(k) || bare(a.en).includes(k)) : []; };
+/** 긴 글에 이름이 나온 지정 기관. 두 글자 이름은 다른 말에 섞여 나와서 빼고 찾는다 */
+export const agentsInText = (text: string) => { const t = bare(text); return AGENTS.filter((a) => [a.name, a.en].flatMap((s) => [s, ...s.split(/[/()]/)]).map(bare).some((k) => [...k].length >= 3 && t.includes(k))); };
 export const nameHas = (name: string, q: string) => bare(name).includes(bare(q));

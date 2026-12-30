@@ -3,7 +3,7 @@ import type { Inputs } from "@/lib/calc";
 import { getFx } from "@/lib/fx";
 import { startPlace } from "@/lib/plans";
 import { today9 } from "@/lib/calendar";
-import { compare, named, spanWeeks, withPage } from "@/lib/agency";
+import { named, spanWeeks, withPage } from "@/lib/agency";
 import AgencyCheck from "./AgencyCheck";
 import Calculator from "./Calculator";
 import Intake from "./Intake";
@@ -18,7 +18,7 @@ export default async function HomeView({ inputs, title, lead }: { inputs: Inputs
     <main>
       <div className="strip"><div id="dday" /><Intake start={today9()} /></div>
       <div className="intro"><h1>{title}</h1>{lead.split("\n").map((l) => <p key={l}>{l}</p>)}</div>
-      <Calculator initial={inputs} fx={fx} startPlace={startPlace(inputs.pref)} ask={ask.data} askMessage={ask.message} found={list.length ? compare(list) : null}
+      <Calculator initial={inputs} fx={fx} startPlace={startPlace(inputs.pref)} ask={ask.data} askMessage={ask.message}
         agency={ask.data && list.length > 0 && <AgencyCheck list={list} pages={withPage(list).map((x) => x.slug)} weeks={spanWeeks(ask.data)} when={weekText(answersOf(ask.data, "agency"))} />} />
       <nav className="block pages" aria-label="AI에게 물은 질문">
         <h2>워홀 준비하며 AI에게 물어볼 만한 질문</h2>

@@ -1,16 +1,19 @@
 "use client";
 
+import { PAPERS } from "@/lib/papers";
 import type { Home } from "@/lib/types";
 
-type To = [tab: "home" | "study" | "work" | "todo", id: string];
+type To = [tab: "home" | "study" | "work" | "agency" | "todo", id: string];
 export type Go = (...to: To) => void;
 /** short는 아직 안 했을 때의 버튼, link는 하고 난 뒤 이어서 할 일 */
 type Step = { id: string; done: boolean; t: string; d: string; short: string; to: To; link?: { href: string; t: string } };
 
 /** 영수증을 본 다음 할 일. 하나를 마치면 그다음 행동이 이어진다 */
-export function stepsOf({ homes, places, days, where }: { homes: Pick<Home, "name" | "ko" | "url" | "by">[]; places: { name: string; url: string }[]; days: number | null; where: string }): Step[] {
+export function stepsOf({ papers, homes, places, days, where }: { /** 챙긴 비자 서류 수 */ papers: number; homes: Pick<Home, "name" | "ko" | "url" | "by">[]; places: { name: string; url: string }[]; days: number | null; where: string }): Step[] {
   const h = homes[0], c = places[0];
+  const ready = papers >= PAPERS.length;
   return [
+    { id: "papers", done: ready, t: ready ? "비자 서류 맡기기" : "비자 서류 챙기기", d: ready ? `${PAPERS.length}가지를 다 챙겼어요` : `${PAPERS.length}가지 중 ${papers}가지 챙겼어요`, short: ready ? "맡길 곳 보기" : "서류 보기", to: ready ? ["agency", "agents"] : ["todo", "papers"] },
     { id: "home", done: !!h, t: h ? "고른 집에 빈방 물어보기" : "마음에 드는 집 고르기", d: h ? `${h.ko ?? h.name}${homes.length > 1 ? ` 외 ${homes.length - 1}곳` : ""}` : "체크하면 그 집 월세로 다시 계산해요", short: "집 고르기", to: ["home", "homes"],
       link: h && { href: h.url, t: "문의하기" } },
     { id: "class", done: !!c, t: c ? "고른 곳의 신청 방법 보기" : "일본어 배울 곳 고르기", d: c ? c.name : `${where}에서 가까운 순`, short: "교실 고르기", to: ["study", "classes"],
@@ -33,7 +36,7 @@ export default function NextSteps({ steps, wage, onGo }: { steps: Step[]; wage: 
         ))}
         <li><div><b>생활비를 벌 일자리 보기</b><small>최저임금 시급 {wage.toLocaleString()}엔부터</small></div><button type="button" onClick={() => onGo("work", "jobs")}>공고 보기</button></li>
       </ol>
-      <p className="under">고른 집과 교실, 출국일은 이 기기에 저장돼서 다음에 이어서 볼 수 있어요.</p>
+      <p className="under">챙긴 서류와 고른 집, 교실, 출국일은 이 기기에 저장돼서 다음에 이어서 할 수 있어요.</p>
     </section>
   );
 }

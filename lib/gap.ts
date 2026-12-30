@@ -1,5 +1,15 @@
 import { COSTS, type CostId } from "./calc";
-import { answersOf, weeksOf, type Answer, type AskData, type HitId } from "./ask";
+import { agentsInText, nameHas } from "./agents";
+import { answersOf, readAnswer, weeksOf, type Answer, type AskData, type HitId } from "./ask";
+
+/** AI 이름 대신 고르는 값. 내가 받은 답을 붙여 넣었을 때 */
+export const MINE = "내가 받은 답";
+/** 붙여 넣은 답을 GenRank 답과 똑같은 방법으로 읽는다. 브라우저 안에서만 돌고 보내거나 저장하지 않는다. 워홀 얘기로 보이지 않으면 null */
+export function readMine(text: string, known: readonly string[]): Answer | null {
+  if (text.trim().length < 20 || !/워킹|워홀|유학|일본|비자|도쿄|오사카|후쿠오카/.test(text)) return null;
+  const names = [...new Set([...known.filter((n) => nameHas(text, n)), ...agentsInText(text).map((a) => a.name)])];
+  return { q: "agency", week: "", model: MINE, name: MINE, ...readAnswer(text), names };
+}
 
 /** 화면에 두는 순서. 많이 쓰는 AI부터 */
 const ORDER = ["ChatGPT", "Gemini", "Claude"];
@@ -16,9 +26,9 @@ const quote = (list: Answer[], id: HitId): Quote | null => {
   return a ? { text: a.hits[id]!.replace(/[\s.]+$/, ""), name: a.name, week: a.week, priced: !!a.priced?.includes(id) } : null;
 };
 /** 영수증 항목마다 AI가 얼마인지 말했는지. ai가 비면 모든 AI를 함께 본다. 말만 꺼내고 금액이 없으면 빠진 돈이다 */
-export function gap(d: AskData, ai: string) {
+export function gap(d: AskData, ai: string, mine: Answer | null = null) {
   const all = answersOf(d, "agency");
-  const list = ai ? all.filter((a) => a.name === ai) : all;
+  const list = ai === MINE ? (mine ? [mine] : []) : ai ? all.filter((a) => a.name === ai) : all;
   const rows = COSTS.map((c) => ({ ...c, said: quote(list, c.id) }));
   return { list, rows, missed: rows.filter((x) => !x.said?.priced).map((x) => x.id as CostId), money: quote(list, "money"), proof: quote(list, "proof"), desk: quote(list, "desk"), agentfee: quote(list, "agentfee") };
 }
