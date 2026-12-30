@@ -5,12 +5,12 @@ import { useId, useRef, useState } from "react";
 const SIZES = [10, 30, 50];
 type Item = { id: string };
 type Props<T extends Item> = {
-  title: string; unit?: string; items: T[]; picked?: string[]; onPick?: (ids: string[]) => void; onClear?: () => void;
+  title: string; unit?: string; order?: string; items: T[]; picked?: string[]; onPick?: (ids: string[]) => void; onClear?: () => void;
   name: (t: T) => React.ReactNode; /** 이름 아래 한 줄 */ sub: (t: T) => React.ReactNode; /** 크게 보일 금액 */ cost?: (t: T) => React.ReactNode; /** 오른쪽 그림 */ pic?: (t: T) => React.ReactNode; children: (t: T) => React.ReactNode; intro?: React.ReactNode; empty: React.ReactNode;
 };
 
 /** 10·30·50개씩 나눠 보는 목록. onPick을 주면 체크해서 영수증에 넣을 수 있다 */
-export default function PickList<T extends Item>({ title, unit = "곳", items, picked = [], onPick, onClear, name, sub, cost, pic, children, intro, empty }: Props<T>) {
+export default function PickList<T extends Item>({ title, unit = "곳", order = "가까운 순", items, picked = [], onPick, onClear, name, sub, cost, pic, children, intro, empty }: Props<T>) {
   const [size, setSize] = useState(SIZES[0]);
   const [page, setPage] = useState(0);
   const top = useRef<HTMLDivElement>(null);
@@ -31,7 +31,7 @@ export default function PickList<T extends Item>({ title, unit = "곳", items, p
       {intro}
       {items.length === 0 ? empty : (
         <>
-          <p className="count" aria-live="polite">가까운 순 {items.length}{unit}{pages > 1 && ` 중 ${at * size + 1}~${Math.min(items.length, (at + 1) * size)}번째`}
+          <p className="count" aria-live="polite">{order} {items.length}{unit}{pages > 1 && ` 중 ${at * size + 1}~${Math.min(items.length, (at + 1) * size)}번째`}
             {picked.length > 0 && <> · <b>{picked.length}{unit} 체크</b> <button type="button" className="txt" onClick={onClear}>모두 해제</button></>}</p>
           <ul className="rooms">
             {items.slice(at * size, (at + 1) * size).map((t) => {

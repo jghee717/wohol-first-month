@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --conditions=react-server --import tsx --test tests/unit.test.ts",
+    "test:phone": "node tests/phone.cjs",
     "test:network": "node --conditions=react-server --import tsx --test tests/network.test.ts",
     "typecheck": "tsc --noEmit",
     "data": "py -X utf8 scripts/build_data.py",

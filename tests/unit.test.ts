@@ -1,3 +1,4 @@
+import { MONTH, slipOf, spentBy, tearDay, toldKrw } from "@/lib/days";
 import { compare, named, verdict, withPage, askAgency } from "../lib/agency";
 import { AGENTS, agentsIn, agentsInText, findAgent, searchAgents } from "../lib/agents";
 import { INTAKES, intakePlan, nextIntake } from "../lib/intake";
@@ -453,4 +454,36 @@ test("AI 답에 흔한 모양에서 금액이 나온 항목을 찾는다", () =>
   ];
   const ids = COSTS.map((c) => c.id as string);
   for (const [text, want] of list) assert.deepEqual(readAnswer(text).priced.filter((x) => ids.includes(x)).sort(), [...want].sort(), text);
+});
+
+test("30일째까지 나간 돈은 영수증의 초기 자금과 같다", () => {
+  for (const pref of [1, 13, 27, 40, 47]) for (const housing of ["share", "oneroom", "both"] as const) {
+    const r = calculate({ ...DEFAULTS, pref, housing }, 9);
+    if (r.noRent || r.split) continue; // 둘을 함께 볼 때는 항목마다 범위를 묶어서 합계와 조금 다르다
+    for (const l of ["lo", "hi"] as const) assert.ok(Math.abs(spentBy(r, MONTH, l) - r.initialKrw[l]) < 1, `${pref} ${housing} ${l}`);
+  }
+});
+test("지갑이 비는 날은 돈이 많을수록 늦고, 아낄수록 늦다", () => {
+  const r = calculate(DEFAULTS, 9);
+  assert.equal(tearDay(r, 0), 0);
+  assert.equal(tearDay(r, spentBy(r, 12)), 13);
+  assert.equal(tearDay(r, 1e9), null);
+  let last = 0;
+  for (let w = 0; w <= 4_000_000; w += 100_000) {
+    const [hi, mid, lo] = (["hi", "mid", "lo"] as const).map((l) => tearDay(r, w, l) ?? 999);
+    assert.ok(hi <= mid && mid <= lo && mid >= last, `${w}`);
+    last = mid;
+  }
+});
+test("영수증 줄은 돈이 모자란 날부터 모자람으로 바뀐다", () => {
+  const r = calculate({ ...DEFAULTS, pref: 40 }, 9), rows = slipOf(r, 1_500_000), day = tearDay(r, 1_500_000)!;
+  for (const x of rows) assert.equal(x.left < -1, x.day >= day, `${x.day}일`);
+  assert.ok(Math.abs(rows.reduce((t, x) => t + x.paid, 0) - spentBy(r, MONTH)) < 1);
+});
+test("AI 답이 금액을 말하면 버티는 날이 늘어난다", () => {
+  const r = calculate(DEFAULTS, 9);
+  assert.equal(tearDay(r, toldKrw(r, [])), 0);
+  const some = toldKrw(r, ["fee", "insure", "rent", "movein", "util"]);
+  assert.ok(tearDay(r, some)! >= 1);
+  assert.equal(tearDay(r, toldKrw(r, COSTS.map((c) => c.id))), MONTH + 1);
 });

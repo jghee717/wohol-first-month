@@ -7,6 +7,7 @@ import { genrankUrl, neverSaid, weekText, type Answer, type AskData } from "@/li
 import { findAgent } from "@/lib/agents";
 import { COSTS, costSum, type Result } from "@/lib/calc";
 import { dayKo } from "@/lib/calendar";
+import { tearDay, tearKo, toldKrw } from "@/lib/days";
 import { won } from "@/lib/format";
 import { aiList, gap, MINE, weekly } from "@/lib/gap";
 import { GenRankSource } from "./GenRankSource";
@@ -16,14 +17,13 @@ export const ROWS = COSTS.length;
 const HALF = 30;
 
 /** 제목 아래 한 문장. 센 결과는 영수증에, AI별 비교는 화면 맨 아래에 있다 */
-export function AiLead({ data }: { data: AskData | null }) {
-  const line = data && neverSaid(data);
-  if (!line) return null;
-  return <div className="lead"><p className="lead-line"><strong>{line}</strong> 빠진 금액은 여기서 미리 계산해 드려요.</p></div>;
+export function AiLead({ data, told }: { data: AskData | null; /** AI 답에서 금액이 나온 항목을 더한 돈 */ told: number | null }) {
+  if (!data || told === null) return null;
+  return <div className="lead"><p className="lead-line"><strong>AI {aiList(data).length}곳에 유학원을 물었더니 알려 준 첫 달 돈은 {told < 5_000 ? "0원" : `${Math.round(told / 10_000)}만 원`}.</strong> 들고 갈 돈으로 며칠 버티는지 미리 계산해 드려요.</p></div>;
 }
 
 /** 화면 맨 아래. AI가 유학원을 추천하면서 말하지 않은 돈. 금액은 처음부터 보이고, 원하면 AI가 준 빈칸부터 도장으로 찍어 볼 수 있다 */
-export default function AiGap({ data, message, r, ai, onAi, filled, onFill, text, onText, mine, children }: { data: AskData | null; message: string | null; r: Result; ai: string; onAi: (name: string) => void; filled: number; onFill: (n: number) => void; /** 붙여 넣은 글과 그것을 읽은 결과. 글이 바뀌면 읽은 결과를 돌려준다 */ text: string; onText: (t: string) => boolean; mine: Answer | null; children?: React.ReactNode }) {
+export default function AiGap({ data, message, r, ai, onAi, filled, onFill, text, onText, mine, onDays, children }: { data: AskData | null; message: string | null; r: Result; ai: string; onAi: (name: string) => void; filled: number; onFill: (n: number) => void; /** 붙여 넣은 글과 그것을 읽은 결과. 글이 바뀌면 읽은 결과를 돌려준다 */ text: string; onText: (t: string) => boolean; mine: Answer | null; /** 영수증에서 며칠째에 찢어지는지 보기 */ onDays: () => void; children?: React.ReactNode }) {
   const list = useRef<HTMLUListElement>(null);
   const drag = useRef({ from: 0, y: 0, moved: false, done: 0 });
   const [y, setY] = useState(0);
@@ -66,7 +66,7 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, text
     <section className="gap" aria-labelledby="gap-title">
       <div className="ask-ai">
         <h2>AI {names.length}곳은 뭐라고 답했을까요?</h2>
-        <p>이름을 누르면 AI마다 말해 준 돈과 빠뜨린 돈을 볼 수 있어요. 내가 받은 답을 붙여 넣으면 그 답에서 빠진 돈을 찾아 드려요.</p>
+        <p>{neverSaid(data)} 이름을 누르면 AI마다 말해 준 돈과 빠뜨린 돈을 볼 수 있어요. 내가 받은 답을 붙여 넣으면 그 답에서 빠진 돈을 찾아 드려요.</p>
       </div>
       <div className={full ? "slip" : "slip stamping"} id="slip">
         <fieldset className="ais">
@@ -118,8 +118,9 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, text
           )}
         </div>
         {full && !r.noRent && !own && <button type="button" className="txt" onClick={() => { drag.current = { from: 0, y: 0, moved: false, done: 0 }; setY(0); onFill(0); }}>AI가 준 빈칸부터 도장 찍어 보기</button>}
+        {full && !r.noRent && (!!ai || own) && (() => { const d = tearDay(r, toldKrw(r, g.rows.filter((x) => x.said?.priced).map((x) => x.id))); return <p className="names">{own ? "이 답" : `${ai} 답`}이 알려 준 돈만 들고 가면 <b>{d === 0 ? "출국 전" : tearKo(d)}</b>에 지갑이 비어요. <button type="button" className="txt" onClick={onDays}>영수증에서 보기</button></p>; })()}
         {mine && mine.names.length > 0 && <p className="names">답에 나온 {mine.names.join(", ")} 가운데 일본 비자 접수 명단에 있는 곳은 <b>{mineAgents.length}곳</b>이에요.</p>}
-        {mine && <ShareButton path="/#mine" text={`내가 받은 AI 답에는 워홀 영수증 ${ROWS}칸 중 ${g.missed.length}칸의 금액이 없었어요.${r.noRent || !g.missed.length ? "" : ` 빠진 돈은 ${won(costSum(r, g.missed))} (추정)`}`} />}
+        {mine && <ShareButton path="/#mine" text={`내가 받은 AI 답은 ${tearKo(tearDay(r, toldKrw(r, g.rows.filter((x) => x.said?.priced).map((x) => x.id))))}에 지갑이 비는 답이었어요. 워홀 영수증 ${ROWS}칸 중 ${g.missed.length}칸의 금액이 없었어요.${r.noRent || !g.missed.length ? "" : ` 빠진 돈은 ${won(costSum(r, g.missed))} (추정)`}`} />}
         <details className="said">
           <summary>{own ? "답에서 찾은 구절" : "AI가 실제로 한 말"}</summary>
           <dl>

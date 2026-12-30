@@ -13,7 +13,7 @@ const jp = Noto_Sans_JP({ subsets: ["latin"], variable: "--jp", preload: false }
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: "일본 워홀 초기비용 계산기 | 워홀 첫 달", template: "%s | 워홀 첫 달" },
-  description: "살 동네를 고르면 일본 워홀 초기 자금이 영수증으로 나와요. AI에게 받은 답을 붙여 넣으면 그 답에서 빠진 돈을 찾아 드려요.",
+  description: "들고 갈 돈을 정하면 일본 워홀 첫 달 영수증이 며칠째에 찢어지는지 보여 드려요. AI에게 받은 답이 며칠짜리인지도 붙여 넣어 볼 수 있어요.",
   openGraph: { siteName: "워홀 첫 달", locale: "ko_KR", type: "website" },
 };
 export const viewport: Viewport = { themeColor: "#f8e6e3" };
