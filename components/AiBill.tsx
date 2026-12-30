@@ -16,6 +16,7 @@ export default function AiBill({ data, list, r, onMine, onAgents }: { data: AskD
   if (!data || !names.length) return null;
   const g = gap(data, ""), w = weekly(data), c = compare(list);
   const told = g.rows.filter((x) => x.said?.priced), ids = told.map((x) => x.id);
+  const fee = [...new Set(g.list.filter((a) => a.priced?.includes("agentfee")).map((a) => a.name))];
   const noSum = r.noRent && ids.some((id) => id === "rent" || id === "movein");
   return (
     <section className="ai-bill" aria-labelledby="ai-bill-title">
@@ -31,7 +32,7 @@ export default function AiBill({ data, list, r, onMine, onAgents }: { data: AskD
       </div>
       <details className="how">
         <summary>어떻게 셌나요?</summary>
-        <p>“워킹홀리데이 준비 도와주는 유학원 어디가 좋아?”에 AI가 한 답 {g.list.length}개를 영수증 항목 {g.rows.length}개와 맞춰 봤어요. {told.length ? `금액이 나온 항목은 ${told.map((x) => x.ko).join(", ")}이에요.` : `${g.rows.map((x) => x.ko).join(", ")} 모두 금액이 없었어요.`} {g.agentfee && `${g.agentfee.name}는 유학원 대행 수수료를 말했지만, 유학원에 맡길 때만 드는 돈이라 이 영수증에 없어요. `}{w && (w.gained.length || w.lost.length ? `${dayKo(w.week)} 주에는 지난주와 달라진 항목이 ${w.gained.length + w.lost.length}개 있어요.` : `가장 최근인 ${dayKo(w.week)} 주도 지난주와 같아요.`)} <Link className="src" href="/ask/agency">AI마다 실제로 한 말</Link></p>
+        <p>“워킹홀리데이 준비 도와주는 유학원 어디가 좋아?”에 AI가 한 답 {g.list.length}개를 영수증 항목 {g.rows.length}개와 맞춰 봤어요. {told.length ? `금액이 나온 항목은 ${told.map((x) => x.ko).join(", ")}이에요.` : `${g.rows.map((x) => x.ko).join(", ")} 모두 금액이 없었어요.`} {fee.length > 0 && `유학원에 대행이나 대필을 맡길 때의 수수료는 ${fee.join(", ")}에서 나왔지만, 맡길 때만 드는 돈이라 이 영수증에 넣지 않았어요. `}{w && (w.gained.length || w.lost.length ? `${dayKo(w.week)} 주에는 지난주와 달라진 항목이 ${w.gained.length + w.lost.length}개 있어요.` : `가장 최근인 ${dayKo(w.week)} 주도 지난주와 같아요.`)} <Link className="src" href="/ask/agency">AI마다 실제로 한 말</Link></p>
         {c.total > 0 && <p>AI가 추천한 이름은 {list.map((x) => (x.agent ? `${x.name}(명단에 있음)` : x.name)).join(", ")}이에요. 일본 공관이 공개한 지정 대행기관 명단({LISTS.seoul.date} 서울, {LISTS.busan.date} 부산, 모두 {c.agents}곳)에 같은 이름이 있는지 봤어요.</p>}
         <p>질문에 일본이 없으니 AI가 틀렸다는 뜻은 아니에요. 이름만 견줘서 회사 이름이 다르게 올라간 곳은 놓칠 수 있고, 명단에 없어도 지정 기관에 대신 맡겨 주는 유학원일 수 있어요.</p>
       </details>

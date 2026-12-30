@@ -436,3 +436,21 @@ test("비자 서류 11가지와 챙긴 수", () => {
   assert.equal(papersDone(["p-form", "visa", "없는 것"]), 1);
   assert.deepEqual(parseDone('["visa",3]'), ["visa"]); assert.deepEqual(parseDone("망가짐"), []); assert.deepEqual(parseDone('{"a":1}'), []);
 });
+
+test("AI 답에 흔한 모양에서 금액이 나온 항목을 찾는다", () => {
+  const list: [string, string[]][] = [
+    ["| 월세 | 50,000~80,000엔 |\n| 공과금 | 10,000엔 |\n| 국민건강보험 | 2,000엔 |\n| 워홀 보험 | 30만 원 |", ["rent", "util", "pension", "insure"]],
+    ["셰어하우스 월 ¥60,000, 식비 ¥30,000, 교통비 ¥10,000. 비자 신청비는 무료입니다.", ["rent", "living"]],
+    ["**월세**\n- 쉐어하우스: 5만 엔\n- 원룸: 8만 엔\n\n**식비**\n- 3만 엔 정도", ["rent", "living"]],
+    ["월세:\n6만 엔\n보증금:\n10만 엔\n보험:\n가입 필수", ["rent", "movein"]],
+    ["한 달에 6만 엔 정도의 월세를 예상하세요. 3만 엔의 식비도 필요합니다.", ["rent", "living"]],
+    ["월세 6만~8만 정도 나오고 식비는 3만이면 돼요. 공과금 8,000 JPY.", ["rent", "util", "living"]],
+    // 다른 돈이나 사람 수를 항목의 금액으로 읽지 않는다
+    ["왕복 항공권 40만 원, 잔고증명 280만 원이 필요해요. 월세는 지역마다 달라요.", []],
+    ["생활비로 쓸 돈이 있다는 잔고증명 280만 원이 필요합니다.", []],
+    ["매년 1만 명이 가요. 월세와 보험을 알아보세요. 만 18세부터 가능해요.", []],
+    ["월세\n보증금 10만 엔", ["movein"]],
+  ];
+  const ids = COSTS.map((c) => c.id as string);
+  for (const [text, want] of list) assert.deepEqual(readAnswer(text).priced.filter((x) => ids.includes(x)).sort(), [...want].sort(), text);
+});

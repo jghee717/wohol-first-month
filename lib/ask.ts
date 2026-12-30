@@ -2,15 +2,15 @@
 
 /** 답에서 찾는 말. 순서가 곧 준비 순서다 */
 export const CHECKS = [
-  { id: "proof", ko: "잔고증명", re: /잔고|예금\s?(잔액|증명)|은행\s?잔액/ },
+  { id: "proof", ko: "잔고증명", re: /잔고|예금\s?(잔액|증명)|은행\s?잔액|재정\s?(증명|능력)|자금\s?증명/ },
   // 일본 공관은 서울·부산 관할의 개인 신청을 지정 대행기관으로만 받는다. 여행사라는 말만 나와도 센다
   { id: "desk", ko: "비자 내는 곳", re: /지정[^.\n]{0,15}(대리|대행|기관)|대리\s?신청|여행사/ },
   // 지정 기관에 내는 신청비와 유학원이 받는 수수료는 다른 돈이다
   { id: "fee", ko: "비자 신청비 금액", re: /(신청비|접수비|비자\s?(비용|발급비))[^.\n]{0,25}\d[\d,]*\s?(만\s?)?원/ },
-  { id: "agentfee", ko: "유학원 수수료 금액", re: /(대행|수수료|상담비|상담료)[^.\n]{0,25}\d[\d,]*\s?(만\s?)?원/ },
+  { id: "agentfee", ko: "유학원 수수료 금액", re: /(대행|대필|수수료|상담비|상담료)[^.\n]{0,25}\d[\d,]*\s?(만\s?)?원/ },
   { id: "longstay", ko: "석 달 넘게 머물 때의 보험", re: /장기\s?체류|유학생?\s?보험|(워홀|워킹\s?홀리데이)[^.\n]{0,10}보험|보험[^.\n]{0,20}(1년|12개월)|3개월\s?(을\s?)?(초과|넘|이상)|365일/ },
   { id: "movein", ko: "집에 들어갈 때 내는 돈", re: /보증금|입주비|초기\s?입주|시키킨|레이킨|사례금|청소비/ },
-  { id: "rent", ko: "월세·숙소비", re: /월세|집세|방세|렌트비|주거비|임대료|숙소\s?비|숙박비|[쉐셰]어\s?하우스[^.\n]{0,12}월\s?\d/ },
+  { id: "rent", ko: "월세·숙소비", re: /월세|집세|방세|렌트비|주거비|임대료|숙소\s?비|숙박비|[쉐셰]어\s?하우스[^.\n]{0,12}월\s?[¥₩약]?\s?\d/ },
   { id: "util", ko: "관리비·공과금", re: /관리비|공과금|전기세|가스비/ },
   { id: "living", ko: "생활비", re: /생활비|식비|교통비|물가/ },
   // 건강·고용·산재보험은 다른 항목이라 세지 않는다
@@ -47,7 +47,22 @@ export const question = (id: string) => QUESTIONS.find((q) => q.id === id);
 export type Answer = { q: QuestionId; week: string; model: string; name: string; hits: Partial<Record<HitId, string>>; /** 말에 그치지 않고 금액까지 적은 항목 */ priced?: HitId[]; names: string[] };
 export type AskData = { answers: Answer[] };
 
-const AMOUNT = /\d[\d,.]*\s?(만|천|백만)?\s?(원|엔|円|달러)|[¥₩$]\s?\d/;
+// "6만 정도"처럼 단위를 뺀 금액도 읽되, 1만 명이나 3만 보 같은 수는 뺀다
+const AMOUNT = /\d[\d,.]*\s?(만|천|백만)?\s?(원|엔|円|달러|JPY|KRW)|[¥₩$]\s?\d|\d\s?만(?!\s?(\d|명|곳|건|개|번|보|시간|km|킬로))/;
+/** 항목 이름과 금액 사이에 이런 말이 있으면 그 항목의 금액이 아니다 */
+const OTHER = /잔고|예금|항공|비행기|학비|수업료/;
+/** 항목 이름에 붙은 금액의 끝 자리. "월세 5만 엔", 제목만 있고 다음 줄에 적은 "월세 / - 5만 엔", "6만 엔 정도의 월세"를 찾는다. 없으면 -1 */
+function amountEnd(flat: string, at: number, end: number, same: RegExp): number {
+  const near = flat.slice(at, end + 40).split(/[.!?\n](?!\d)/)[0], a = AMOUNT.exec(near);
+  if (a && !OTHER.test(near.slice(end - at, a.index))) return at + a.index + a[0].length;
+  if (new RegExp(`(${AMOUNT.source})\\s?(정도|가량|안팎|내외|수준|이상|이하)?의\\s?$`).test(flat.slice(Math.max(0, at - 30), at))) return end;
+  const from = flat.lastIndexOf("\n", at) + 1, to = flat.indexOf("\n", end);
+  if (to < 0 || flat.slice(from, to).replace(/[^\p{L}\p{N}]/gu, "").length > 15) return -1;
+  const next = /^\s*(.+)/.exec(flat.slice(to)), line = next?.[1].slice(0, 50) ?? "", b = AMOUNT.exec(line);
+  // 다음 줄이 다른 항목 얘기면 이 항목의 금액으로 보지 않는다
+  if (!b || OTHER.test(line) || CHECKS.some((c) => c.re.source !== same.source && c.re.test(line))) return -1;
+  return to + next![0].length - next![1].length + b.index + b[0].length;
+}
 /** 나온 항목마다 앞뒤 구절을 짧게 남기고, 같은 문장에 금액이 있으면 따로 적는다 */
 export function readAnswer(text: string): { hits: Partial<Record<HitId, string>>; priced: HitId[] } {
   // 링크 주소와 각주 번호, 꾸밈 기호는 빼고 읽는다
@@ -57,12 +72,12 @@ export function readAnswer(text: string): { hits: Partial<Record<HitId, string>>
     const found = [...flat.matchAll(new RegExp(c.re.source, c.re.flags.replace("g", "") + "g"))];
     // 한국 최저임금 얘기는 세지 않는다
     if (!found.length || (c.id === "wage" && !JAPAN.re.test(flat))) continue;
-    // 항목 이름 뒤 40자 안, 같은 문장에 금액이 있는 구절을 먼저 쓴다
-    const rich = found.find((x) => AMOUNT.test(flat.slice(x.index, x.index + x[0].length + 40).split(/[.!?\n](?!\d)/)[0]));
+    // 금액이 붙어 있는 구절을 먼저 쓴다
+    const rich = found.find((x) => amountEnd(flat, x.index, x.index + x[0].length, c.re) >= 0);
     if (rich) priced.push(c.id);
     const m = rich ?? found[0];
     // 낱말 중간에서 자르지 않는다
-    let from = Math.max(0, m.index - 18), to = m.index + m[0].length + 22;
+    let from = Math.max(0, m.index - 18), to = Math.max(m.index + m[0].length + 22, rich ? Math.min(amountEnd(flat, m.index, m.index + m[0].length, c.re), m.index + 60) : 0);
     if (from > 0 && /\S/.test(flat[from - 1])) { const gap = flat.slice(from, m.index).search(/\s/); if (gap >= 0) from += gap; }
     if (to < flat.length && /\S/.test(flat[to])) { const gap = flat.slice(m.index + m[0].length, to).search(/\s\S*$/); if (gap > 0) to = m.index + m[0].length + gap; }
     const cut = flat.slice(from, to).replace(/\s+/g, " ").trim();
