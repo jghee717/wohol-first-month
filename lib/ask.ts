@@ -13,6 +13,7 @@ export const CHECKS = [
   { id: "rent", ko: "월세·숙소비", re: /월세|집세|방세|렌트비|주거비|임대료|숙소\s?비|숙박비|[쉐셰]어\s?하우스[^.\n]{0,12}월\s?[¥₩약]?\s?\d/ },
   { id: "util", ko: "관리비·공과금", re: /관리비|공과금|전기세|가스비/ },
   { id: "living", ko: "생활비", re: /생활비|식비|교통비|물가/ },
+  { id: "phone", ko: "통신비", re: /통신비|통신\s?요금|유심|알뜰폰|(휴대폰|핸드폰)\s?(요금|비용)|e-?sim/i },
   // 건강·고용·산재보험은 다른 항목이라 세지 않는다
   { id: "insure", ko: "여행·체류 보험", re: /(?:^|[^강용재\s]\s?)보험/ },
   { id: "pension", ko: "국민연금·건강보험", re: /국민\s?연금|건강\s?보험/ },
@@ -31,7 +32,7 @@ export const checkName = (id: HitId) => ALL.find((c) => c.id === id)!.ko;
 
 export type Tab = "home" | "study" | "work" | "agency" | "todo";
 export const QUESTIONS = [
-  { id: "agency", slug: "education-study-abroad-best-general-4", text: "워킹홀리데이 준비 도와주는 유학원 어디가 좋아?", short: "워홀 유학원", tab: "agency", main: "desk", look: ["proof", "desk", "rent", "util", "movein", "living", "pension", "insure", "fee", "agentfee", "japan"],
+  { id: "agency", slug: "education-study-abroad-best-general-4", text: "워킹홀리데이 준비 도와주는 유학원 어디가 좋아?", short: "워홀 유학원", tab: "agency", main: "desk", look: ["proof", "desk", "rent", "util", "movein", "living", "phone", "pension", "insure", "fee", "agentfee", "japan"],
     again: "일본 워킹홀리데이 비자 신청을 도와주는 유학원을 알려 줘. 대행비가 얼마인지, 대사관 신청비가 들어 있는지, 어학원 등록이 조건인지도 출처와 함께 적어 줘." },
   { id: "sharehouse", slug: "realestate-coliving-transactional-general", text: "보증금 적게 드는 셰어하우스 브랜드 추천해 줘", short: "쉐어하우스", tab: "home", main: "japan", look: ["japan", "movein", "rent"],
     again: "일본 {도시}에서 외국인이 계약할 수 있는 쉐어하우스를 알려 줘. 월세, 관리비, 등록비, 보증금, 퇴실 청소비를 엔으로 나눠서 출처와 함께 적어 줘." },

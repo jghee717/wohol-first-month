@@ -2,19 +2,16 @@ import "server-only";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import saved from "@/data/genrank.json";
+import savedPairs from "@/data/genrank-pairs.json";
+import homes from "@/data/homes.json";
 import type { AskData } from "./ask";
-import { ApiError, completedWeeks, fetchLatest, lastWeek, merge } from "./genrank-core";
+import { completedWeeks, fetchLatest, fetchPairs, lastWeek, merge, mergePairs, staleLangs } from "./genrank-core";
+import { offerOf, phoneOf, type PairData } from "./pair";
+import { reason } from "./reason";
+import type { Home } from "./types";
 
 /** message는 새 답을 못 받았을 때의 이유. fresh는 저장해 둔 주보다 새로운 주를 받았는지 */
 export type Ask = { data: AskData | null; message: string | null; fresh: boolean };
-
-export function reason(e: unknown) {
-  const s = e instanceof ApiError ? e.status : 0;
-  if (s === 401 || s === 403) return "GenRank 키가 맞지 않아 새 답을 받지 못했어요.";
-  if (s === 429) return "GenRank 호출 한도를 넘었어요. 한 시간 안에 다시 받아요.";
-  if (s === 404) return "GenRank에서 해당 질문을 찾지 못했어요.";
-  return "GenRank가 응답하지 않아요. 한 시간 안에 다시 받아요.";
-}
 
 export const getAsk = cache(async (): Promise<Ask> => {
   const base = saved as unknown as AskData;
@@ -32,3 +29,25 @@ export const getAsk = cache(async (): Promise<Ask> => {
     return { data: has ? base : null, message: reason(e), fresh: false };
   }
 });
+
+/** 한국어와 일본어로 똑같이 묻는 질문 세 쌍. 한국어는 매주, 일본어는 매달 재서 새로 잰 언어만 다시 받는다 */
+export const getPairs = cache(async (): Promise<{ data: PairData | null; message: string | null }> => {
+  const base = savedPairs as unknown as PairData;
+  const key = process.env.GENRANK_API_KEY;
+  if (!key) return { data: base.answers.length ? base : null, message: null };
+  try {
+    const check = async (lang: "ko" | "ja", weeks: number) => (await completedWeeks(key, weeks, { next: { revalidate: 21_600 } }, lang)).at(-1) ?? "";
+    const [ko, ja] = await Promise.all([check("ko", 2), check("ja", 8)]);
+    const langs = staleLangs(base, { ko, ja });
+    if (!langs.length) return { data: base, message: null };
+    const fresh = await unstable_cache(() => fetchPairs(key, langs), ["genrank-pairs-1", ko, ja], { revalidate: 30 * 86_400 })();
+    return { data: mergePairs(base, fresh), message: null };
+  } catch (e) {
+    return { data: base.answers.length ? base : null, message: reason(e) };
+  }
+});
+/** 일본어 답으로 정한 처음 월세와 통신비. 화면과 페이지 제목이 같은 금액을 쓴다 */
+export async function aiCosts(pref: number) {
+  const { data } = await getPairs();
+  return { offer: offerOf(data, homes as unknown as Home[], pref), phone: phoneOf(data) };
+}

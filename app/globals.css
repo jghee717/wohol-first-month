@@ -286,7 +286,7 @@ dl.pair { display:flex; justify-content:space-between; gap:14px; padding-bottom:
 /* 같은 돈으로 도시마다 뽑힌 길이가 다른 영수증 */
 .hang { position:relative; margin:18px -20px 14px; padding:16px 20px 22px; background:var(--desk); } .hang h4 { margin:0 0 14px; font-size:16px; font-weight:600; } .hang ul { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start; border-top:8px solid #2b2322; padding-inline:8px; }
 .hang button { display:flex; flex-direction:column-reverse; justify-content:space-between; width:100%; padding:10px 4px 20px; border:0; background:var(--paper); text-align:center; transition:height .35s cubic-bezier(.2,1.3,.5,1); clip-path:polygon(0 0,100% 0,100% calc(100% - 5px),91% calc(100% - 12px),80% calc(100% - 3px),68% calc(100% - 13px),56% calc(100% - 5px),43% calc(100% - 14px),31% calc(100% - 4px),19% calc(100% - 12px),8% calc(100% - 3px),0 calc(100% - 10px)); }
-.hang b { font:400 25px/1.15 var(--d); } .hang [aria-current] b { color:var(--red); } .hang h4 small { font-weight:400; font-size:14px; color:#5c4f4d; } .hang span { font-size:15px; font-weight:600; }
+.hang .under { margin-top:14px; } .hang b { font:400 25px/1.15 var(--d); } .hang [aria-current] b { color:var(--red); } .hang h4 small { font-weight:400; font-size:14px; color:#5c4f4d; } .hang span { font-size:15px; font-weight:600; }
 @media (prefers-reduced-motion:reduce) { .rip,.rip~.day { animation:none; } .hang button { transition:none; } }
 @media print { .days { display:none; } }
 /* 손으로 당기는 종이. 뽑는 동안만 높이를 손가락에 맞추고, 다 나오면 원래 높이로 둔다 */
@@ -322,3 +322,31 @@ dl.pair { display:flex; justify-content:space-between; gap:14px; padding-bottom:
 .lead .src { white-space:nowrap; }
 @media (min-width:860px) { .stubs { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (prefers-reduced-motion:reduce) { .pull.hint span,.on-tape,.scrap { animation:none; } .scrap { display:none; } }
+/* 찢어진 자리에서 일본어로 다시 묻기. 읽은 만큼 문장이 붉게 찬다 */
+.ask-ja { display:grid; gap:12px; margin-top:14px; } .ask-ja .say-why { max-width:21em; margin-inline:auto; font-size:16px; line-height:1.55; } .say-why b { font-weight:600; color:#a3140f; }
+.phrase { padding:18px 14px 16px; background:var(--paper); text-align:center; }
+.say-ja { font:600 24px/1.4 var(--jp),var(--f); word-break:keep-all; overflow-wrap:normal; } .rip .say-ja span { font-size:inherit; color:var(--ink); } .say-ko { margin-top:6px; font-size:16px; color:var(--sub); }
+.ask-ja .say-go { display:flex; align-items:center; justify-content:center; gap:10px; min-height:56px; margin:0; background:var(--red); font:400 21px/1.2 var(--d); } .say-go svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+.say-alt { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .say-alt button { min-height:48px; padding:0 8px; border:0; border-radius:4px; background:var(--paper); font-size:15px; font-weight:600; }
+.say-how { font-size:14px; line-height:1.5; color:#5c4f4d; }
+.say { display:grid; justify-items:center; gap:10px; padding:0 20px 4px; text-align:center; } .say .phrase { width:calc(100% + 40px); padding:24px 20px 22px; clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 8px),85% 100%,80% calc(100% - 8px),75% 100%,70% calc(100% - 8px),65% 100%,60% calc(100% - 8px),55% 100%,50% calc(100% - 8px),45% 100%,40% calc(100% - 8px),35% 100%,30% calc(100% - 8px),25% 100%,20% calc(100% - 8px),15% 100%,10% calc(100% - 8px),5% 100%,0 calc(100% - 8px)); }
+.say .say-ja { font-size:26px; } .say .say-ja span { background:linear-gradient(90deg,var(--red) calc(var(--p,0)*100%),#b9b2b0 0); background-clip:text; -webkit-background-clip:text; color:transparent; }
+.say .main { margin:0; } .say-level { width:calc(28px + var(--v,0)*200px); height:6px; border-radius:3px; background:var(--red); }
+/* 일본어 답으로 이어서 인쇄된 자리 */
+.ja-slip { margin-inline:-20px; } .ja-slip summary { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:48px; padding:6px 20px; background:#f3cdc8; font-size:16px; font-weight:600; cursor:pointer; list-style:none; } .ja-slip summary::-webkit-details-marker { display:none; } .ja-slip summary b { font:400 21px/1.2 var(--d); color:#a3140f; }
+.ja-slip details>div { padding:4px 20px 18px; } .ja-slip section { padding:14px 0 12px; border-bottom:2px dashed var(--ink); } .ja-slip h4 { margin:0 0 6px; font-size:16px; font-weight:600; } .ja-slip h4 span { display:block; font:600 17px/1.45 var(--jp),var(--f); color:var(--red); }
+.ja-slip li,.ja-slip .got,.ja-slip .sum { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:5px 0; } .ja-slip small { font-size:14px; color:var(--sub); } .ja-slip li small { margin-left:7px; } .ja-slip li b { flex:none; font-weight:600; font-size:15px; } .ja-slip .got { margin-top:4px; padding-top:9px; border-top:1px solid var(--line); font-size:15px; } .ja-slip .got b { flex:none; font:700 17px/1.4 var(--n); }
+.ja-slip .sum { padding:14px 0 10px; font-weight:600; } .ja-slip .sum small { display:block; font-weight:400; } .ja-slip .sum b { flex:none; font:400 30px/1.1 var(--d); color:var(--red); } .ja-slip .two .more:only-child { grid-column:1/-1; }
+/* 접어 둔 항목별 금액 */
+.parts { margin-top:22px; border-bottom:2px dashed var(--ink); } .part summary { display:flex; align-items:center; gap:10px; min-height:56px; padding:8px 0; border-top:2px dashed var(--ink); font-size:16px; font-weight:600; cursor:pointer; list-style:none; } .part summary::-webkit-details-marker { display:none; } .part summary span { flex:1; min-width:0; } .part summary b { font:700 16px/1.4 var(--n); white-space:nowrap; }
+.part summary::after { content:""; flex:none; width:9px; height:9px; margin:-5px 3px 0 2px; border:solid var(--ink); border-width:0 2px 2px 0; transform:rotate(45deg); } .part[open] summary::after { margin-top:5px; transform:rotate(225deg); } .part>:last-child { padding-bottom:12px; }
+/* 당기기 전에는 영수증 끝까지만 보인다 */
+.rolled .after { display:none; }
+.reload { margin:12px 0 14px; font-size:15px; } .reload .txt { min-height:44px; margin-left:-4px; } .reload.bad { padding:12px 14px; border:1.5px solid var(--red); background:var(--paper); } .reload p:empty { display:none; } .reload .txt:disabled { color:var(--sub); }
+@media print { .part summary::after { display:none; } .part { break-inside:avoid; } }
+.unfold { display:none; background:var(--paper); font-weight:600; }
+.pages p small { display:block; font-size:15px; color:var(--sub); }
+/* 한국어 답과 일본어 답을 나란히 */
+.langs { display:grid; grid-template-columns:1fr 1fr; gap:0; margin-top:16px; border-block:2px dashed var(--ink); } .langs>div { padding:14px 12px 14px 0; min-width:0; } .langs>div+div { padding:14px 0 14px 12px; border-left:2px dashed var(--ink); } .langs h3 { font-size:16px; font-weight:600; } .langs .q[lang=ja] { word-break:normal; line-break:strict; overflow-wrap:normal; text-wrap:balance; } .langs .q { min-height:3.2em; margin-top:4px; font-size:15px; line-height:1.55; color:var(--sub); } .langs>div+div :is(h3,.q) { color:var(--red); }
+.langs li { padding:7px 0; border-top:1px solid var(--line); font-size:16px; font-weight:600; line-height:1.4; } .langs li small { display:block; font-size:14px; font-weight:400; color:var(--sub); } .langs ol { margin-top:10px; }
+.fees th { padding-right:8px; font-weight:600; word-break:keep-all; overflow-wrap:normal; } .fees th small { display:block; font-size:14px; font-weight:400; color:var(--sub); } .fees td { font-family:inherit; font-weight:400; white-space:nowrap; } .fees td b { font-weight:600; }

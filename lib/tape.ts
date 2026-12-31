@@ -18,13 +18,15 @@ export function tapesOf(r: Result, wallet: number, stays: Stay[], cities: City[]
   const day = tearDay(r, wallet);
   if (r.noRent || day === null || day > MONTH) return [];
   const full = moneyTo(r, MONTH), money = (krw: number, note: string): Tape => ({ id: `krw${krw}`, krw, label: `${Math.round(krw / MAN)}만 원 들고 가기`, note, day: tearDay(r, krw) });
-  // 출국도 못 하는 돈이면 집이나 도시를 바꿔도 그대로라서 돈부터 고르게 한다
-  if (day === 0) return [money(moneyTo(r, 14), "두 주를 버티는 돈"), money(full, "한 달을 버티는 돈"), money(BALANCE_PROOF_KRW, "잔고증명으로 보여 주는 돈")].filter((t, i, all) => !all.slice(0, i).some((x) => far(x.day) >= far(t.day)));
+  // 출국도 못 하거나 바로 비는 돈이면 집이나 도시를 바꿔도 그대로라서 돈부터 고르게 한다
+  const byMoney = () => [money(moneyTo(r, 14), "두 주를 버티는 돈"), money(full, "한 달을 버티는 돈"), money(BALANCE_PROOF_KRW, "잔고증명으로 보여 주는 돈")].filter((t, i, all) => !all.slice(0, i).some((x) => far(x.day) >= far(t.day)));
+  if (day === 0) return byMoney();
   const out: Tape[] = [];
   const longest = <T extends { r: Result }>(list: T[]) => list.map((x) => ({ x, day: tearDay(x.r, wallet), cost: spentBy(x.r, MONTH) })).filter((v) => far(v.day) > day).sort((a, b) => far(b.day) - far(a.day) || a.cost - b.cost)[0];
   const h = longest(stays), c = longest(cities);
+  if (!h && !c && day < 7) return byMoney();
   if (h) out.push({ id: `home${h.x.id}`, home: h.x.id, label: h.x.name, note: h.x.note, day: h.day });
-  if (c) out.push({ id: `city${c.x.pref}`, pref: c.x.pref, label: `${c.x.ko}로 바꾸기`, note: "평균 월세 기준", day: c.day });
+  if (c) out.push({ id: `city${c.x.pref}`, pref: c.x.pref, label: `${c.x.ko}로 바꾸기`, note: "그 지역 평균 월세 기준", day: c.day });
   return [...out, money(full, `${Math.round((full - wallet) / MAN)}만 원 더`)];
 }
 /** "+9일" */

@@ -15,7 +15,7 @@ export function dueOn(r: Pay, day: number, l: Level = "mid"): number {
   if (day === 0) return c("fee") + c("insure");
   const first = (day - 1) % MONTH === 0, last = day % MONTH === 0, late = r.types.length === 1 && r.types[0] === "oneroom";
   return c("living") / MONTH
-    + (first ? c("rent") + (late ? 0 : c("util")) : 0)
+    + (first ? c("rent") + c("phone") + (late ? 0 : c("util")) : 0)
     + (day === 1 ? c("movein") + at(r.study.krw, l) : 0)
     + (last ? c("pension") + (late ? c("util") : 0) : 0);
 }

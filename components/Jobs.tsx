@@ -5,6 +5,7 @@ import prefs from "@/data/prefs.json";
 import wages from "@/data/wages.json";
 import { SOURCES } from "@/data/costs";
 import { away, km, signs, yen } from "@/lib/format";
+import { failKo, LIMIT } from "@/lib/fail";
 import { distanceKm } from "@/lib/geo";
 import { JOB_TYPES, jobLinks, matchTypes, postingUrl, zoomFor, type JobType } from "@/lib/jobs";
 import type { Place, Posting } from "@/lib/types";
@@ -13,8 +14,9 @@ import DualRange, { DISTANCE, kmText } from "./DualRange";
 import ItemMap from "./ItemMap";
 import MapView from "./MapView";
 import PickList from "./PickList";
+import Waiting from "./Waiting";
 
-type Got = { pref: number; try: number; data: { checked: string; live: boolean; jobs: Posting[] } | null };
+type Got = { pref: number; try: number; data: { checked: string; live: boolean; jobs: Posting[] } | null; /** 못 받은 까닭 */ why?: string };
 
 export default function Jobs({ place, fx, on }: { place: Place; fx: number; on: boolean }) {
   const [dist, setDist] = useState({ lo: 0, hi: DISTANCE.max });
@@ -27,11 +29,14 @@ export default function Jobs({ place, fx, on }: { place: Place; fx: number; on: 
   useEffect(() => {
     if (!on || ready) return;
     const ctl = new AbortController();
+    let left = false, late = false;
+    const limit = setTimeout(() => { late = true; ctl.abort(); }, LIMIT);
     fetch(`/api/jobs?pref=${place.pref}`, { signal: ctl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data) => setGot({ pref: place.pref, try: retry, data }))
-      .catch(() => { if (!ctl.signal.aborted) setGot({ pref: place.pref, try: retry, data: null }); });
-    return () => ctl.abort();
+      .catch((e) => { if (!left) setGot({ pref: place.pref, try: retry, data: null, why: failKo(late ? { name: "TimeoutError" } : e, navigator.onLine) }); })
+      .finally(() => clearTimeout(limit));
+    return () => { left = true; clearTimeout(limit); ctl.abort(); };
   }, [on, ready, place.pref, retry]);
 
   const pref = prefs[place.pref - 1].ko;
@@ -58,8 +63,8 @@ export default function Jobs({ place, fx, on }: { place: Place; fx: number; on: 
         <DualRange label="거리" {...DISTANCE} value={dist} onChange={setDist} format={kmText} />
       </Fold>
 
-      {!ready && <p className="empty" role="status">{pref} 공고를 불러오고 있어요.</p>}
-      {ready && !data && <p className="empty" role="alert">공고를 불러오지 못했어요. <button type="button" className="txt" onClick={() => setRetry((n) => n + 1)}>다시 시도</button></p>}
+      {!ready && on && <Waiting key={`${place.pref}-${retry}`} text={`${pref} 공고를 불러오고 있어요.`} slow="평소보다 오래 걸리고 있어요. 아래 구인 사이트 링크는 지금 바로 쓸 수 있어요." />}
+      {ready && !data && <p className="empty" role="alert">공고를 불러오지 못했어요. {got.why} <button type="button" className="txt" onClick={() => setRetry((n) => n + 1)}>다시 시도</button></p>}
       {data && (
         <PickList key={`${place.lat}-${place.lng}-${types.join()}-${dist.lo}-${dist.hi}`} title="가까운 아르바이트 공고" unit="건" items={list}
           name={(j) => <a href={postingUrl(j.id)} target="_blank" rel="noopener noreferrer">{j.title}</a>} sub={(j) => <><span lang="ja">{j.org}</span><br />{j.st ? `${j.st}${j.min ? ` ${j.by} ${j.min}분` : ""}` : j.city}, {away(j.km, true)}</>}

@@ -22,8 +22,12 @@ import { gainKo, moneyTo, tapesOf } from "@/lib/tape";
 import { withWon, yenWon } from "@/lib/format";
 import { foldHangul, kanaToHangul } from "@/lib/hangul";
 import saved from "@/data/genrank.json";
+import pairs from "@/data/genrank-pairs.json";
+import { answersIn, ENOUGH, lastOf, namesIn, offerOf, overlap, PAIRS, pairUrl, phoneOf, plansIn, readFees, type PairData } from "@/lib/pair";
+import { reason } from "@/lib/reason";
+import { failKo } from "@/lib/fail";
 import { brandUrl, byModel, CHECKS, finding, genrankUrl, question, QUESTIONS, neverSaid, readAnswer, tally, type AskData } from "@/lib/ask";
-import { ApiError, completedWeeks, fetchLatest, lastWeek, merge } from "@/lib/genrank-core";
+import { ApiError, completedWeeks, fetchLatest, fetchPairs, lastWeek, merge, mergePairs, staleLangs } from "@/lib/genrank-core";
 import { JOB_TYPES, jobLinks, matchTypes, postingUrl } from "@/lib/jobs";
 import { stillOpen } from "@/lib/postings";
 import jobs from "@/data/jobs.json";
@@ -530,4 +534,75 @@ test("GenRank 링크는 API가 준 주소로만 만든다", () => {
   const l = named(d);
   assert.ok(l.filter((x) => x.url).length >= l.length * .9, "이름마다 브랜드 페이지가 있다");
   for (const x of l) if (x.url) assert.ok(x.url.startsWith("https://www.genrank.com/ko-kr/e/") && x.url.length > 34, x.name);
+});
+
+const PD = pairs as unknown as PairData, HOMES = homes as unknown as Home[];
+test("알뜰폰 답에서 회사, 용량, 요금을 짝짓는다", () => {
+  const f = (t: string) => readFees(t).map((x) => `${x.brand} ${x.gb} ${x.yen}`);
+  assert.deepEqual(f("LINEMO（ソフトバンク回線）: ミニプラン（3GB）が月額990円"), ["LINEMO 3 990"]);
+  // 회사 이름은 위 제목에, 요금은 아래 줄에 있다
+  assert.deepEqual(f("- 楽天モバイル\n  - 料金目安：〜3GB：1,078円 ／ 〜20GB：2,178円 ／ 20GB超（無制限）：3,278円"), ["楽天モバイル 3 1078", "楽天モバイル 20 2178", "楽天モバイル 0 3278"]);
+  // 한 줄에 회사가 둘이면 금액 바로 앞의 회사 것이다
+  assert.deepEqual(f("月3GB前後ならLINEMOやpovo2.0。LINEMOは990円から、povo2.0は基本料0円から"), ["LINEMO 3 990"]);
+  assert.deepEqual(f("| とにかく安く | **日本通信SIM** | 1GB・月290円など |"), ["日本通信SIM 1 290"]);
+  // 회사를 모르는 금액과, 답 끝에 붙은 검색 결과의 금액은 세지 않는다
+  assert.deepEqual(f("月5,000円以上の節約になります"), []);
+  assert.deepEqual(f("ahamo\n  References\n  [格安SIM比較](https://a.b) 40GBまで3,135円"), []);
+});
+test("같은 회사의 한국어와 일본어 표기를 하나로 센다", () => {
+  const a = (lang: "ko" | "ja", names: string[]): PairData["answers"][number] => ({ q: "house", lang, week: "2026-12-27", model: names.join(), name: "가", names, slugs: { [names[0]]: "주소" } });
+  const d: PairData = { answers: [a("ko", ["보더리스 하우스", "에피소드"]), a("ja", ["ボーダレスハウス", "オークハウス"]), a("ja", ["オークハウス", "Oakhouse"])] };
+  assert.deepEqual(namesIn(d, "house", "ja").map((x) => [x.ko, x.count]), [["오크하우스", 2], ["보더리스 하우스", 1]]);
+  assert.deepEqual(overlap(d), { ko: 2, ja: 2, both: ["보더리스 하우스"] });
+  assert.equal(namesIn(d, "house", "ja")[0].url, "https://www.genrank.com/ja-jp/e/%EC%A3%BC%EC%86%8C");
+  assert.deepEqual([pairUrl("sim", "ko"), pairUrl("sim", "ja")], ["https://www.genrank.com/ko-kr/q/telecom-best-general-4", "https://www.genrank.com/ja-jp/q/telecom-best-general-4-ja"]);
+});
+test("저장된 일본어 답으로 월세와 통신비를 정한다", () => {
+  for (const p of PAIRS) for (const lang of ["ko", "ja"] as const) assert.ok(answersIn(PD, p.id, lang).length >= 4, `${p.id} ${lang}`);
+  const phone = phoneOf(PD)!, offer = offerOf(PD, HOMES, 13)!, plans = plansIn(PD);
+  for (const x of plans.list) assert.ok(x.count > plans.total / 2 && x.yen >= 200 && x.yen < 10_000, x.brand);
+  // 추천에 나온 회사의 집만 쓰고, 아무도 추천하지 않으면 지역 평균으로 돌아간다
+  assert.ok(offer.n >= ENOUGH && offer.rent.lo <= offer.rent.hi && offer.once.lo <= offer.once.hi);
+  assert.equal(offerOf({ answers: PD.answers.filter((a) => a.q !== "house") }, HOMES, 13), null);
+  const only: PairData = { answers: PD.answers.map((a) => (a.q === "house" ? { ...a, names: ["ボーダレスハウス"] } : a)) };
+  assert.deepEqual(offerOf(only, HOMES, 13)!.by, ["보더리스 하우스"]); assert.ok(offerOf(only, HOMES, 13)!.n < offer.n);
+  const r = calculate({ ...DEFAULTS, offer, phone }, 8), avg = calculate({ ...DEFAULTS, offer, phone, basis: "avg" }, 8);
+  near(r.costs.rent.lo, offer.rent.lo * 8); near(r.costs.movein.hi, offer.once.hi * 8); near(r.costs.phone.hi, phone.hi * 8);
+  near(avg.costs.rent.lo, averageRent(13, "share").lo * 8); assert.equal(avg.offer, null);
+  // 집이 적은 지역은 추천 회사의 집 몇 곳으로 정하지 않는다
+  const few = offerOf(PD, HOMES, 40)!; assert.ok(few.n < ENOUGH); assert.equal(calculate({ ...DEFAULTS, pref: 40, offer: few, phone }, 8).offer, null);
+});
+test("통신비를 따로 적어도 생활비와 합친 돈은 그대로다", () => {
+  const phone = phoneOf(PD)!;
+  for (const pref of [1, 13, 27, 47]) {
+    const a = calculate({ ...DEFAULTS, pref }, 8), b = calculate({ ...DEFAULTS, pref, phone }, 8);
+    near(a.initialKrw.lo, b.initialKrw.lo); near(a.initialKrw.hi, b.initialKrw.hi);
+    assert.ok(b.costs.living.lo <= b.costs.living.hi);
+  }
+});
+test("일본어 답은 새로 잰 언어만 다시 받고, 못 받은 질문은 남긴다", async () => {
+  assert.deepEqual(staleLangs(PD, { ko: lastOf(PD, "ko"), ja: lastOf(PD, "ja") }), []);
+  assert.deepEqual(staleLangs(PD, { ko: lastOf(PD, "ko"), ja: "2099-01-03" }), ["ja"]);
+  const real = globalThis.fetch, seen: string[] = [];
+  try {
+    globalThis.fetch = (async (u: string) => { seen.push(u); return Response.json({ results: [{ week_start: "2099-01-03", question: { slug: "telecom-best-general-4-ja", text: "" }, models: [], responses: [
+      { model_id: "yahoo-japan/agent-i", status: "ok", response_text: "LINEMO 3GB 990円", entities: [{ name: "LINEMO", slug: "linemo", rank: 1 }] }, { model_id: "x", status: "empty", response_text: null, entities: [] }] }] }); }) as typeof fetch;
+    const got = await fetchPairs("test-only", ["ja"]);
+    assert.equal(seen.length, 1); assert.ok(seen[0].includes("language=ja") && seen[0].includes("realestate-coliving-best-general-ja"));
+    assert.equal(got.answers.length, 1); assert.equal(got.answers[0].name, "야후 재팬"); assert.deepEqual(got.answers[0].fees, [{ brand: "LINEMO", gb: 3, yen: 990 }]);
+    const m = mergePairs(PD, got);
+    assert.equal(answersIn(m, "sim", "ja").length, 1); assert.equal(answersIn(m, "house", "ja").length, answersIn(PD, "house", "ja").length);
+  } finally { globalThis.fetch = real; }
+});
+test("저장 파일에는 답의 원문이 없다", () => {
+  for (const a of PD.answers) for (const k of Object.keys(a)) assert.ok(["q", "lang", "week", "model", "name", "names", "slugs", "fees"].includes(k), k);
+});
+test("GenRank가 안 될 때 까닭을 나눠 알린다", () => {
+  const text = [new ApiError(401), new ApiError(429), new ApiError(404), new ApiError(503), Object.assign(new Error(""), { name: "TimeoutError" }), new Error("fetch failed")].map(reason);
+  assert.equal(new Set(text).size, text.length);
+  assert.match(text[3], /503/); assert.match(text[4], /12초/);
+});
+test("자료를 못 받으면 인터넷, 시간 초과, 서버 문제를 나눠 알린다", () => {
+  const text = [failKo(new Error(""), false), failKo(Object.assign(new Error(""), { name: "TimeoutError" }), true), failKo(new Error("500"), true)];
+  assert.equal(new Set(text).size, 3); assert.match(text[0], /인터넷/); assert.match(text[1], /20초/);
 });

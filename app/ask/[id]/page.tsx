@@ -4,16 +4,27 @@ import { notFound } from "next/navigation";
 import { Brand, GenRankSource } from "@/components/GenRankSource";
 import CopyButton from "@/components/CopyButton";
 import { brandUrl, answersOf, byModel, checkName, finding, question, QUESTIONS, tally, weeksOf, weekText } from "@/lib/ask";
-import { getAsk } from "@/lib/genrank";
+import { getAsk, getPairs } from "@/lib/genrank";
+import { overlap, pairFinding, PAIRS } from "@/lib/pair";
+import PairPage from "@/components/PairPage";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
-export const generateStaticParams = () => QUESTIONS.map((q) => ({ id: q.id }));
+/** 한국어 질문은 id, 한국어와 일본어를 견주는 질문은 page가 주소가 된다 */
+export const generateStaticParams = () => [...QUESTIONS.map((q) => q.id), ...PAIRS.map((p) => p.page)].map((id) => ({ id }));
+const pairAt = (id: string) => PAIRS.find((p) => p.page === id);
 type P = { params: Promise<{ id: string }> };
 const TAB = { home: "집 구하기", study: "교육", work: "일자리", agency: "유학원", todo: "할 일" } as const;
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const q = question((await params).id);
+  const { id } = await params, pair = pairAt(id);
+  if (pair) {
+    const { data } = await getPairs();
+    const title = (data && pairFinding(data, pair.id)) ?? `일본 ${pair.short} 추천`, n = data ? overlap(data, [pair.id]) : null;
+    const description = `GenRank가 “${pair.ko}”를 한국어와 일본어로 AI에게 물은 답을 나란히 견줬어요. ${n ? `한국어로는 ${n.ko}곳, 일본어로는 ${n.ja}곳이 나왔고 겹치는 곳은 ${n.both.length}곳이에요. ` : ""}일본 워홀에서 쓸 ${pair.short} 정보와 일본어 질문 문장도 있어요.`;
+    return { title, description, alternates: { canonical: `/ask/${id}` }, openGraph: { title, description, url: `/ask/${id}` } };
+  }
+  const q = question(id);
   if (!q) return {};
   const { data } = await getAsk();
   const f = data && finding(data, q.id);
@@ -23,7 +34,9 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 }
 
 export default async function Page({ params }: P) {
-  const q = question((await params).id);
+  const { id } = await params, pair = pairAt(id);
+  if (pair) { const { data, message } = await getPairs(); return <PairPage data={data} message={message} id={pair.id} />; }
+  const q = question(id);
   if (!q) notFound();
   const { data, message } = await getAsk();
   const list = data ? answersOf(data, q.id) : [];
@@ -77,7 +90,7 @@ export default async function Page({ params }: P) {
         <CopyButton text={again} label="이 질문 복사해서 AI에게 묻기" />
         <p className="jump"><Link href={`/#${q.tab}`}>{TAB[q.tab]} 탭에서 확인된 정보 보기</Link></p>
       </section>
-      <nav className="block pages" aria-label="다른 질문"><h2>다른 질문</h2>{QUESTIONS.filter((x) => x.id !== q.id).map((x) => <p key={x.id}><Link href={`/ask/${x.id}`}>{x.text}</Link></p>)}</nav>
+      <nav className="block pages" aria-label="다른 질문"><h2>다른 질문</h2>{QUESTIONS.filter((x) => x.id !== q.id).map((x) => <p key={x.id}><Link href={`/ask/${x.id}`}>{x.text}</Link></p>)}{PAIRS.map((x) => <p key={x.id}><Link href={`/ask/${x.page}`}>일본 {x.short} 추천<small lang="ja">{x.ja}</small></Link></p>)}</nav>
     </main>
   );
 }

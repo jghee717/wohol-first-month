@@ -1,10 +1,12 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 // 휴대폰 화면을 진짜 크롬에서 재는 검사.
 //   npm i --no-save playwright-core && npm run build && npm start   (다른 창에서) npm run test:phone
-// 화면 크기 8가지 × 메뉴 6개에서 가로 넘침, 누르는 칸의 높이, 입력 글자 크기, 글자 대비를 재고, 영수증을 손가락으로 당겨 찢고, 테이프로 이어 붙이고, 들고 갈 돈을 끌어 본다.
+// 화면 크기 8가지 × 메뉴 6개에서 가로 넘침, 누르는 칸의 높이, 입력 글자 크기, 글자 대비를 재고, 영수증을 손가락으로 당겨 찢고, 마이크에 소리를 넣어 일본어 답으로 이어 뽑고, 테이프로 붙이고, 들고 갈 돈을 끌어 본다.
+// 마이크에는 크롬이 만드는 시험용 소리(짧은 삑 소리)가 들어간다.
 const { chromium } = require("playwright-core");
 const SITE = process.env.SITE || "http://localhost:3000";
 const SIZES = [[320, 568], [344, 882], [360, 740], [375, 667], [390, 844], [412, 915], [430, 932], [768, 1024]];
+const PAGES = ["/ask/agency", "/ask/japan-sharehouse", "/ask/japan-sim", "/ask/japan-job-app", "/sources"];
 const MENUS = ["bill", "home", "study", "work", "agency", "todo"];
 
 /** 화면 안에서 돈다. 보이는 것만 잰다 */
@@ -29,7 +31,7 @@ function measure() {
 }
 
 (async () => {
-  const browser = await chromium.launch({ channel: "chrome" });
+  const browser = await chromium.launch({ channel: "chrome", args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
   const bad = [];
   let screens = 0, ratio = 99, height = 999;
   // 서버와 폰의 언어가 달라도 같은 화면이어야 한다. 순서나 숫자 모양이 다르면 React가 오류를 낸다
@@ -38,6 +40,12 @@ function measure() {
     page.on("pageerror", (e) => bad.push(`${locale} 오류 ${e.message}`));
     await page.goto(SITE, { waitUntil: "load" });
     await page.waitForFunction(() => localStorage.getItem("wohol.saved"));
+  };
+  const check = async (page, width, m) => {
+    const x = await page.evaluate(measure);
+    screens++; ratio = Math.min(ratio, x.ratio); height = Math.min(height, x.height);
+    for (const k of ["low", "small", "tiny"]) if (x[k].length) bad.push(`${width} ${m} ${k}: ${x[k].slice(0, 4).join(" / ")}`);
+    if (x.over > 0) bad.push(`${width} ${m} 가로 넘침 ${x.over}px`);
   };
   const one = async ([width, height0]) => {
     const ctx = await browser.newContext({ viewport: { width, height: height0 }, isMobile: true, hasTouch: true, locale: "ko-KR", timezoneId: "Asia/Seoul" });
@@ -49,10 +57,7 @@ function measure() {
       await page.locator(`#dock-${m}`).click();
       if (m === "work") await page.locator("#jobs .rooms li").first().waitFor();
       await page.waitForTimeout(400);
-      const x = await page.evaluate(measure);
-      screens++; ratio = Math.min(ratio, x.ratio); height = Math.min(height, x.height);
-      for (const k of ["low", "small", "tiny"]) if (x[k].length) bad.push(`${width} ${m} ${k}: ${x[k].slice(0, 4).join(" / ")}`);
-      if (x.over > 0) bad.push(`${width} ${m} 가로 넘침 ${x.over}px`);
+      await check(page, width, m);
     }
     if (width === 390) {
       await page.locator("#dock-bill").click();
@@ -70,7 +75,19 @@ function measure() {
       // 종이가 떨어지는 동안에도 화면 폭이 그대로여야 아래 메뉴가 제자리에 있다
       const wide = await page.evaluate(async () => { let w = 0; for (let i = 0; i < 40; i++) { await new Promise(requestAnimationFrame); w = Math.max(w, document.documentElement.scrollWidth, innerWidth); } return w; });
       if (wide > 390) bad.push(`찢어질 때 화면 폭이 ${wide}px로 넓어짐`);
-      const tears = [await page.locator(".rip strong").innerText()];
+      const none = await page.locator(".rip strong").innerText();
+      if (!none.startsWith("출국")) bad.push(`한국어 답만으로 ${none}`);
+      await check(page, width, "찢어진 자리");
+      // 소리가 나는 동안에만 일본어 답이 인쇄되고, 다 나오면 찢어지는 날이 늦어진다
+      await page.locator(".say-go").click(); await page.locator(".say").waitFor();
+      await check(page, width, "말하는 화면");
+      await page.locator(".rip:not(.wait)").waitFor({ timeout: 40_000 });
+      const said = await page.locator(".rip strong").innerText(), known = await page.locator(".ja-slip summary b").innerText();
+      console.log("일본어로 말하면", none, "→", said, known);
+      if (said.startsWith("출국") || !(parseInt(known) > 0)) bad.push(`일본어 답을 붙여도 ${said}`);
+      await page.waitForTimeout(900);
+      await check(page, width, "일본어 답을 붙인 영수증");
+      const tears = [said];
       // 돈을 붙이면 끊긴 자리부터 이어서 나오고, 떼면 되돌아간다
       await page.locator(".strip-tape").first().click(); await page.locator(".on-tape").waitFor(); await page.locator(".rip:not(.wait)").waitFor();
       tears.push(await page.locator(".rip strong").innerText());
@@ -79,7 +96,7 @@ function measure() {
       console.log("당기고, 붙이고, 떼면", tears.join(" → "));
       const low = await page.evaluate(() => Math.round(document.querySelector(".dock").getBoundingClientRect().bottom - visualViewport.height));
       if (low) bad.push(`아래 메뉴가 ${low}px 밀려남`);
-      if (!tears[0].startsWith("출국") || tears[1] === tears[0] || tears[2] !== tears[0]) bad.push(`붙이고 떼기가 맞지 않음: ${tears.join(" → ")}`);
+      if (tears[1] === tears[0] || tears[2] !== tears[0]) bad.push(`붙이고 떼기가 맞지 않음: ${tears.join(" → ")}`);
       await page.locator(".wallet").scrollIntoViewIfNeeded();
       // 손가락으로 돈을 끌면 찢어지는 날이 늦어져야 한다
       const b = await page.locator(".wallet").boundingBox(), days = [await page.locator(".rip strong").innerText()];
@@ -92,8 +109,27 @@ function measure() {
     }
     await ctx.close();
   };
+  /** 마이크를 막아도 말하지 않고 이어 뽑을 수 있어야 한다 */
+  const muted = async () => {
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "ko-KR" })).newPage();
+    await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("", "NotAllowedError")); });
+    await page.goto(SITE, { waitUntil: "load" });
+    await page.locator(".pull").click(); await page.locator(".say-go").click();
+    const how = await page.locator(".say .say-how").innerText();
+    await page.getByRole("button", { name: "영수증 이어 뽑기" }).click(); await page.locator(".rip:not(.wait)").waitFor();
+    const got = await page.locator(".rip strong").innerText();
+    console.log("마이크를 막으면", how, "→", got);
+    if (!how.includes("마이크를 쓸 수 없어요") || got.startsWith("출국")) bad.push("마이크 없이 이어 뽑지 못함");
+  };
+  /** 질문과 자료 페이지 */
+  const sub = async (path) => {
+    const page = await (await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, locale: "ko-KR" })).newPage();
+    page.on("pageerror", (e) => bad.push(`${path} 오류 ${e.message}`));
+    await page.goto(SITE + path, { waitUntil: "load" });
+    await check(page, 360, path);
+  };
   for (let i = 0; i < SIZES.length; i += 4) await Promise.all(SIZES.slice(i, i + 4).map(one));
-  await Promise.all(["en-US", "ja-JP"].map(lang));
+  await Promise.all([...["en-US", "ja-JP"].map(lang), muted(), ...PAGES.map(sub)]);
   await browser.close();
   console.log(`화면 ${screens}개, 작은 글자의 가장 낮은 대비 ${ratio.toFixed(2)}:1, 가장 낮은 단추 ${Math.round(height)}px, 문제 ${bad.length}건`);
   for (const b of bad) console.log("-", b);

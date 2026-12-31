@@ -17,13 +17,13 @@ export const ROWS = COSTS.length;
 const HALF = 30;
 
 /** 제목 아래 한 문장. 센 결과는 영수증에, AI별 비교는 화면 맨 아래에 있다 */
-export function AiLead({ data, told }: { data: AskData | null; /** AI 답에서 금액이 나온 항목을 더한 돈 */ told: number | null }) {
+export function AiLead({ data, told, ja }: { data: AskData | null; /** AI 답에서 금액이 나온 항목을 더한 돈 */ told: number | null; /** 일본어 답으로 채운 항목. 없으면 null */ ja: string | null }) {
   if (!data || told === null) return null;
-  return <div className="lead"><p className="lead-line"><strong>AI {aiList(data).length}곳에 유학원을 물었더니 알려 준 첫 달 돈은 {told < 5_000 ? "0원" : `${Math.round(told / 10_000)}만 원`}.</strong> 들고 갈 돈으로 며칠 버티는지 미리 계산해 드려요. <GenRankSource q="agency" /></p></div>;
+  return <div className="lead"><p className="lead-line"><strong>AI {aiList(data).length}곳에 유학원을 물었더니 알려 준 첫 달 돈은 {told < 5_000 ? "0원" : `${Math.round(told / 10_000)}만 원`}.</strong> {ja && `${ja}는 일본어로 물어 채웠고, `}들고 갈 돈으로 며칠 버티는지 미리 계산해 드려요. <GenRankSource q="agency" /></p></div>;
 }
 
 /** 화면 맨 아래. AI가 유학원을 추천하면서 말하지 않은 돈. 금액은 처음부터 보이고, 원하면 AI가 준 빈칸부터 도장으로 찍어 볼 수 있다 */
-export default function AiGap({ data, message, r, ai, onAi, filled, onFill, text, onText, mine, onDays, children }: { data: AskData | null; message: string | null; r: Result; ai: string; onAi: (name: string) => void; filled: number; onFill: (n: number) => void; /** 붙여 넣은 글과 그것을 읽은 결과. 글이 바뀌면 읽은 결과를 돌려준다 */ text: string; onText: (t: string) => boolean; mine: Answer | null; /** 영수증에서 며칠째에 찢어지는지 보기 */ onDays: () => void; children?: React.ReactNode }) {
+export default function AiGap({ data, message, r, ai, onAi, filled, onFill, text, onText, mine, onDays, open, onOpen, children }: { /** 휴대폰에서 접어 둔 비교를 펼쳤는지 */ open: boolean; onOpen: (v: boolean) => void; data: AskData | null; message: string | null; r: Result; ai: string; onAi: (name: string) => void; filled: number; onFill: (n: number) => void; /** 붙여 넣은 글과 그것을 읽은 결과. 글이 바뀌면 읽은 결과를 돌려준다 */ text: string; onText: (t: string) => boolean; mine: Answer | null; /** 영수증에서 며칠째에 찢어지는지 보기 */ onDays: () => void; children?: React.ReactNode }) {
   const list = useRef<HTMLUListElement>(null);
   const drag = useRef({ from: 0, y: 0, moved: false, done: 0 });
   const [y, setY] = useState(0);
@@ -63,10 +63,11 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, text
   const mineAgents = mine ? mine.names.filter((n) => findAgent(n)) : [];
 
   return (
-    <section className="gap" aria-labelledby="gap-title">
+    <section className={open ? "gap open" : "gap"} aria-labelledby="ask-title">
       <div className="ask-ai">
-        <h2>AI {names.length}곳은 뭐라고 답했을까요?</h2>
+        <h2 id="ask-title">AI {names.length}곳은 뭐라고 답했을까요?</h2>
         <p>{neverSaid(data)} 이름을 누르면 AI마다 말해 준 돈과 빠뜨린 돈을 볼 수 있어요. 내가 받은 답을 붙여 넣으면 그 답에서 빠진 돈을 찾아 드려요.</p>
+        <button type="button" className="more unfold" aria-expanded={open} aria-controls="slip" onClick={() => onOpen(!open)}>{open ? "AI별 비교 접기" : "AI별로 비교해 보기"}</button>
       </div>
       <div className={full ? "slip" : "slip stamping"} id="slip">
         <fieldset className="ais">
@@ -129,7 +130,7 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, text
             <div><dt>비자 내는 곳</dt><dd>{g.desk ? `“…${g.desk.text}…” ` : own ? "답에 없어요. " : "말한 AI가 없어요. "}서울과 부산 관할은 일본 공관이 지정한 곳에만 낼 수 있어요. <a className="src" href={SOURCES.whic.url} target="_blank" rel="noopener noreferrer">외교부 안내</a></dd></div>
           </dl>
         </details>
-        <noscript><style>{".blank{color:inherit!important;background:none!important}.stamp,.under-thumb,.wherebar{display:none!important}.app .left{display:block!important}"}</style></noscript>
+        <noscript><style>{".blank{color:inherit!important;background:none!important}.stamp,.under-thumb,.wherebar{display:none!important}.app .left,.gap:not(.open)>:is(.slip,.more-ai){display:block!important}"}</style></noscript>
         <p className="under">{own ? "GenRank의 답을 셀 때와 똑같은 방법으로 읽었어요. 정해 둔 낱말로 찾아서 다른 말로 쓴 것은 놓칠 수 있어요. 금액은 추정이고, 잔고증명은 보여 주는 돈이라 합계에 넣지 않았어요." : <>{weekText(g.list)}. “워킹홀리데이 준비 도와주는 유학원 어디가 좋아?”에 AI가 한 답을 이 서비스가 직접 읽고 표시했어요. 나라를 정하지 않고 유학원을 물은 답이라 틀렸다는 뜻은 아니에요. 금액은 추정이고, 잔고증명은 보여 주는 돈이라 합계에 넣지 않았어요. <GenRankSource q="agency" /></>}</p>
         </>}
       </div>

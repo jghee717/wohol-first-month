@@ -9,7 +9,7 @@ const src = <T extends Record<string, Omit<Source, "id" | "checked">>>(o: T) =>
 export const SOURCES = src({
   whic: { name: "외교부 워킹홀리데이 인포센터", what: "잔고증명 약 280만 원, 비자 서류 11가지, 신청 방법, 서울·부산 관할은 지정 대행기관으로만 접수, 2026년 분기별 신청 기간", url: "https://whic.mofa.go.kr/whic/nation/info.jsp?boardNo=100012", official: true, checked: "2026-12-30" },
   wage: { name: "일본 후생노동성", what: "2026년도 지역별 최저임금 47개 현", url: "https://www.mhlw.go.jp/content/11200000/001753404.pdf", official: true },
-  jasso: { name: "일본학생지원기구(JASSO)", what: "2023년도 유학생 생활실태조사: 지역별 식비·공과금·교통비·생활비·취미비·주거비 평균", url: "https://www.studyinjapan.go.jp/ja/_mt/2026/09/re_Seikatsu2023zittai.pdf", official: true },
+  jasso: { name: "일본학생지원기구(JASSO)", what: "2023년도 유학생 생활실태조사: 지역별 식비·공과금·교통비·생활비·취미비·주거비 평균. 생활비(그 밖의 일상 경비)에는 옷값, 전화 요금, 소모품이 들어 있음", url: "https://www.studyinjapan.go.jp/ja/_mt/2026/09/re_Seikatsu2023zittai.pdf", official: true },
   athome: { name: "앳홈", what: "2026년 11월 30㎡ 이하 평균 모집 월세 (낮은 값 아파트, 높은 값 맨션)", url: "https://www.athome.co.jp/corporate/news/data/market/chintai-yachin-202611/", official: false },
   shares: { name: "셰어즈(シェアーズ)", what: "쉐어하우스별 최저가 방의 월세 평균", url: "https://shares.house/a_what_guesthouse/", official: false },
   insurance: { name: "삼성화재 장기체류보험 판매 페이지", what: "30세 보험료 예시 (1년 기본형 340,100원, 180일 240,300원)를 기간에 비례해 환산", url: "https://www.tourmoz.com/home/mall/mdetails/1746689162", official: false },

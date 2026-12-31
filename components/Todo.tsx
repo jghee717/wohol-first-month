@@ -1,6 +1,7 @@
 "use client";
 
-import { SOURCES, type SourceId } from "@/data/costs";
+import Link from "next/link";
+import { SOURCES, type Range, type SourceId } from "@/data/costs";
 import { dayKo, daysTo, icsOf, isDay, planOf, saveIcs } from "@/lib/calendar";
 import { useDone } from "@/lib/done";
 import { intakePlan, nextIntake } from "@/lib/intake";
@@ -30,7 +31,7 @@ const LEAVE: Item[] = [
   { id: "refund", t: "낸 연금 돌려받기 (탈퇴일시금)", d: "연금을 6개월 이상 냈다면 출국한 뒤 2년 안에 청구할 수 있어요. 안 낸 기간은 세지 않아요. 다른 조건도 있으니 떠나기 전에 공식 안내를 확인하세요.", src: ["refund"] },
 ];
 
-export default function Todo({ place, leave, now, onLeave }: { place: Place; leave: string; now: string; onLeave: (d: string) => void }) {
+export default function Todo({ phone, place, leave, now, onLeave }: { /** AI가 일본어 답에서 말한 알뜰폰 요금 */ phone: Range | null; place: Place; leave: string; now: string; onLeave: (d: string) => void }) {
   const plan = isDay(leave) ? planOf(leave) : [];
   const when = (id: string) => plan.find((p) => p.id === id);
   const [done, toggle] = useDone();
@@ -54,6 +55,7 @@ export default function Todo({ place, leave, now, onLeave }: { place: Place; lea
             <button type="button" className="more" onClick={() => saveIcs(icsOf(intakePlan(intake), now), "워홀-비자-접수일.ics")}>접수일을 내 달력에 저장</button>
             <p className="under">받은 파일을 열면 {intake.q}분기 접수 시작일과 마감일이 달력에 들어가고, 하루 전에 알려 줘요.</p>
           </>}
+          {x.id === "phone" && phone && <p>일본어로 물은 AI가 많이 말한 알뜰폰 요금은 월 {phone.lo.toLocaleString("ko-KR")}~{phone.hi.toLocaleString("ko-KR")}엔이에요. <Link href="/ask/japan-sim">회사와 용량별로 보기</Link></p>}
           {x.bring && <p>가져갈 것: {x.bring}</p>}
           {x.src.length > 0 && <p className="under">{x.src.map((s) => <a key={s} className="src" href={SOURCES[s].url} target="_blank" rel="noopener noreferrer">{SOURCES[s].name}</a>)}</p>}
         </li>

@@ -41,6 +41,10 @@
   .gap { gap:14px; padding-top:36px; }
   #ai-gap .gap { padding-top:28px; }
 
+  /* AI별 비교는 접어 두고, 펼치거나 영수증에서 AI 이름을 누르면 나온다 */
+  .gap:not(.open)>:is(.slip,.more-ai) { display:none; }
+  .unfold { display:block; }
+
   /* AI별 영수증은 두 줄로 걸어 글자를 15px로 지킨다 */
   .stubs { grid-template-columns:repeat(3,minmax(0,1fr)); }
 

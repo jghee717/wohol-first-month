@@ -3,10 +3,12 @@ import { calculate } from "./calc";
 import { tearDay, tearKo } from "./days";
 import { span, won } from "./format";
 import { getFx } from "./fx";
+import { aiCosts } from "./genrank";
 import type { findPage } from "./plans";
 
 export async function describe(page: NonNullable<ReturnType<typeof findPage>>) {
-  const r = calculate(page.inputs, (await getFx()).rate);
+  const [fx, ai] = await Promise.all([getFx(), aiCosts(page.inputs.pref)]);
+  const r = calculate({ ...page.inputs, ...ai }, fx.rate);
   const cond = page.plan ? `${page.city.ko} ${page.plan.ko}` : page.city.ko;
   const days = r.noRent ? "" : `150만 원을 들고 가면 ${tearKo(tearDay(r, 1_500_000))}에, 300만 원이면 ${tearKo(tearDay(r, 3_000_000))}에 지갑이 비어요.`;
   return {

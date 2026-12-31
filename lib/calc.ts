@@ -4,6 +4,7 @@ import {
   ROOM_FEE, SHARE_COMMON, SHARE_DEPOSIT, SHARE_FEE, FEW, cityByPref, regionOf, rentByPref, type Range, type SourceId,
 } from "@/data/costs";
 import type { CheckId } from "./ask";
+import { ENOUGH, type Offer, type PairId } from "./pair";
 import { yen as yenText } from "./format";
 import { classFee, cover, schoolFee, SCHOOL_MONTHS } from "./picked";
 import type { ClassRoom, Home, School } from "./types";
@@ -11,7 +12,7 @@ import type { ClassRoom, Home, School } from "./types";
 export type HomeType = Home["type"];
 /** 영수증의 돈을 AI 답과 맞춰 보는 묶음. id는 lib/ask.ts의 항목과 같다 */
 export const COSTS = [
-  { id: "rent", ko: "첫 달 월세" }, { id: "movein", ko: "입주할 때 내는 돈" }, { id: "util", ko: "관리비·공과금" }, { id: "living", ko: "식비 등 생활비" },
+  { id: "rent", ko: "첫 달 월세" }, { id: "movein", ko: "입주할 때 내는 돈" }, { id: "util", ko: "관리비·공과금" }, { id: "living", ko: "식비 등 생활비" }, { id: "phone", ko: "통신비" },
   { id: "pension", ko: "국민연금·건강보험" }, { id: "insure", ko: "보험 1년" }, { id: "fee", ko: "비자 신청비" },
 ] as const satisfies readonly { id: CheckId; ko: string }[];
 export type CostId = (typeof COSTS)[number]["id"];
@@ -21,10 +22,11 @@ export const HOME_KO: Record<HomeType, string> = { share: "쉐어하우스", one
 const BOTH: HomeType[] = ["share", "oneroom"];
 export const homeTypes = (h: Housing): HomeType[] => (h === "both" ? BOTH : [h]);
 /** rent가 null이면 그 지역의 평균 범위를 쓴다. homes, classes, schools는 목록에서 체크한 곳 */
-export type Inputs = { pref: number; housing: Housing; rent: Range | null; agency: boolean; homes?: Home[]; classes?: ClassRoom[]; schools?: School[] };
+export type Inputs = { pref: number; housing: Housing; rent: Range | null; agency: boolean; homes?: Home[]; classes?: ClassRoom[]; schools?: School[];
+  /** GenRank의 일본어 답이 추천한 회사의 집으로 낸 월세와, 답에 적힌 통신비 */ offer?: Offer | null; phone?: Range | null; /** 추천 회사 대신 지역 평균 월세로 계산한다 */ basis?: "avg" };
 export const DEFAULTS: Inputs = { pref: 13, housing: "share", rent: null, agency: false };
 
-export type Line = { label: string; krw: Range | null; jpy?: Range; sources: SourceId[]; note?: string; text?: string; /** 집 종류에 따라 달라지는 줄 */ home?: boolean; /** AI 답과 맞춰 볼 항목 */ cost?: CostId };
+export type Line = { label: string; krw: Range | null; jpy?: Range; sources: SourceId[]; note?: string; text?: string; /** 집 종류에 따라 달라지는 줄 */ home?: boolean; /** AI 답과 맞춰 볼 항목 */ cost?: CostId; /** 금액이 나온 GenRank 일본어 질문 */ pair?: PairId };
 
 const add = (a: Range, b: Range): Range => ({ lo: a.lo + b.lo, hi: a.hi + b.hi });
 const mul = (a: Range, k: number): Range => ({ lo: a.lo * k, hi: a.hi * k });
@@ -43,6 +45,13 @@ export function averageRent(pref: number, housing: HomeType) {
     ...value, found: true, sources: housing === "share" ? known.shareSources : (["athome"] as SourceId[]),
     note: `${known.place} 평균${few ? ` (수집 데이터 적음, ${known.shareCount}곳)` : ""}`,
   };
+}
+
+/** 추천 회사의 집이 넉넉하면 그 월세를, 아니면 지역 평균을 처음 값으로 쓴다 */
+function usualRent(inp: Inputs, housing: HomeType): ReturnType<typeof averageRent> & { pair?: PairId } {
+  const o = inp.offer;
+  if (housing !== "share" || inp.basis === "avg" || !o || o.n < ENOUGH) return averageRent(inp.pref, housing);
+  return { ...o.rent, found: true, sources: [], pair: "house", note: `AI가 일본어 답에서 추천한 ${o.by.join(", ")}의 집 ${o.n}곳. 집마다 가장 싼 방 기준` };
 }
 
 const yenLine = (fx: number) => (label: string, jpy: Range | null, sources: SourceId[], note?: string): Line => ({
@@ -99,24 +108,28 @@ function calcOne(inp: Inputs, housing: HomeType, fx: number) {
   const city = cityByPref(inp.pref);
   const area = LIVING[regionOf(inp.pref)];
   const yen = yenLine(fx);
-  const average = averageRent(inp.pref, housing);
-  const homes = inp.homes?.length ? inp.homes : null;
+  const average = usualRent(inp, housing);
+  const offer = average.pair && !inp.homes?.length && !inp.rent ? inp.offer! : null;
+  const homes = inp.homes?.length ? inp.homes : null, phone = inp.phone ?? null;
   const rent: Range = homes ? cover(homes, (h) => h.rent) : inp.rent ?? { lo: average.lo, hi: average.hi };
   const share = housing === "share";
   // 원룸은 유학생 주거비 평균보다 훨씬 비싸서, 자료가 없는 현은 대신 넣지 않고 합계도 내지 않는다
   const noRent = !share && !homes && !inp.rent && !average.found;
 
-  const move = homes ? moveInPicked(homes, rent, fx) : moveIn(housing, noRent ? null : rent, fx);
+  const move = homes ? moveInPicked(homes, rent, fx) : offer ? { lines: [{ ...yen("입주비", offer.once, [], "계약료처럼 들어갈 때 회사에 내는 돈"), pair: "house" as PairId }], krw: mul(offer.once, fx) } : moveIn(housing, noRent ? null : rent, fx);
   const study = studyCost(inp.classes ?? [], inp.schools ?? [], fx);
   const picked = homes && (homes.length > 1 ? `체크한 집 ${homes.length}곳` : `체크한 집: ${homes[0].ko ?? homes[0].name}`);
   const monthly: Line[] = [
-    ...[{ ...yen("첫 달 월세", noRent ? null : rent, homes || inp.rent || noRent ? [] : average.sources, picked ? picked : inp.rent ? "직접 정한 범위" : noRent ? "이 현의 원룸 월세 자료를 찾지 못했어요" : average.note), cost: "rent" as CostId },
+    ...[{ ...yen("첫 달 월세", noRent ? null : rent, homes || inp.rent || noRent ? [] : average.sources, picked ? picked : inp.rent ? "직접 정한 범위" : noRent ? "이 현의 원룸 월세 자료를 찾지 못했어요" : average.note), cost: "rent" as CostId, ...(offer ? { pair: "house" as PairId } : {}) },
     ...(homes ? [yen("관리비", cover(homes, (h) => h.common), [], "업체가 안내한 금액. 공과금이 들어 있는지는 업체에 확인하세요")]
+      : offer ? [{ ...yen("관리비", offer.common, [], "공과금이 들어 있는지는 회사에 확인하세요"), pair: "house" as PairId }]
       : share ? [yen("관리비", SHARE_COMMON, ["shareCommon"], "전기·가스·수도·인터넷 포함")] : []),
     ...(share ? [] : [yen("전기·가스·수도", same(area.utility), ["jasso"])])].map((l) => ({ cost: "util" as CostId, ...l, home: true })),
     ...[yen("식비", same(area.food), ["jasso"]),
     yen("교통비", same(area.transport), ["jasso"]),
-    yen("그 밖의 생활비", { lo: area.daily, hi: area.daily + area.hobby }, ["jasso"], "높은 값은 취미·여가 포함")].map((l) => ({ ...l, cost: "living" as CostId })),
+    // 유학생 조사의 이 항목에는 전화 요금이 들어 있다. 통신비를 따로 적을 때는 그만큼 빼서 두 번 세지 않는다
+    yen("그 밖의 생활비", { lo: area.daily - (phone?.lo ?? 0), hi: area.daily + area.hobby - (phone?.hi ?? 0) }, ["jasso"], `높은 값은 취미·여가 포함${phone ? ". 통신비는 뺐어요" : ", 전화 요금 포함"}`)].map((l) => ({ ...l, cost: "living" as CostId })),
+    ...(phone ? [{ ...yen("통신비", phone, [], "AI가 일본어 답에서 말한 알뜰폰 요금"), cost: "phone" as CostId, pair: "sim" as PairId }] : []),
     ...[yen("국민건강보험", city ? mul(city.nhiYear, 1 / 12) : null, city ? [city.nhiSource] : [],
       city ? `${city.nhiCity} 40세 미만 기준. 낮은 값은 소득 신고 후 경감` : "시구정촌마다 달라 합계에서 뺐어요"),
     yen("국민연금", { lo: 0, hi: PENSION_JPY }, ["pension", "pensionExempt"], "낮은 값은 면제가 승인된 경우")].map((l) => ({ ...l, cost: "pension" as CostId })),
@@ -130,7 +143,7 @@ function calcOne(inp: Inputs, housing: HomeType, fx: number) {
   const beforeKrw = sum(before);
   const onceKrw = add(move.krw, beforeKrw);
   const initialKrw = add(add(onceKrw, monthlyKrw), study.krw);
-  const costs = { movein: move.krw } as Record<CostId, Range>;
+  const costs = { movein: move.krw, phone: same(0) } as Record<CostId, Range>;
   for (const l of [...monthly, ...before]) if (l.cost) costs[l.cost] = add(costs[l.cost] ?? same(0), l.krw ?? same(0));
 
   // 주당 근무시간은 세전. 세금은 거주자인지에 따라 달라 비거주자일 때만 따로 보여 준다
@@ -144,7 +157,7 @@ function calcOne(inp: Inputs, housing: HomeType, fx: number) {
   const hoursTaxed = mul(hours, 1 / (1 - NONRESIDENT_TAX));
 
   return {
-    city, area, detailed: !!city, noRent, homes, rent, average, move, study, monthly, monthlyKrw, monthlyJpy, before, beforeKrw, onceKrw, initialKrw, costs, hours, hoursTaxed, wage,
+    city, area, detailed: !!city, noRent, homes, rent, average, offer, move, study, monthly, monthlyKrw, monthlyJpy, before, beforeKrw, onceKrw, initialKrw, costs, hours, hoursTaxed, wage,
     missing: monthly.filter((l) => !l.krw).map((l) => l.label),
     agencyDiff: { lo: AGENCY_FEE_KRW.lo - DIRECT_FEE_KRW.hi, hi: AGENCY_FEE_KRW.hi - DIRECT_FEE_KRW.lo },
   };
@@ -160,15 +173,15 @@ export function calculate(inp: Inputs, fx: number) {
   const each = want.map((type) => ({ type, r: calcOne({ ...inp, homes: homes?.filter((h) => h.type === type) }, type, fx) }));
   // 함께 볼 때 원룸 월세 자료가 없는 현이면 쉐어하우스만 계산하고 그렇게 알린다
   const ok = each.length > 1 ? each.filter((x) => !x.r.noRent) : each;
-  const averages = homeTypes(inp.housing).map((t) => averageRent(inp.pref, t)).filter((a, i) => i === 0 || a.found);
+  const averages = homeTypes(inp.housing).map((t) => usualRent(inp, t)).filter((a, i) => i === 0 || a.found);
   const average = averages.length > 1 ? { ...averages[0], ...span2(averages[0], averages[1]), found: averages[0].found } : averages[0];
   const [a, b] = ok;
-  const shared = { homes, average, types: ok.map((x) => x.type), roomMissing: ok.length < each.length };
+  const shared = { homes, average, types: ok.map((x) => x.type), roomMissing: ok.length < each.length, offer: ok.find((x) => x.r.offer)?.r.offer ?? null };
   if (!b) return { ...a.r, ...shared, each: ok, split: null };
 
   // 줄마다 더한 값이 합계와 맞도록, 집에 따라 달라지는 줄은 종류별로 한 줄로 묶는다
   const asLine = (type: HomeType, what: string, lines: Line[], krw: Range, note: string): Line => ({
-    label: `${HOME_KO[type]} ${what}`, krw, jpy: mul(krw, 1 / fx), sources: [...new Set(lines.flatMap((l) => l.sources))], note, home: true,
+    label: `${HOME_KO[type]} ${what}`, krw, jpy: mul(krw, 1 / fx), sources: [...new Set(lines.flatMap((l) => l.sources))], note, home: true, pair: lines.find((l) => l.pair)?.pair,
   });
   const moveLines = ok.map(({ type, r }) => asLine(type, "입주비", r.move.lines, r.move.krw, r.move.lines.length > 1 ? `${r.move.lines.map(plain).join(", ")} 포함` : r.move.lines[0].note!));
   const rentLines = ok.map(({ type, r }) => {

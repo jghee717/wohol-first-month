@@ -6,12 +6,13 @@ import { tearDay } from "./days";
 import { calculate, DEFAULTS, type Inputs } from "./calc";
 import { span, won } from "./format";
 import { getFx } from "./fx";
+import { aiCosts } from "./genrank";
 
 export const ogSize = { width: 1200, height: 630 };
 
 export async function ogImage(heading: string, inputs: Inputs = DEFAULTS) {
-  const [font, fx] = await Promise.all([readFile(join(process.cwd(), "assets/NanumGothicCoding-Bold.ttf")), getFx()]);
-  const r = calculate(inputs, fx.rate);
+  const [font, fx, ai] = await Promise.all([readFile(join(process.cwd(), "assets/NanumGothicCoding-Bold.ttf")), getFx(), aiCosts(inputs.pref)]);
+  const r = calculate({ ...inputs, ...ai }, fx.rate);
   const row = (k: string, v: string) => (
     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 46, padding: "24px 0", borderTop: "3px dashed #111" }}><span>{k}</span><span>{v}</span></div>
   );
