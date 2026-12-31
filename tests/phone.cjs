@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 // 휴대폰 화면을 진짜 크롬에서 재는 검사.
 //   npm i --no-save playwright-core && npm run build && npm start   (다른 창에서) npm run test:phone
-// 화면 크기 8가지 × 메뉴 6개에서 가로 넘침, 누르는 칸의 높이, 입력 글자 크기, 글자 대비를 재고, 들고 갈 돈을 실제로 끌어 본다.
+// 화면 크기 8가지 × 메뉴 6개에서 가로 넘침, 누르는 칸의 높이, 입력 글자 크기, 글자 대비를 재고, 영수증을 손가락으로 당겨 찢고, 테이프로 이어 붙이고, 들고 갈 돈을 끌어 본다.
 const { chromium } = require("playwright-core");
 const SITE = process.env.SITE || "http://localhost:3000";
 const SIZES = [[320, 568], [344, 882], [360, 740], [375, 667], [390, 844], [412, 915], [430, 932], [768, 1024]];
@@ -57,9 +57,30 @@ function measure() {
     if (width === 390) {
       await page.locator("#dock-bill").click();
       await page.evaluate(() => scrollTo(0, 0));
-      const top = await page.evaluate(() => Object.fromEntries([["제목", "h1"], ["위치", ".wherebar"], ["초기 자금", ".total strong"], ["들고 갈 돈", ".wallet"], ["찢어진 자리", ".rip"], ["아래 메뉴", ".dock"]].map(([k, s]) => [k, Math.round(document.querySelector(s).getBoundingClientRect().top + scrollY)])));
+      const top = await page.evaluate(() => Object.fromEntries([["제목", "h1"], ["위치", ".wherebar"], ["초기 자금", ".total strong"], ["들고 갈 돈", ".days h3"], ["당기는 손잡이", ".pull span"], ["종이 끝", ".end"], ["아래 메뉴", ".dock"]].map(([k, s]) => [k, Math.round(document.querySelector(s).getBoundingClientRect().top + scrollY)])));
       console.log("390×844에서 위치(px)", top);
-      if (top["찢어진 자리"] > 740) bad.push("찢어진 자리가 첫 화면 밖에 있음");
+      const pull = await page.locator(".pull span").boundingBox();
+      if (pull.y + pull.height > top["아래 메뉴"]) bad.push("당기는 손잡이가 첫 화면 밖에 있음");
+      // 손잡이를 아래로 끌면 종이가 나오다가 찢어진다
+      const px = pull.x + pull.width / 2, py = pull.y + pull.height / 2;
+      await page.mouse.move(px, py); await page.mouse.down(); await page.mouse.move(px, py + 40, { steps: 8 });
+      if (await page.locator(".rip:not(.wait)").count()) bad.push("다 당기기 전에 찢어짐");
+      await page.mouse.move(px, py + 110, { steps: 8 }); await page.mouse.up();
+      await page.locator(".rip:not(.wait)").waitFor();
+      // 종이가 떨어지는 동안에도 화면 폭이 그대로여야 아래 메뉴가 제자리에 있다
+      const wide = await page.evaluate(async () => { let w = 0; for (let i = 0; i < 40; i++) { await new Promise(requestAnimationFrame); w = Math.max(w, document.documentElement.scrollWidth, innerWidth); } return w; });
+      if (wide > 390) bad.push(`찢어질 때 화면 폭이 ${wide}px로 넓어짐`);
+      const tears = [await page.locator(".rip strong").innerText()];
+      // 돈을 붙이면 끊긴 자리부터 이어서 나오고, 떼면 되돌아간다
+      await page.locator(".strip-tape").first().click(); await page.locator(".on-tape").waitFor(); await page.locator(".rip:not(.wait)").waitFor();
+      tears.push(await page.locator(".rip strong").innerText());
+      await page.locator(".on-tape button").click(); await page.locator(".on-tape").waitFor({ state: "detached" });
+      tears.push(await page.locator(".rip strong").innerText());
+      console.log("당기고, 붙이고, 떼면", tears.join(" → "));
+      const low = await page.evaluate(() => Math.round(document.querySelector(".dock").getBoundingClientRect().bottom - visualViewport.height));
+      if (low) bad.push(`아래 메뉴가 ${low}px 밀려남`);
+      if (!tears[0].startsWith("출국") || tears[1] === tears[0] || tears[2] !== tears[0]) bad.push(`붙이고 떼기가 맞지 않음: ${tears.join(" → ")}`);
+      await page.locator(".wallet").scrollIntoViewIfNeeded();
       // 손가락으로 돈을 끌면 찢어지는 날이 늦어져야 한다
       const b = await page.locator(".wallet").boundingBox(), days = [await page.locator(".rip strong").innerText()];
       await page.mouse.move(b.x + 18, b.y + b.height / 2); await page.mouse.down();

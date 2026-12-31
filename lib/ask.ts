@@ -44,7 +44,7 @@ export const QUESTIONS = [
 ] as const satisfies readonly { id: string; slug: string; text: string; short: string; tab: Tab; main: HitId; look: readonly HitId[]; again: string }[];
 export type QuestionId = (typeof QUESTIONS)[number]["id"];
 export const question = (id: string) => QUESTIONS.find((q) => q.id === id);
-export type Answer = { q: QuestionId; week: string; model: string; name: string; hits: Partial<Record<HitId, string>>; /** 말에 그치지 않고 금액까지 적은 항목 */ priced?: HitId[]; names: string[] };
+export type Answer = { q: QuestionId; week: string; model: string; name: string; hits: Partial<Record<HitId, string>>; /** 말에 그치지 않고 금액까지 적은 항목 */ priced?: HitId[]; names: string[]; /** 이름마다 GenRank.com 브랜드 주소. API가 준 것만 쓴다 */ slugs?: Record<string, string> };
 export type AskData = { answers: Answer[] };
 
 // "6만 정도"처럼 단위를 뺀 금액도 읽되, 1만 명이나 3만 보 같은 수는 뺀다
@@ -104,7 +104,15 @@ export function weekText(list: Answer[]) {
   const w = weeksOf(list);
   return w.length > 1 ? `${w[0]} 주부터 ${w.at(-1)} 주까지 ${w.length}주 측정` : `${w[0]} 주 측정`;
 }
-export const genrankUrl = (q: QuestionId) => `https://www.genrank.com/ko-kr/q/${question(q)!.slug}`;
+const SITE = "https://www.genrank.com/ko-kr";
+/** 유학원 카테고리의 순위 */
+export const AGENCY_CATEGORY = `${SITE}/c/services-education-study-abroad`;
+export const genrankUrl = (q: QuestionId) => `${SITE}/q/${question(q)!.slug}`;
+/** 그 이름의 GenRank.com 브랜드 페이지. 답에 주소가 없으면 null이고, 짐작해서 만들지 않는다 */
+export function brandUrl(d: AskData, q: QuestionId, name: string): string | null {
+  const slug = answersOf(d, q).findLast((a) => a.slugs?.[name])?.slugs?.[name];
+  return slug ? `${SITE}/e/${encodeURIComponent(slug)}` : null;
+}
 
 /** 한 줄 발견. 셈한 값만 쓰고, 0이든 전부든 같은 틀로 읽힌다 */
 export function finding(d: AskData, id: QuestionId): string | null {

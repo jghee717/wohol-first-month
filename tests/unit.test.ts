@@ -18,10 +18,11 @@ import { parseDone } from "@/lib/done";
 import { PAPERS, papersDone } from "@/lib/papers";
 import { parseSaved } from "@/lib/saved";
 import { stepsOf } from "@/components/NextSteps";
+import { gainKo, moneyTo, tapesOf } from "@/lib/tape";
 import { withWon, yenWon } from "@/lib/format";
 import { foldHangul, kanaToHangul } from "@/lib/hangul";
 import saved from "@/data/genrank.json";
-import { byModel, CHECKS, finding, question, QUESTIONS, neverSaid, readAnswer, tally, type AskData } from "@/lib/ask";
+import { brandUrl, byModel, CHECKS, finding, genrankUrl, question, QUESTIONS, neverSaid, readAnswer, tally, type AskData } from "@/lib/ask";
 import { ApiError, completedWeeks, fetchLatest, lastWeek, merge } from "@/lib/genrank-core";
 import { JOB_TYPES, jobLinks, matchTypes, postingUrl } from "@/lib/jobs";
 import { stillOpen } from "@/lib/postings";
@@ -328,6 +329,10 @@ test("저장한 조건은 망가져 있으면 버린다", () => {
   for (const t of [null, "", "{", "[]", "{}", JSON.stringify({ place: { ...place, pref: 99 } })]) assert.equal(parseSaved(t), null);
   const s = parseSaved(JSON.stringify({ place, housing: "castle", rent: { lo: 9, hi: 1 }, homes: ["a", 3], leave: "2027-99-01" }))!;
   assert.equal(s.housing, "share"); assert.equal(s.rent, null); assert.deepEqual(s.homes, ["a"]); assert.equal(s.leave, "");
+  // 예전에 저장한 것에는 당긴 적과 지난 결과가 없다. 1년 넘게 버틴 것(null)과 섞이면 안 된다
+  assert.equal(s.pulled, false); assert.equal(s.tear, -1);
+  const again = (x: object) => parseSaved(JSON.stringify({ place, pulled: true, ...x }))!;
+  assert.equal(again({ tear: 18 }).tear, 18); assert.equal(again({ tear: null }).tear, null); assert.equal(again({ tear: -3 }).tear, -1); assert.equal(again({ tear: 18 }).pulled, true);
 });
 
 test("다음에 할 일은 고른 것에 따라 이어지는 행동이 바뀐다", () => {
@@ -428,7 +433,7 @@ test("붙여 넣은 답을 GenRank 답과 같은 방법으로 읽는다", () => 
   assert.equal(readMine("오늘 점심으로 먹을 만한 김치찌개 맛집을 알려 드릴게요. 가격은 9,000원이에요.", []), null);
   assert.equal(readMine("일본", []), null);
   // 아직 붙여 넣지 않았으면 다른 AI의 답을 섞지 않는다
-  assert.equal(gap(saved as AskData, MINE).list.length, 0);
+  assert.equal(gap(saved as unknown as AskData, MINE).list.length, 0);
 });
 
 test("긴 글에서 지정 기관 이름을 찾는다", () => {
@@ -491,4 +496,38 @@ test("AI 답이 금액을 말하면 버티는 날이 늘어난다", () => {
   const some = toldKrw(r, ["fee", "insure", "rent", "movein", "util"]);
   assert.ok(tearDay(r, some)! >= 1);
   assert.equal(tearDay(r, toldKrw(r, COSTS.map((c) => c.id))), MONTH + 1);
+});
+
+const cityOf = (pref: number, ko: string) => ({ pref, ko, r: calculate({ ...DEFAULTS, pref }, 8.2) });
+test("찢어진 자리에 붙이는 것은 모두 버티는 날을 늘린다", () => {
+  const r = calculate(DEFAULTS, 8.2), cities = [cityOf(27, "오사카"), cityOf(40, "후쿠오카")];
+  const stays = (homes as unknown as Home[]).filter((h) => h.pref === 13 && h.type === "share").map((h) => ({ id: h.id, name: h.name, note: "", r: calculate({ ...DEFAULTS, pref: 13, homes: [h] }, 8.2) }));
+  for (let w = 0; w <= 3_000_000; w += 100_000) {
+    const day = tearDay(r, w), tapes = tapesOf(r, w, stays, cities);
+    if (day === null || day > MONTH) { assert.deepEqual(tapes, []); continue; }
+    assert.ok(tapes.length > 0, `${w}`);
+    for (const t of tapes) {
+      assert.ok((t.day ?? 999) > day, `${w} ${t.label}`);
+      // 적은 날은 정말 그렇게 바꿨을 때 찢어지는 날이다
+      const next = "krw" in t ? tearDay(r, t.krw) : "pref" in t ? tearDay(cities.find((c) => c.pref === t.pref)!.r, w) : tearDay(stays.find((s) => s.id === t.home)!.r, w);
+      assert.equal(t.day, next, `${w} ${t.label}`);
+    }
+    // 출국도 못 하는 돈이면 집이나 도시로는 늘지 않으니 돈만 나온다
+    if (day === 0) assert.ok(tapes.every((t) => "krw" in t));
+  }
+});
+test("붙이는 돈은 그날까지 버티는 가장 적은 10만 원 단위다", () => {
+  for (const pref of [13, 27, 40, 47]) for (const d of [14, MONTH]) {
+    const r = calculate({ ...DEFAULTS, pref }, 8.2), krw = moneyTo(r, d);
+    assert.equal(krw % 100_000, 0); assert.ok(tearDay(r, krw)! > d); assert.ok(tearDay(r, krw - 100_000)! <= d);
+  }
+  assert.equal(gainKo(0, 17), "+17일"); assert.equal(gainKo(17, null), "1년 넘게");
+});
+test("GenRank 링크는 API가 준 주소로만 만든다", () => {
+  const d = saved as unknown as AskData;
+  for (const q of QUESTIONS) assert.match(genrankUrl(q.id), /^https:\/\/www\.genrank\.com\/ko-kr\/q\/[a-z0-9-]+$/);
+  assert.equal(brandUrl(d, "agency", "없는 유학원"), null);
+  const l = named(d);
+  assert.ok(l.filter((x) => x.url).length >= l.length * .9, "이름마다 브랜드 페이지가 있다");
+  for (const x of l) if (x.url) assert.ok(x.url.startsWith("https://www.genrank.com/ko-kr/e/") && x.url.length > 34, x.name);
 });

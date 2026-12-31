@@ -22,13 +22,19 @@ export async function call<T>(path: string, key: string, init: RequestInit = { c
 export type Results = {
   week_start: string; question: { slug: string; text: string };
   models: { model_id: string; name: string }[];
-  responses: { model_id: string; week_start?: string; response_text: string | null; status: string; entities: { name: string; rank: number }[] }[];
+  responses: { model_id: string; week_start?: string; response_text: string | null; status: string; entities: { name: string; slug: string; rank: number }[] }[];
 };
 type Runs = { runs: { week_start: string; scope: string; status: string }[] };
 
 export const completedWeeks = async (key: string, weeks: number, init?: RequestInit) =>
   (await call<Runs>(`/runs?weeks=${weeks}`, key, init)).runs
     .filter((r) => r.status === "completed" && r.scope === "national").map((r) => r.week_start).sort();
+
+/** AI가 말한 순서의 이름과, 이름마다 GenRank.com 브랜드 페이지의 주소 */
+function brands(list: Results["responses"][number]["entities"]) {
+  const top = [...list].sort((a, b) => a.rank - b.rank).slice(0, 12);
+  return { names: top.map((e) => e.name), slugs: Object.fromEntries(top.filter((e) => e.slug).map((e) => [e.name, e.slug])) };
+}
 
 export function toAnswers(res: Results): Answer[] {
   const q = QUESTIONS.find((x) => x.slug === res.question.slug);
@@ -37,7 +43,7 @@ export function toAnswers(res: Results): Answer[] {
     q: q.id, week: r.week_start ?? res.week_start, model: r.model_id,
     name: AI.find(([id]) => r.model_id.startsWith(id))?.[1] ?? res.models.find((m) => m.model_id === r.model_id)?.name ?? r.model_id,
     ...readAnswer(r.response_text!),
-    names: [...r.entities].sort((a, b) => a.rank - b.rank).map((e) => e.name).slice(0, 12),
+    ...brands(r.entities),
   }));
 }
 

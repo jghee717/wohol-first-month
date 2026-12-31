@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GenRankSource } from "@/components/GenRankSource";
+import { Brand, GenRankSource } from "@/components/GenRankSource";
 import CopyButton from "@/components/CopyButton";
-import { answersOf, byModel, checkName, finding, genrankUrl, question, QUESTIONS, tally, weeksOf, weekText } from "@/lib/ask";
+import { brandUrl, answersOf, byModel, checkName, finding, question, QUESTIONS, tally, weeksOf, weekText } from "@/lib/ask";
 import { getAsk } from "@/lib/genrank";
 
 export const revalidate = 3600;
@@ -42,13 +42,13 @@ export default async function Page({ params }: P) {
             <thead><tr><th scope="col">답에 나온 말</th><th scope="col">답 수</th><th scope="col">금액도 적은 답</th></tr></thead>
             <tbody>{q.look.map((id) => { const t = tally(data, q.id, id); return <tr key={id}><th scope="row">{checkName(id)}</th><td>{t.total}개 중 {t.hit}개</td><td>{list.filter((a) => a.priced?.includes(id)).length}개</td></tr>; })}</tbody>
           </table>
-          <p className="under">{weekText(list)}. <GenRankSource href={genrankUrl(q.id)} /></p>
+          <p className="under">{weekText(list)}. <GenRankSource q={q.id} /></p>
           <h3 className="sub">AI마다 비교하면</h3>
           <table className="byai">
             <thead><tr><th scope="col">AI</th><th scope="col">말한 것</th><th scope="col">한 번도 말하지 않은 것</th></tr></thead>
             <tbody>{byModel(data, q.id).map((m) => <tr key={m.model}><th scope="row">{m.name}</th><td>{m.said.map(checkName).join(", ") || "없음"}</td><td>{m.never.map(checkName).join(", ") || "없음"}</td></tr>)}</tbody>
           </table>
-          <p className="under">{weekText(list)}. <GenRankSource href={genrankUrl(q.id)} /></p>
+          <p className="under">{weekText(list)}. <GenRankSource q={q.id} /></p>
           <h3 className="sub">{last} 주에 실제로 한 말</h3>
           <ul className="models">
             {list.filter((a) => a.week === last).map((a) => {
@@ -56,21 +56,21 @@ export default async function Page({ params }: P) {
               return (
                 <li key={a.model}>
                   <h4>{a.name}</h4>
-                  {a.names.length > 0 && <p>말한 이름: {a.names.join(", ")}</p>}
+                  {a.names.length > 0 && <p>말한 이름: {a.names.map((n, i) => <span key={n}>{i > 0 && ", "}<Brand name={n} href={brandUrl(data, q.id, n)} /></span>)}</p>}
                   {said.length ? said.map((id) => <p key={id} className="quote">{checkName(id)}: “…{a.hits[id]}…”</p>) : <p className="quote">위 항목을 말하지 않았어요.</p>}
                   {a.hits.money && <p className="quote">비용 얘기: “…{a.hits.money}…”</p>}
                 </li>
               );
             })}
           </ul>
-          <p className="under">{weekText(list)}. 답에 나온 낱말을 이 서비스가 직접 셌어요. 이름은 AI가 말한 순서이고 품질 순위가 아니에요. 질문에 일본이 들어 있지 않으면 AI는 한국 기준으로 답하기 쉬워요. <GenRankSource href={genrankUrl(q.id)} /></p>
+          <p className="under">{weekText(list)}. 답에 나온 낱말을 이 서비스가 직접 셌어요. 이름은 AI가 말한 순서이고 품질 순위가 아니에요. 질문에 일본이 들어 있지 않으면 AI는 한국 기준으로 답하기 쉬워요. <GenRankSource q={q.id} /></p>
           <details className="how"><summary>이렇게 센 것이라 놓칠 수 있어요</summary><ul>
             <li>정해 둔 낱말을 찾는 방식이라, 다른 말로 쓴 답은 놓칠 수 있어요.</li>
             <li>이름은 표기가 다르면 다른 곳으로 셀 수 있어요.</li>
             <li>AI {new Set(list.map((a) => a.model)).size}곳의 답 {list.length}개만 본 결과예요.</li>
           </ul></details>
         </section>
-      ) : <p className="empty paper">{message ?? "이 질문의 답이 아직 없어요."} <GenRankSource href={genrankUrl(q.id)} /></p>}
+      ) : <p className="empty paper">{message ?? "이 질문의 답이 아직 없어요."} <GenRankSource q={q.id} /></p>}
       <section className="block ask">
         <h2>일본 워홀이라면 이렇게 물어보세요</h2>
         <blockquote>{again}</blockquote>

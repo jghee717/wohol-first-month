@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { SOURCES } from "@/data/costs";
-import { genrankUrl, neverSaid, weekText, type Answer, type AskData } from "@/lib/ask";
+import { neverSaid, weekText, type Answer, type AskData } from "@/lib/ask";
 import { findAgent } from "@/lib/agents";
 import { COSTS, costSum, type Result } from "@/lib/calc";
 import { dayKo } from "@/lib/calendar";
@@ -19,7 +19,7 @@ const HALF = 30;
 /** 제목 아래 한 문장. 센 결과는 영수증에, AI별 비교는 화면 맨 아래에 있다 */
 export function AiLead({ data, told }: { data: AskData | null; /** AI 답에서 금액이 나온 항목을 더한 돈 */ told: number | null }) {
   if (!data || told === null) return null;
-  return <div className="lead"><p className="lead-line"><strong>AI {aiList(data).length}곳에 유학원을 물었더니 알려 준 첫 달 돈은 {told < 5_000 ? "0원" : `${Math.round(told / 10_000)}만 원`}.</strong> 들고 갈 돈으로 며칠 버티는지 미리 계산해 드려요.</p></div>;
+  return <div className="lead"><p className="lead-line"><strong>AI {aiList(data).length}곳에 유학원을 물었더니 알려 준 첫 달 돈은 {told < 5_000 ? "0원" : `${Math.round(told / 10_000)}만 원`}.</strong> 들고 갈 돈으로 며칠 버티는지 미리 계산해 드려요. <GenRankSource q="agency" /></p></div>;
 }
 
 /** 화면 맨 아래. AI가 유학원을 추천하면서 말하지 않은 돈. 금액은 처음부터 보이고, 원하면 AI가 준 빈칸부터 도장으로 찍어 볼 수 있다 */
@@ -130,7 +130,7 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, text
           </dl>
         </details>
         <noscript><style>{".blank{color:inherit!important;background:none!important}.stamp,.under-thumb,.wherebar{display:none!important}.app .left{display:block!important}"}</style></noscript>
-        <p className="under">{own ? "GenRank의 답을 셀 때와 똑같은 방법으로 읽었어요. 정해 둔 낱말로 찾아서 다른 말로 쓴 것은 놓칠 수 있어요. 금액은 추정이고, 잔고증명은 보여 주는 돈이라 합계에 넣지 않았어요." : <>{weekText(g.list)}. “워킹홀리데이 준비 도와주는 유학원 어디가 좋아?”에 AI가 한 답을 이 서비스가 직접 읽고 표시했어요. 나라를 정하지 않고 유학원을 물은 답이라 틀렸다는 뜻은 아니에요. 금액은 추정이고, 잔고증명은 보여 주는 돈이라 합계에 넣지 않았어요. <GenRankSource href={genrankUrl("agency")} /></>}</p>
+        <p className="under">{own ? "GenRank의 답을 셀 때와 똑같은 방법으로 읽었어요. 정해 둔 낱말로 찾아서 다른 말로 쓴 것은 놓칠 수 있어요. 금액은 추정이고, 잔고증명은 보여 주는 돈이라 합계에 넣지 않았어요." : <>{weekText(g.list)}. “워킹홀리데이 준비 도와주는 유학원 어디가 좋아?”에 AI가 한 답을 이 서비스가 직접 읽고 표시했어요. 나라를 정하지 않고 유학원을 물은 답이라 틀렸다는 뜻은 아니에요. 금액은 추정이고, 잔고증명은 보여 주는 돈이라 합계에 넣지 않았어요. <GenRankSource q="agency" /></>}</p>
         </>}
       </div>
       <div className="more-ai">
@@ -138,7 +138,7 @@ export default function AiGap({ data, message, r, ai, onAi, filled, onFill, text
           <div className="week">
             <h3>이번 주에 달라진 AI 답</h3>
             <p>{w.lost.map((x) => `${dayKo(w.prev)} 주에는 ${x.before.join(", ")}에서 ${x.ko} 금액을 들을 수 있었는데, ${dayKo(w.week)} 주에는 금액을 말한 AI가 없어요. `)}{w.gained.map((x) => `${dayKo(w.week)} 주에 ${x.now.join(", ")}에서 ${x.ko} 금액이 새로 나왔어요. `)}{!w.lost.length && !w.gained.length && `금액을 말한 항목은 ${dayKo(w.prev)} 주와 같아요.`}</p>
-            <p className="under">매주 새로 잰 답이 나오면 바뀌어요. <GenRankSource href={genrankUrl("agency")} /></p>
+            <p className="under">매주 새로 잰 답이 나오면 바뀌어요. <GenRankSource q="agency" /></p>
           </div>
         )}
         {g.money && !own && (

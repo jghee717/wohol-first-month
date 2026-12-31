@@ -49,7 +49,7 @@ h1,h2 { text-wrap:balance; line-height:1.35; }
 
 .receipt { background:var(--paper); padding:28px 20px 36px; margin-top:16px; position:relative; }
 .receipt::after { content:""; position:absolute; inset-inline:0; bottom:-8px; height:8px; background:conic-gradient(from 135deg at top,var(--paper) 90deg,transparent 0) 0 0/16px 8px repeat-x; }
-.receipt header { text-align:center; padding-bottom:16px; border-bottom:2px dashed var(--ink); }
+.receipt header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 12px; padding-bottom:12px; border-bottom:2px dashed var(--ink); }
 .receipt h2 { font:400 24px/1.4 var(--d); } .receipt header p { color:var(--sub); font-size:15px; }
 .total { padding:18px 0 4px; } .total span { font-weight:600; } .total em { font-style:normal; font-weight:400; color:var(--sub); }
 .total strong { display:block; font:400 clamp(34px,10.6vw,48px)/1.15 var(--d); color:var(--red); }
@@ -225,15 +225,6 @@ dl.pair { display:flex; justify-content:space-between; gap:14px; padding-bottom:
 }
 
 @media (prefers-reduced-motion:reduce) { .slip .v:not(.blank) { animation:none; } }
-/* 휴대폰: 긴 한 장 대신 메뉴마다 한 화면. 860px은 Calculator.tsx의 SMALL과 같다 */
-@media screen and (max-width:859px) {
-  .app[data-view=bill] .left,.app:not([data-view=bill]) :is(.bill,.receipt),.tabs,.left .form { display:none; }
-  body:has(.app:not([data-view=bill])) :is(.top,.intro,.strip,.pages) { display:none; }
-  .app[data-view=bill] .wherebar { margin-bottom:14px; } .intro { padding:4px 0 8px; } .strip+.intro { padding-top:12px; } .intro p+p { display:none; }
-  .panel>.picks { margin-bottom:12px; } .panel>.block { margin-top:12px; } .left .anchor { display:none; }
-  #homes,#classes,#jobs,#plan,.listhead { scroll-margin-top:80px; } .receipt { scroll-margin-top:80px; } .slip { scroll-margin-top:80px; }
-}
-@media (max-width:359px) { .mon { display:none; } .slip li { gap:0 6px; font-size:15px; } .slip .v { font-size:15px; } }
 
 /* 바탕은 강조색을 아주 옅게 푼 색이고 영수증만 흰 종이다. 진한 빨강은 금액과 표시에만 쓴다 */
 .top,.strip,.intro,.wherebar,.lead,.gap { --sub:#5c4f4d; --line:#e2c8c4; --btn:#fff; background:var(--tint); box-shadow:0 0 0 100vmax var(--tint); clip-path:inset(-1px -100vmax); }
@@ -262,17 +253,6 @@ dl.pair { display:flex; justify-content:space-between; gap:14px; padding-bottom:
 .picks { border:0; background:var(--paper); } .picks>button { min-height:64px; } .slot { border:0; }
 .agents .ok { background:none; color:var(--red); padding:0; font-weight:600; font-size:14px; } .agents h4 { font-size:17px; } .agents .fee { font-size:17px; }
 @media (min-width:860px) { .intro h1 { font-size:44px; } .intro { padding-bottom:28px; } .strip+.intro { padding:10px 0; } .strip+.intro p { display:inline; margin-right:6px; } .lead-line { font-size:22px; } .lead { padding-bottom:12px; } .lead-line { max-width:34em; } .desk { margin-block:16px 48px; } .receipt::before { display:none; } .picks>button { padding-inline:28px; } .picks .open { padding-inline:28px; } .tabs button[aria-selected=true] { border-radius:4px 4px 0 0; } }
-@media screen and (max-width:859px) {
-  body:has(.app) { background:var(--paper); padding-bottom:140px; } body:has(.app[data-view=bill]) { background:var(--tint); padding-bottom:76px; } body:has(.app:is([data-view=work],[data-view=agency],[data-view=todo])) { padding-bottom:76px; }
-  body:has(.app[data-view=bill]) .foot { --sub:#5c4f4d; }
-  .intro { padding-bottom:24px; } .strip+.intro { padding:14px 0 0; } .app .wherebar { margin-bottom:0; } .app[data-view=bill] .wherebar { margin-bottom:0; }
-  body:has(.app) .intro p { display:none; }
-  .wherebar { padding:6px 16px; } .wherebar button { padding:0; border:0; background:none; } .wherebar .at { display:flex; align-items:baseline; gap:8px; } .wherebar b { font:400 22px/1.3 var(--d); } .wherebar small { font-size:14px; } .wherebar i { padding:7px 12px; border-radius:4px; background:var(--btn); text-decoration:none; }
-  .gap { gap:14px; padding-top:36px; } .lead { padding-top:6px; } .lead-line { font-size:16px; } #ai-gap,#receipt { scroll-margin-top:52px; } #ai-gap .gap { padding-top:28px; } .slip,.receipt { margin-inline:-4px; } .slip { margin-top:4px; } .receipt { margin-top:12px; padding-top:20px; }
-  .panel>.picks,.panel>.block { margin:0 -16px; border-bottom:8px solid var(--desk); } .panel>:last-child { border-bottom:0; }
-  .pages.block { margin:32px -16px 0; }
-  .bar b { font-size:16px; } .bar button { border-radius:4px; }
-}
 @media print { body { background:#fff!important; } }
 .todo .more { width:calc(100% - 34px); margin-left:34px; }
 /* 영수증 합계 밑의 AI 답: 합계와 같은 줄 모양으로 두고 숫자만 크게 */
@@ -309,3 +289,36 @@ dl.pair { display:flex; justify-content:space-between; gap:14px; padding-bottom:
 .hang b { font:400 25px/1.15 var(--d); } .hang [aria-current] b { color:var(--red); } .hang h4 small { font-weight:400; font-size:14px; color:#5c4f4d; } .hang span { font-size:15px; font-weight:600; }
 @media (prefers-reduced-motion:reduce) { .rip,.rip~.day { animation:none; } .hang button { transition:none; } }
 @media print { .days { display:none; } }
+/* 손으로 당기는 종이. 뽑는 동안만 높이를 손가락에 맞추고, 다 나오면 원래 높이로 둔다 */
+.why { min-height:80px; padding-top:6px; font-size:15px; line-height:1.55; color:var(--sub); }
+.purse .redo { margin-left:auto; text-decoration:underline; text-underline-offset:4px; }
+.roll { position:relative; } .rolled .roll { overflow:hidden; height:0; margin-inline:-20px; padding-inline:20px; } .rolled .tape { margin-top:0; }
+.rip.wait { visibility:hidden; animation:none; } .day.gone { display:none; }
+.end { margin:0 -20px; padding-bottom:26px; background:var(--desk); }
+.pull { position:relative; display:grid; justify-items:center; align-content:start; width:100%; height:92px; padding:14px 0 0; border:0; background:var(--paper); touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 8px),85% 100%,80% calc(100% - 8px),75% 100%,70% calc(100% - 8px),65% 100%,60% calc(100% - 8px),55% 100%,50% calc(100% - 8px),45% 100%,40% calc(100% - 8px),35% 100%,30% calc(100% - 8px),25% 100%,20% calc(100% - 8px),15% 100%,10% calc(100% - 8px),5% 100%,0 calc(100% - 8px)); }
+.pull:active { cursor:grabbing; } .pull span { display:flex; align-items:center; justify-content:center; gap:10px; min-width:228px; min-height:56px; padding:0 22px; border-radius:4px; background:var(--red); color:#fff; font:400 21px/1.2 var(--d); } .pull svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.4; }
+.pull.hint span { animation:tug 1.5s ease-in-out 1s 3; } @keyframes tug { 0%,55%,100% { transform:none; } 25% { transform:translateY(10px); } 40% { transform:translateY(-1px); } }
+/* 찢긴 아래쪽 종이가 떨어진다 */
+.scrap { position:absolute; z-index:2; inset-inline:0; bottom:0; height:84px; background:var(--paper); pointer-events:none; animation:scrap .75s cubic-bezier(.5,0,.9,.6) forwards; clip-path:polygon(0 9px,9% 2px,18% 13px,29% 4px,41% 14px,52% 5px,63% 15px,74% 3px,86% 12px,94% 5px,100% 11px,100% 100%,0 100%); } @keyframes scrap { to { transform:translate(26px,250px) rotate(11deg); opacity:0; } }
+.rip:has(.fix) { padding-bottom:42px; }
+/* 이어 붙일 테이프. 붙이면 종이 위에 남고, 떼면 되돌아간다 */
+.fix { display:grid; gap:10px; margin-top:16px; text-align:left; } .fix p { font-size:15px; font-weight:600; text-align:center; }
+.strip-tape,.on-tape { --cut:polygon(5px 0,calc(100% - 5px) 0,100% 12%,calc(100% - 5px) 25%,100% 38%,calc(100% - 5px) 50%,100% 62%,calc(100% - 5px) 75%,100% 88%,calc(100% - 5px) 100%,5px 100%,0 88%,5px 75%,0 62%,5px 50%,0 38%,5px 25%,0 12%); display:flex; justify-content:space-between; align-items:center; gap:12px; clip-path:var(--cut); }
+.strip-tape { width:100%; min-height:58px; padding:7px 18px; border:0; background:var(--paper); text-align:left; } .strip-tape:nth-of-type(odd) { transform:rotate(-.7deg); } .strip-tape:nth-of-type(even) { transform:rotate(.6deg); }
+.rip .strip-tape span { min-width:0; font-size:16px; font-weight:600; line-height:1.35; color:var(--ink); } .strip-tape small { display:block; overflow:hidden; font-size:14px; font-weight:400; color:var(--sub); text-overflow:ellipsis; } .strip-tape b { flex:none; font:400 24px/1.2 var(--d); color:var(--red); }
+.on-tape { margin:4px -14px; min-height:44px; padding:0 18px; background:#f3cdc8; font-size:15px; transform:rotate(-.6deg); animation:stick .28s ease-out; } .on-tape span { flex:1; min-width:0; font-weight:600; } .on-tape b { font:400 19px/1.2 var(--d); color:#a3140f; } .on-tape button { min-width:44px; min-height:44px; padding:0; border:0; background:none; font-size:15px; text-decoration:underline; text-underline-offset:4px; } @keyframes stick { from { transform:rotate(-5deg) scale(1.12); opacity:.3; } }
+.since { margin-top:6px; padding:10px 0; border-bottom:1px solid var(--line); font-size:15px; } .since b { font-weight:600; color:var(--red); }
+.rip+.on-tape { margin-top:12px; }
+.days .more+.two { margin-top:8px; }
+/* AI마다 뽑은 영수증 */
+.receipt .ai-bill h3 { display:block; line-height:1.45; font-size:18px; } .ai-bill h3+* { margin-top:12px; }
+.stubs { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:14px 10px; align-items:start; margin-inline:-20px; padding:14px 16px 16px; background:var(--desk); } .stubs li { border-top:7px solid #2b2322; border-radius:4px 4px 0 0; padding-inline:5px; }
+.stubs button { display:flex; flex-direction:column; width:100%; padding:10px 2px 16px; border:0; background:var(--paper); text-align:center; clip-path:polygon(0 0,100% 0,100% calc(100% - 4px),86% calc(100% - 11px),70% calc(100% - 3px),54% calc(100% - 12px),38% calc(100% - 4px),20% calc(100% - 12px),8% calc(100% - 3px),0 calc(100% - 9px)); }
+.stubs span { font-size:15px; font-weight:600; line-height:1.35; } .stubs small { font-size:14px; line-height:1.3; color:var(--sub); } .stubs b { margin-top:auto; font:400 26px/1.2 var(--d); color:var(--red); }
+.ai-bill .lap { display:grid; grid-template-columns:1fr auto 1fr; margin-top:12px; } .ai-bill .lap div { display:flex; flex-direction:column-reverse; justify-content:flex-end; align-items:center; gap:4px; padding:12px 8px; border:1.5px solid var(--ink); text-align:center; } .ai-bill .lap div+div { border-top:1.5px solid var(--ink); } .ai-bill .lap .both { min-width:104px; border-inline:0; border-block:1.5px dashed var(--red); background:var(--tint); } .ai-bill .lap .both { border-top:1.5px dashed var(--red); }
+.ai-bill .lap dt { font-size:14px; line-height:1.4; } .ai-bill .lap .both dd { color:var(--red); }
+.brand { text-underline-offset:3px; }
+.lead .src { white-space:nowrap; }
+@media (min-width:860px) { .stubs { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (prefers-reduced-motion:reduce) { .pull.hint span,.on-tape,.scrap { animation:none; } .scrap { display:none; } }

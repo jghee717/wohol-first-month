@@ -1,4 +1,4 @@
-import { answersOf, weeksOf, type AskData } from "./ask";
+import { answersOf, brandUrl, weeksOf, type AskData } from "./ask";
 import { AGENTS, findAgent, type Agent } from "./agents";
 
 /** AI가 유학원 자리에 말했지만 유학원이 아닌 이름: 정부 창구와 외교부 활동, 해외 어학원, 카페. 뒤의 셋은 무엇인지 확인하지 못했다 */
@@ -8,7 +8,7 @@ const SLUG: Record<string, string> = {
   "edm 유학센터": "edm", 종로유학원: "jongro", 유학네트: "uhaknet", 슈퍼맨유학: "superman", 바른유학원: "barun", 아일랜드프레스티지유학: "island-prestige", 케임브릿지유학원: "cambridge",
   에버그린유학원: "evergreen", 유학파인더: "uhakfinder", iBN유학: "ibn", 레드유학: "red", 브레이크에듀: "breakedu", 호주퍼스트: "hojufirst", 고재팬일본유학: "gojapan", 비바투유학원: "vivatu",
 };
-export type Named = { name: string; slug: string; /** 말한 AI마다 그 주 */ said: { ai: string; weeks: string[] }[]; count: number; agent: Agent | null };
+export type Named = { name: string; slug: string; /** 말한 AI마다 그 주 */ said: { ai: string; weeks: string[] }[]; count: number; agent: Agent | null; /** GenRank.com 브랜드 페이지 */ url: string | null };
 
 /** AI가 추천한 유학원. 많이 말한 순서이고, 이름마다 공관 명단에 같은 이름이 있는지 붙인다 */
 export function named(d: AskData): Named[] {
@@ -21,7 +21,7 @@ export function named(d: AskData): Named[] {
   // 마지막 순서는 글자 번호로 정한다. localeCompare는 서버와 폰의 언어가 다르면 순서가 달라진다
   return [...map].map(([name, by]) => {
     const said = [...by].map(([ai, w]) => ({ ai, weeks: [...w].sort() }));
-    return { name, slug: SLUG[name] ?? name.replace(/\s+/g, "-"), said, count: said.reduce((n, x) => n + x.weeks.length, 0), agent: findAgent(name) };
+    return { name, slug: SLUG[name] ?? name.replace(/\s+/g, "-"), said, count: said.reduce((n, x) => n + x.weeks.length, 0), agent: findAgent(name), url: brandUrl(d, "agency", name) };
   }).sort((a, b) => b.count - a.count || b.said.length - a.said.length || (a.name < b.name ? -1 : 1));
 }
 /** 따로 주소를 만드는 유학원. 한 번만 나온 이름은 적을 내용이 없어 만들지 않는다 */

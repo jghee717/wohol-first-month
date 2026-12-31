@@ -7,7 +7,7 @@ import { GenRankSource } from "@/components/GenRankSource";
 import { PICKS, PICKS_CHECKED } from "@/data/picks";
 import { LISTS } from "@/lib/agents";
 import { named, withPage } from "@/lib/agency";
-import { answersOf, genrankUrl, weekText } from "@/lib/ask";
+import { answersOf, weekText } from "@/lib/ask";
 import { getAsk } from "@/lib/genrank";
 
 export const revalidate = 3600;
@@ -44,7 +44,7 @@ export default async function Page({ params }: P) {
         <h2>왜 명단을 봐야 하나요?</h2>
         <p>서울과 부산 관할에 살면 대사관 창구나 우편으로는 워홀 비자를 낼 수 없고, 일본 공관이 지정한 곳에 맡겨야 해요. 명단에 없는 유학원도 지정 기관에 접수를 맡겨 도와줄 수 있어요. 그때는 수수료가 따로 드는지 확인하세요.</p>
         <p>이름만 맞춰 본 결과예요. 회사 이름이 다르게 적혀 있으면 놓칠 수 있어요. AI에게 한 질문에는 일본이 없었어요.</p>
-        <p className="under">명단 {LISTS.seoul.date} 서울, {LISTS.busan.date} 부산. AI 답 {weekText(answersOf(data, "agency"))}. <GenRankSource href={genrankUrl("agency")} /></p>
+        <p className="under">명단 {LISTS.seoul.date} 서울, {LISTS.busan.date} 부산. AI 답 {weekText(answersOf(data, "agency"))}. <GenRankSource q="agency" /></p>
         <p className="jump"><Link href="/#agency">다른 유학원 찾아보기</Link><Link href="/ask/agency">AI별 답 보기</Link></p>
       </section>
       <nav className="block pages" aria-label="다른 유학원"><h2>AI가 추천한 다른 유학원</h2>{list.filter((v) => v !== x).map((v) => <p key={v.slug}><Link href={`/agency/${encodeURIComponent(v.slug)}`}>{v.name}</Link></p>)}</nav>

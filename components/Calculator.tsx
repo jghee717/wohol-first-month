@@ -13,6 +13,7 @@ import { daysTo, today } from "@/lib/calendar";
 import { answersOf, weeksOf } from "@/lib/ask";
 import { aiList, gap, MINE, readMine } from "@/lib/gap";
 import { MONTH, tearDay, tearKo, toldKrw } from "@/lib/days";
+import { moneyTo, tapesOf, type Tape } from "@/lib/tape";
 import { named } from "@/lib/agency";
 import { useDone } from "@/lib/done";
 import { papersDone } from "@/lib/papers";
@@ -29,7 +30,7 @@ import Homes from "./Homes";
 import Schools from "./Schools";
 import DualRange from "./DualRange";
 import AiBill from "./AiBill";
-import Days, { tearLine } from "./Days";
+import Days, { tearLine, type Since, type Taped } from "./Days";
 import AiGap, { AiLead, ROWS } from "./AiGap";
 import AiPicks from "./AiPicks";
 import Dock, { type View } from "./Dock";
@@ -95,6 +96,10 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, a
   const [leave, setLeave] = useState("");
   const [money, setMoney] = useState<number | "ai" | "mine">("ai");
   const [now, setNow] = useState("");
+  const [pulled, setPulled] = useState(false);
+  const [since, setSince] = useState<(Since & { key: string }) | null>(null);
+  // 붙인 테이프와, 떼면 돌아갈 상태
+  const [taped, setTaped] = useState<(Taped & { before: () => void })[]>([]);
   const [filled, setFilled] = useState<number>(ROWS);
   const week = (ask && weeksOf(answersOf(ask, "agency")).at(-1)) || "";
   const top = useRef<HTMLDivElement>(null);
@@ -111,12 +116,12 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, a
   const toggleHome = (t: HomeType) => {
     const next = (["share", "oneroom"] as const).filter((x) => (x === t ? !chosen.includes(x) : chosen.includes(x)));
     if (!next.length) return;
-    setCopied(""); setHomes(homes.filter((h) => next.includes(h.type)));
+    setCopied(""); setTaped([]); setHomes(homes.filter((h) => next.includes(h.type)));
     setInp((p) => ({ ...p, housing: next.length > 1 ? "both" : next[0], rent: null }));
   };
   const where = `${pref.ko}${place.city ? ` ${place.ko ?? place.ja}` : ""}`;
-  const set = <K extends keyof Inputs>(k: K, v: Inputs[K]) => { setInp((p) => ({ ...p, [k]: v })); setCopied(""); };
-  const pick = (p: Place) => { seen.current = {}; setPlace(p); setCopied(""); if (p.pref !== inp.pref) { setHomes([]); setClasses([]); setSchools([]); } setInp((v) => ({ ...v, pref: p.pref, rent: v.pref === p.pref ? v.rent : null })); };
+  const set = <K extends keyof Inputs>(k: K, v: Inputs[K]) => { setInp((p) => ({ ...p, [k]: v })); setCopied(""); setTaped([]); };
+  const pick = (p: Place) => { seen.current = {}; setPlace(p); setCopied(""); setTaped([]); if (p.pref !== inp.pref) { setHomes([]); setClasses([]); setSchools([]); } setInp((v) => ({ ...v, pref: p.pref, rent: v.pref === p.pref ? v.rent : null })); };
 
   const go = (pref: number) => pick(centerOf(pref));
   // 지난번에 고른 것을 이어서 연다. 도시별 페이지에서는 그 도시를 그대로 두고 AI와 출국일만 가져온다
@@ -125,18 +130,20 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, a
       const s = readSaved();
       setNow(today());
       if (!s) return;
-      setAi(s.ai); setLeave(s.leave); if (s.money !== null) setMoney(s.money);
+      setAi(s.ai); setLeave(s.leave); if (s.money !== null) setMoney(s.money); setPulled(s.pulled);
       if (location.pathname !== "/") return;
       const h = find(homeData as unknown as Home[], s.homes), c = find(classData as ClassRoom[], s.classes), x = find(schoolData as unknown as School[], s.schools);
       setPlace(s.place); setHomes(h); setClasses(c); setSchools(x);
       setInp((v) => ({ ...v, pref: s.place.pref, housing: s.housing, rent: s.rent, agency: s.agency }));
+      // 다른 날 다시 열었으면, 돈이나 조건을 바꾸기 전까지 그때와 견줘 보여 준다
+      if (s.pulled && s.money !== null && s.tear !== -1 && s.day && s.day !== today()) setSince({ on: s.day, day: s.tear, fx: s.fx, key: `${s.money}|${s.place.pref}|${s.housing}|${s.homes}` });
     });
   }, []);
   // now는 저장된 것을 다 읽은 뒤에 채워진다. 그 전에는 저장하지 않는다
   useEffect(() => {
     if (!now) return;
-    writeSaved({ place, housing: inp.housing, rent: inp.rent, agency: inp.agency, homes: homes.map((h) => h.id), classes: classes.map((c) => c.id), schools: schools.map((s) => s.id), ai: ai === MINE ? "" : ai, leave, fx: fx.rate, day: now, week, money: typeof money === "number" ? money : null });
-  }, [now, place, inp.housing, inp.rent, inp.agency, homes, classes, schools, ai, leave, fx.rate, week, money]);
+    writeSaved({ place, housing: inp.housing, rent: inp.rent, agency: inp.agency, homes: homes.map((h) => h.id), classes: classes.map((c) => c.id), schools: schools.map((s) => s.id), ai: ai === MINE ? "" : ai, leave, fx: fx.rate, day: now, week, money: typeof money === "number" ? money : null, pulled, tear: r.noRent || typeof money !== "number" ? -1 : tearDay(r, money) });
+  }, [r, pulled, now, place, inp.housing, inp.rent, inp.agency, homes, classes, schools, ai, leave, fx.rate, week, money]);
   const jump = (id: View, to: string) => {
     open(id);
     requestAnimationFrame(() => document.getElementById(to)?.scrollIntoView());
@@ -148,15 +155,23 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, a
   const mineKrw = ask && mine ? priced(gap(ask, MINE, mine)) : null;
   const from = money === "mine" ? (mineKrw === null ? "ai" : "mine") : money === "ai" ? "ai" : "me";
   const wallet = from === "mine" ? mineKrw! : typeof money === "number" ? money : told?.krw ?? 0;
-  const cities = useMemo(() => {
-    const krw = wallet >= 1_000_000 ? wallet : 1_500_000;
-    return { krw, list: [13, 27, 40].map((p) => ({ pref: p, ko: prefs[p - 1].ko.replace(/[도부현]$/, ""), day: tearDay(calculate({ pref: p, housing: inp.housing, rent: null, agency: inp.agency }, fx.rate), krw) })) };
-  }, [wallet, inp.housing, inp.agency, fx.rate]);
+  const towns = useMemo(() => [13, 27, 40].map((p) => ({ pref: p, ko: prefs[p - 1].ko.replace(/[도부현]$/, ""), r: calculate({ pref: p, housing: inp.housing, rent: null, agency: inp.agency }, fx.rate) })), [inp.housing, inp.agency, fx.rate]);
+  // 들고 갈 돈을 아직 안 정했으면 목록의 집은 한 달을 버티는 돈으로 견준다
+  const krw = wallet >= 500_000 || r.noRent ? Math.max(wallet, 500_000) : moneyTo(r, MONTH);
+  const cities = { krw, list: towns.map((t) => ({ pref: t.pref, ko: t.ko, day: tearDay(t.r, wallet), need: moneyTo(t.r, MONTH) })) };
   // 이 현의 집마다 계산해 두고, 돈이 바뀌면 며칠 버티는지만 다시 센다
   const stays = useMemo(() => (homeData as unknown as Home[]).filter((h) => h.pref === inp.pref && homeTypes(inp.housing).includes(h.type))
-    .map((h) => ({ id: h.id, r: calculate({ ...inp, homes: [h], classes, schools }, fx.rate) })), [inp, classes, schools, fx.rate]);
+    .map((h) => ({ id: h.id, name: h.ko ?? h.name, note: `${h.st ?? h.addr}, 월세 ${yen({ lo: h.rent[0], hi: h.rent[1] })}`, r: calculate({ ...inp, homes: [h], classes, schools }, fx.rate) })), [inp, classes, schools, fx.rate]);
   const stay = useMemo(() => new Map(stays.map((x) => [x.id, tearDay(x.r, cities.krw)])), [stays, cities.krw]);
-  const lasting = (krw: number) => stays.filter((x) => (tearDay(x.r, krw) ?? 999) > MONTH).length;
+  const tapes = tapesOf(r, wallet, homes.length === 1 ? stays.filter((x) => x.id !== homes[0].id) : stays, towns.filter((t) => t.pref !== inp.pref));
+  function tape(t: Tape) {
+    const keep = { place, inp, homes, classes, schools, money }, old = taped;
+    if ("krw" in t) setMoney(t.krw);
+    else if ("pref" in t) go(t.pref);
+    else setHomes((homeData as unknown as Home[]).filter((h) => h.id === t.home));
+    setCopied("");
+    setTaped([...old, { label: t.label, from: tearDay(r, wallet) ?? 0, to: t.day, before: () => { setPlace(keep.place); setInp(keep.inp); setHomes(keep.homes); setClasses(keep.classes); setSchools(keep.schools); setMoney(keep.money); setTaped(old); } }]);
+  }
   const [long, setLong] = useState(false);
   const missed = ask && ai !== MINE ? gap(ask, ai).missed : [];
   const blanks = r.noRent || !week ? 0 : missed.filter((id) => COSTS.findIndex((c) => c.id === id) >= filled).length;
@@ -243,10 +258,11 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, a
             <span>초기 자금 <em>추정</em></span>
             <strong>{tot(r.initialKrw)}</strong>
           </div>
-          <Days r={r} wallet={wallet} from={from} ai={told} mine={mineKrw} leave={leave} place={pref.ko} pref={inp.pref} cities={cities} wage={r.wage.yen * fx.rate}
-            stock={stays.length > 0 ? { ko: `${pref.ko} ${chosen.map((t) => HOME_KO[t]).join("·")}`, all: stays.length, now: lasting(cities.krw), more: lasting(cities.krw + 500_000) } : null} onHomes={() => { setLong(true); jump("home", "homes"); }}
-            onWallet={(v) => { setMoney(v); setCopied(""); }} onMine={askMine} onCity={go} onWork={() => jump("work", "jobs")} />
-          <AiBill data={ask} list={list} r={r} onMine={askMine} onAgents={goAgents} />
+          <Days r={r} wallet={wallet} from={from} ai={told} mine={mineKrw} leave={leave} place={pref.ko} pref={inp.pref} fx={fx.rate} cities={cities} wage={r.wage.yen * fx.rate}
+            pulled={pulled} onPulled={() => setPulled(true)} since={since && since.key === `${money}|${inp.pref}|${inp.housing}|${homes.map((h) => h.id)}` ? since : null} tapes={tapes} taped={taped} onTape={tape} onPeel={() => taped.at(-1)?.before()}
+            onHomes={() => { setLong(true); jump("home", "homes"); }}
+            onWallet={(v) => { setMoney(v); setCopied(""); setTaped([]); }} onMine={askMine} onCity={go} onWork={() => jump("work", "jobs")} />
+          <AiBill data={ask} list={list} r={r} onAi={(name) => { setAi(name); requestAnimationFrame(() => document.getElementById("slip")?.scrollIntoView()); }} onMine={askMine} onAgents={goAgents} />
           <NextSteps steps={steps} wage={r.wage.yen} onGo={jump} />
           {r.split && <ul>{r.split.map((x) => <li key={x.type} className="row"><span className="k">{HOME_KO[x.type]}{x.type === "share" ? "라면" : "이라면"}</span><span className="v">{won(x.krw)}</span></li>)}</ul>}
           {r.roomMissing && <p className="under">{pref.ko} 원룸은 월세 자료가 없어 쉐어하우스만 계산했어요. 월세를 직접 정하면 원룸도 계산해 드려요.</p>}
@@ -321,7 +337,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, a
                 <p className="under">{homes.length > 0 ? <>지금은 체크한 집 {homes.length}곳의 월세로 계산하고 있어요. 막대를 옮기면 체크가 풀려요.</> : inp.rent ? <button type="button" className="txt" onClick={() => set("rent", null)}>{r.average.found || inp.housing !== "oneroom" ? "이 지역 평균으로 되돌리기" : "정한 월세 지우기"}</button> : r.noRent ? `${pref.ko} 원룸 평균 월세 자료가 없어요. 막대를 옮겨 월세를 직접 정하면 계산해 드려요.` : "처음 값은 이 지역 평균이에요. 원하는 범위로 옮기면 영수증과 아래 목록이 바뀌어요."}</p>
               </Fold>
             </section>
-            <Homes place={place} housing={inp.housing} only={inp.rent} onGo={go} fx={fx.rate} stay={{ krw: cities.krw, of: (h) => stay.get(h.id) ?? null }} long={long} onLong={setLong} picked={homes} onPick={(h) => { setHomes(h); setCopied(""); }} />
+            <Homes place={place} housing={inp.housing} only={inp.rent} onGo={go} fx={fx.rate} stay={{ krw: cities.krw, of: (h) => stay.get(h.id) ?? null }} long={long} onLong={setLong} picked={homes} onPick={(h) => { setHomes(h); setCopied(""); setTaped([]); }} />
             <section className="block">
               <h2>{pref.ko} 평균 집값</h2>
               {(["share", "oneroom"] as const).map((h) => {

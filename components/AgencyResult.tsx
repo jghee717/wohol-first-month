@@ -1,7 +1,6 @@
 import CopyButton from "./CopyButton";
 import ShareButton from "./ShareButton";
-import { GenRankSource } from "./GenRankSource";
-import { genrankUrl } from "@/lib/ask";
+import { Brand, GenRankSource } from "./GenRankSource";
 import { askAgency, type Named } from "@/lib/agency";
 
 /** ["2026-12-06","2026-12-20"] → "12월 6·20일 주" */
@@ -17,7 +16,7 @@ export default function AgencyResult({ x, path, children }: { x: Named; path: st
       ) : (
         <p><strong>명단에 같은 이름이 없어요.</strong> 비자 접수는 지정 기관에 바로 맡겨도 돼요. 이 유학원에 맡기고 싶다면 접수를 어디서 하는지 물어보세요.</p>
       )}
-      {x.said.length > 0 && <p className="under">추천한 AI: {x.said.map((s) => `${s.ai} (${weeksKo(s.weeks)})`).join(", ")}. <GenRankSource href={genrankUrl("agency")} /></p>}
+      {x.said.length > 0 && <p className="under">{x.url && <><Brand name={`GenRank.com에서 ${x.name} 보기`} href={x.url} />. </>}추천한 AI: {x.said.map((s) => `${s.ai} (${weeksKo(s.weeks)})`).join(", ")}. <GenRankSource q="agency" /></p>}
       <div className="two">
         {!x.agent && <CopyButton text={askAgency(x.name)} label="물어볼 말 복사" />}
         <ShareButton path={path} text={found} />

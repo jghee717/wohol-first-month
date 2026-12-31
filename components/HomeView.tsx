@@ -7,7 +7,7 @@ import { named, spanWeeks, withPage } from "@/lib/agency";
 import AgencyCheck from "./AgencyCheck";
 import Calculator from "./Calculator";
 import Intake from "./Intake";
-import { answersOf, genrankUrl, QUESTIONS, weekText } from "@/lib/ask";
+import { answersOf, QUESTIONS, weekText } from "@/lib/ask";
 import { GenRankSource } from "./GenRankSource";
 import { getAsk } from "@/lib/genrank";
 
@@ -23,7 +23,7 @@ export default async function HomeView({ inputs, title, lead }: { inputs: Inputs
       <nav className="block pages" aria-label="AI에게 물은 질문">
         <h2>워홀 준비하며 AI에게 물어볼 만한 질문</h2>
         <p className="under">누르면 AI마다 실제로 한 말과 빠뜨린 것을 볼 수 있어요.</p>
-        {QUESTIONS.map((q) => <p key={q.id}><Link href={`/ask/${q.id}`}>{q.text}</Link><GenRankSource href={genrankUrl(q.id)} /></p>)}
+        {QUESTIONS.map((q) => <p key={q.id}><Link href={`/ask/${q.id}`}>{q.text}</Link><GenRankSource q={q.id} /></p>)}
       </nav>
     </main>
   );

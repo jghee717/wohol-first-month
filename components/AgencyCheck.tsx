@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { findAgent, LISTS, nameHas, searchAgents } from "@/lib/agents";
 import { compare, type Named } from "@/lib/agency";
-import { genrankUrl } from "@/lib/ask";
 import AgencyResult from "./AgencyResult";
 import AgentFinder from "./AgentFinder";
 import { GenRankSource } from "./GenRankSource";
@@ -14,10 +13,10 @@ export default function AgencyCheck({ list, pages, weeks, when }: { list: Named[
   const [q, setQ] = useState("");
   const [open, setOpen] = useState("");
   const word = q.trim(), c = compare(list);
-  const fromList = searchAgents(word).filter((a) => !list.some((x) => x.agent === a)).map((a): Named => ({ name: a.name, slug: "", said: [], count: 0, agent: a }));
+  const fromList = searchAgents(word).filter((a) => !list.some((x) => x.agent === a)).map((a): Named => ({ name: a.name, slug: "", said: [], count: 0, agent: a, url: null }));
   const hit = word ? [...list.filter((x) => nameHas(x.name, word)), ...fromList] : list;
   // 어디에도 없는 이름도 명단과 맞춰 본 결과를 보여 준다
-  const rows = word && !hit.length ? [{ name: word, slug: "", said: [], count: 0, agent: findAgent(word) }] : hit.slice(0, TOP);
+  const rows = word && !hit.length ? [{ name: word, slug: "", said: [], count: 0, agent: findAgent(word), url: null }] : hit.slice(0, TOP);
   return (
     <>
     <section className="block" id="agents" aria-labelledby="agents-title">
@@ -52,7 +51,7 @@ export default function AgencyCheck({ list, pages, weeks, when }: { list: Named[
         <summary>어떻게 맞춰 봤나요?</summary>
         <p>AI 6곳에 {weeks}주 동안 물은 “워킹홀리데이 준비 도와주는 유학원 어디가 좋아?”의 답에서 이름을 모았어요. 질문에 일본이 없어서 AI가 틀렸다는 뜻은 아니에요. 정부 창구, 어학원, 카페와 무엇인지 확인하지 못한 이름은 뺐어요.</p>
         <p>서울과 부산 관할은 일본 공관이 지정한 곳에서만 워홀 비자 서류를 받아요. 그 명단({LISTS.seoul.date} 서울, {LISTS.busan.date} 부산, 모두 {c.agents}곳)에 같은 이름이 있는지만 봤어요. 표기나 회사 이름이 다르면 놓칠 수 있어요.</p>
-        <p className="under">{when}. <GenRankSource href={genrankUrl("agency")} /></p>
+        <p className="under">{when}. <GenRankSource q="agency" /></p>
       </details>
     </section>
     </>
