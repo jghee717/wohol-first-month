@@ -313,6 +313,8 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
             onAsk={() => { setAsked(true); setSlipOpen(true); setMoney("ja"); setCopied(""); setTaped([]); }} onPeel={() => taped.at(-1)?.before()}
             onHomes={() => { setLong(true); jump("home", "homes"); }}
             onWallet={(v) => { setMoney(v); if (v === "ai") setAsked(false); setCopied(""); setTaped([]); }} onMine={askMine} onCity={go} onWork={() => jump("work", "jobs")} />
+          <NextSteps steps={steps} wage={r.wage.yen} fx={fx.rate} week={week} onGo={jump} />
+          <AiBill data={ask} list={list} r={r} onAi={showGap} onMine={askMine} onAgents={() => open("agency")} />
           <section className="parts" aria-label="항목별 금액">
             {r.split && <ul>{r.split.map((x) => <li key={x.type} className="row"><span className="k">{HOME_KO[x.type]}{x.type === "share" ? "라면" : "이라면"}</span><span className="v">{won(x.krw)}</span></li>)}</ul>}
             <details className="part">
@@ -334,8 +336,6 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
             </details>
           </section>
           <p className="under basis">{jaKrw !== null && `${r.offer ? "월세는 AI가 일본어로 추천한 회사들이 공개한 금액, " : ""}통신비는 AI의 일본어 답, `}생활비는 2023년 유학생 조사, {r.city && `건강보험은 ${r.city.nhiCity}, `}보험료는 30세 기준이에요. {jaKrw !== null && <PairSource q={r.offer ? "house" : "sim"} />}</p>
-          <AiBill data={ask} list={list} r={r} onAi={showGap} onMine={askMine} onAgents={() => open("agency")} />
-          <NextSteps steps={steps} wage={r.wage.yen} onGo={jump} />
           {r.roomMissing && <p className="under">{pref.ko} 원룸은 월세 자료가 없어 쉐어하우스만 계산했어요. 월세를 직접 정하면 원룸도 계산해 드려요.</p>}
           <p className="under">
             잔고증명 약 280만 원은 비자를 신청할 때 보여 주는 돈이고, 초기 자금은 실제로 쓰는 돈이에요. <Src ids={["whic"]} />{" "}

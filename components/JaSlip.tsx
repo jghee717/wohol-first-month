@@ -33,7 +33,7 @@ export function AskJa({ krw, names: n, weeks, onNext }: { /** 일본어 답으�
           <thead><tr><th scope="col">질문</th><th scope="col">한국어</th><th scope="col">일본어</th><th scope="col">겹침</th></tr></thead>
           <tbody>{n.rows.map((x) => <tr key={x.id}><th scope="row"><Link href={`/ask/${pairOf(x.id)!.page}`}>{pairOf(x.id)!.short}</Link></th><td>{x.ko}개</td><td>{x.ja}개</td><td>{x.both.length}개</td></tr>)}</tbody>
         </table>}
-        <p>두 언어에 모두 답한 AI {n.ais.length}곳({n.ais.join(", ")})의 답에 나온 이름만 셌어요. 한국어 질문에는 일본이라는 말이 없고, 잰 날도 한국어는 {dayKo(weeks.ko)} 주, 일본어는 {dayKo(weeks.ja)} 주로 달라요. <PairSource q="house" lang="ko" /> <PairSource q="house" /></p>
+        <p>두 언어에 모두 답한 AI {n.ais.length}곳({n.ais.join(", ")})의 답에 나온 이름만 셌어요. 한국어 질문에는 일본이라는 말이 {weeks.ko === weeks.ja ? `없어요. 두 언어 모두 ${dayKo(weeks.ko)} 주에 쟀어요.` : `없고, 잰 날도 한국어는 ${dayKo(weeks.ko)} 주, 일본어는 ${dayKo(weeks.ja)} 주로 달라요.`} <PairSource q="house" lang="ko" /> <PairSource q="house" /></p>
       </details>
     </div>
   );

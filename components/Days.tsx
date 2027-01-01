@@ -237,7 +237,7 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
       </>}
       <div className="after">
       <p className="under">
-        금액 범위의 가운데 값으로 계산한 추정이고, 버는 돈은 넣지 않았어요. 월세와 입주비는 1일째, 건강보험·연금은 30일째에 내는 것으로 잡았어요. 환율과 AI 답이 바뀌면 찢어지는 날도 바뀌어서, 다시 열면 지난번과 며칠 달라졌는지 알려 드려요.
+        금액 범위의 가운데 값으로 계산한 추정이고, 버는 돈은 넣지 않았어요. 월세와 입주비는 1일째, 건강보험·연금은 30일째에 내는 것으로 잡았어요.
       </p>
       <div className="hang" aria-labelledby="hang-title">
         <h4 id="hang-title">{byNeed ? "도시마다 한 달을 버티는 데 드는 돈" : `같은 ${man(cities.krw)}, 도시마다 찢어지는 날`} <small>지역 평균 월세 기준</small></h4>

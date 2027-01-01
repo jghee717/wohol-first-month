@@ -11,7 +11,7 @@ import { aiList, gap, weekly } from "@/lib/gap";
 import { Brand, GenRankSource } from "./GenRankSource";
 
 const TOP = 5;
-/** AI마다 따로 뽑은 영수증과, 추천한 유학원이 비자를 접수하는 곳인지. 숫자는 GenRank 답이 바뀔 때마다 다시 센다 */
+/** AI가 추천한 유학원이 비자를 접수하는 곳인지와, AI마다 따로 뽑은 영수증. 숫자는 GenRank 답이 바뀔 때마다 다시 센다 */
 export default function AiBill({ data, list, r, onAi, onMine, onAgents }: { data: AskData | null; list: Named[]; r: Result; /** 그 AI가 말한 돈과 빠뜨린 돈 보기 */ onAi: (name: string) => void; onMine: () => void; onAgents: () => void }) {
   const names = data ? aiList(data) : [];
   if (!data || !names.length) return null;
@@ -25,15 +25,6 @@ export default function AiBill({ data, list, r, onAi, onMine, onAgents }: { data
   const all = stubs.every((s) => s.day === 0), best = Math.max(1, ...stubs.map((s) => s.day ?? 400));
   return (
     <section className="ai-bill" aria-labelledby="ai-bill-title">
-      <h3 id="ai-bill-title">{all ? `AI ${names.length}곳의 답으로 뽑으면 모두 출국 전에 찢어져요` : `AI ${names.length}곳의 답으로 뽑으면`}</h3>
-      <ul className="stubs">
-        {stubs.map((s) => (
-          <li key={s.name}><button type="button" onClick={() => onAi(s.name)} style={{ height: 122 + ((s.day ?? 400) / best) * (all ? 0 : 60) }} aria-label={`${s.name}: 유학원 ${s.said}곳을 추천했고 알려 준 돈은 ${s.krw < 5_000 ? "0원" : `${Math.round(s.krw / 10_000)}만 원`}. 한 말 보기`}>
-            <span>{s.name}</span><small>유학원 {s.said}곳</small><b>{s.krw < 5_000 ? "0원" : s.day === 0 ? `${Math.round(s.krw / 10_000)}만 원` : tearKo(s.day)}</b>
-          </button></li>
-        ))}
-      </ul>
-      <p className="under">AI마다 추천한 유학원 수와, 첫 달 돈 가운데 금액을 알려 준 만큼이에요. {weekText(answersOf(data, "agency"))}. <GenRankSource q="agency" /></p>
       {c.total > 0 && <>
         <h3 id="lap-title">{c.hit ? `AI가 추천한 유학원 가운데 ${c.hit}곳만 비자를 접수할 수 있어요` : "AI가 추천한 유학원과 비자를 접수하는 곳은 한 곳도 겹치지 않아요"}</h3>
         <dl className="lap">
@@ -43,6 +34,15 @@ export default function AiBill({ data, list, r, onAi, onMine, onAgents }: { data
         </dl>
         <p className="under">이름만 견준 결과이고, AI에게 한 질문에 일본은 없었어요. 많이 추천한 곳은 {list.slice(0, TOP).map((x, i) => <span key={x.name}>{i > 0 && ", "}<Brand name={x.name} href={x.url} /></span>)} 순이에요. 이름을 누르면 GenRank.com으로 가요. 품질 순위는 아니에요. <a className="src" href={AGENCY_CATEGORY} target="_blank" rel="noopener noreferrer">GenRank.com 유학원 순위</a></p>
       </>}
+      <h3 id="ai-bill-title">{all ? `AI ${names.length}곳의 답으로 뽑으면 모두 출국 전에 찢어져요` : `AI ${names.length}곳의 답으로 뽑으면`}</h3>
+      <ul className="stubs">
+        {stubs.map((s) => (
+          <li key={s.name}><button type="button" onClick={() => onAi(s.name)} style={{ height: 122 + ((s.day ?? 400) / best) * (all ? 0 : 60) }} aria-label={`${s.name}: 유학원 ${s.said}곳을 추천했고 알려 준 돈은 ${s.krw < 5_000 ? "0원" : `${Math.round(s.krw / 10_000)}만 원`}. 한 말 보기`}>
+            <span>{s.name}</span><small>유학원 {s.said}곳</small><b>{s.krw < 5_000 ? "0원" : s.day === 0 ? `${Math.round(s.krw / 10_000)}만 원` : tearKo(s.day)}</b>
+          </button></li>
+        ))}
+      </ul>
+      <p className="under">AI마다 추천한 유학원 수와, 첫 달 돈 가운데 금액을 알려 준 만큼이에요. {weekText(answersOf(data, "agency"))}. <GenRankSource q="agency" /></p>
       <div className="two">
         <button type="button" className="more" onClick={onMine}>내가 받은 답 넣어 보기</button>
         <button type="button" className="more" onClick={onAgents}>비자 맡길 곳 보기</button>

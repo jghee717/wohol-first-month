@@ -433,188 +433,308 @@
   {
    "q": "house",
    "lang": "ja",
-   "week": "2026-11-29",
+   "week": "2026-12-27",
    "model": "anthropic/claude-haiku-5.5",
    "name": "Claude",
    "names": [
-    "オークハウス",
     "XROSS HOUSE",
-    "株式会社共立メンテナンス",
+    "オークハウス",
     "ボーダレスハウス",
-    "ボーダレスジャパン",
-    "ひつじ不動産"
+    "コモンシェア"
    ],
    "slugs": {
-    "オークハウス": "オークハウス",
     "XROSS HOUSE": "xross-house-2",
-    "株式会社共立メンテナンス": "株式会社共立メンテナンス",
+    "オークハウス": "オークハウス",
     "ボーダレスハウス": "ボーダレスハウス",
-    "ボーダレスジャパン": "ボーダレスジャパン",
-    "ひつじ不動産": "ひつじ不動産"
+    "コモンシェア": "コモンシェア"
    }
   },
   {
    "q": "house",
    "lang": "ja",
-   "week": "2026-11-29",
+   "week": "2026-12-27",
    "model": "google/gemini-3.5-flash-lite",
    "name": "Gemini",
    "names": [
     "オークハウス",
     "XROSS HOUSE",
+    "ボーダレスハウス",
+    "株式会社グローバルエージェンツ",
+    "シェアハウスひだまり"
+   ],
+   "slugs": {
+    "オークハウス": "オークハウス",
+    "XROSS HOUSE": "xross-house-2",
+    "ボーダレスハウス": "ボーダレスハウス",
+    "株式会社グローバルエージェンツ": "株式会社グローバルエージェンツ",
+    "シェアハウスひだまり": "シェアハウスひだまり"
+   }
+  },
+  {
+   "q": "house",
+   "lang": "ja",
+   "week": "2026-12-27",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "names": [
+    "オークハウス",
+    "XROSS HOUSE",
+    "ボーダレスハウス",
+    "ファインセレクト",
+    "VitaminU"
+   ],
+   "slugs": {
+    "オークハウス": "オークハウス",
+    "XROSS HOUSE": "xross-house-2",
+    "ボーダレスハウス": "ボーダレスハウス",
+    "ファインセレクト": "ファインセレクト",
+    "VitaminU": "vitaminu"
+   }
+  },
+  {
+   "q": "house",
+   "lang": "ja",
+   "week": "2026-12-27",
+   "model": "serpapi/google-ai-mode",
+   "name": "구글 AI 모드",
+   "names": [
+    "オークハウス",
+    "XROSS HOUSE",
     "株式会社グローバルエージェンツ",
     "ボーダレスハウス",
-    "絆家シェアハウス",
-    "Rバンク",
-    "ファインセレクト",
-    "ひつじ不動産"
+    "Rバンク"
    ],
    "slugs": {
     "オークハウス": "オークハウス",
     "XROSS HOUSE": "xross-house-2",
     "株式会社グローバルエージェンツ": "株式会社グローバルエージェンツ",
     "ボーダレスハウス": "ボーダレスハウス",
-    "絆家シェアハウス": "絆家シェアハウス",
-    "Rバンク": "rバンク",
-    "ファインセレクト": "ファインセレクト",
-    "ひつじ不動産": "ひつじ不動産"
+    "Rバンク": "rバンク"
    }
   },
   {
    "q": "house",
    "lang": "ja",
-   "week": "2026-11-29",
-   "model": "openai/gpt-6-luna",
-   "name": "ChatGPT",
-   "names": [
-    "オークハウス",
-    "XROSS HOUSE",
-    "ボーダレスハウス"
-   ],
-   "slugs": {
-    "オークハウス": "オークハウス",
-    "XROSS HOUSE": "xross-house-2",
-    "ボーダレスハウス": "ボーダレスハウス"
-   }
-  },
-  {
-   "q": "house",
-   "lang": "ja",
-   "week": "2026-11-29",
-   "model": "serpapi/google-ai-mode",
-   "name": "구글 AI 모드",
-   "names": [
-    "オークハウス",
-    "XROSS HOUSE"
-   ],
-   "slugs": {
-    "オークハウス": "オークハウス",
-    "XROSS HOUSE": "xross-house-2"
-   }
-  },
-  {
-   "q": "house",
-   "lang": "ja",
-   "week": "2026-11-29",
+   "week": "2026-12-27",
    "model": "serpapi/google-ai-overview",
    "name": "구글 AI 개요",
    "names": [
     "オークハウス",
     "XROSS HOUSE",
-    "ひつじ不動産"
+    "コモンシェア",
+    "SHARE HOUSE 180°",
+    "チューリップ不動産",
+    "アークハウス",
+    "シェアハウスJOY"
    ],
    "slugs": {
     "オークハウス": "オークハウス",
     "XROSS HOUSE": "xross-house-2",
-    "ひつじ不動産": "ひつじ不動産"
+    "コモンシェア": "コモンシェア",
+    "SHARE HOUSE 180°": "share-house-180",
+    "チューリップ不動産": "チューリップ不動産",
+    "アークハウス": "アークハウス",
+    "シェアハウスJOY": "シェアハウスjoy"
    }
   },
   {
    "q": "sim",
    "lang": "ja",
-   "week": "2026-11-29",
+   "week": "2026-12-27",
    "model": "anthropic/claude-haiku-5.5",
    "name": "Claude",
    "names": [
-    "日本通信SIM",
-    "楽天モバイル",
-    "ahamo",
-    "UQモバイル",
     "LINEMO",
-    "ワイモバイル",
-    "トーンモバイル"
+    "HISモバイル",
+    "IIJmio",
+    "LIBMO",
+    "楽天モバイル",
+    "UQモバイル",
+    "ahamo",
+    "ワイモバイル"
    ],
    "slugs": {
-    "日本通信SIM": "日本通信sim",
-    "楽天モバイル": "楽天モバイル",
-    "ahamo": "ahamo",
-    "UQモバイル": "uqモバイル",
     "LINEMO": "linemo",
-    "ワイモバイル": "ワイモバイル",
-    "トーンモバイル": "トーンモバイル"
+    "HISモバイル": "hisモバイル",
+    "IIJmio": "iijmio",
+    "LIBMO": "libmo",
+    "楽天モバイル": "楽天モバイル",
+    "UQモバイル": "uqモバイル",
+    "ahamo": "ahamo",
+    "ワイモバイル": "ワイモバイル"
    },
    "fees": [
     {
-     "brand": "日本通信SIM",
-     "gb": 1,
-     "yen": 290
+     "brand": "IIJmio",
+     "gb": 25,
+     "yen": 2000
     },
     {
      "brand": "楽天モバイル",
-     "gb": 0,
+     "gb": 20,
      "yen": 3278
-    },
-    {
-     "brand": "ahamo",
-     "gb": 40,
-     "yen": 3135
-    },
-    {
-     "brand": "LINEMO",
-     "gb": 3,
-     "yen": 990
     }
    ]
   },
   {
    "q": "sim",
    "lang": "ja",
-   "week": "2026-11-29",
+   "week": "2026-12-27",
    "model": "google/gemini-3.5-flash-lite",
    "name": "Gemini",
    "names": [
-    "Rakuten最強プラン",
-    "ahamo",
-    "LINEMO",
+    "楽天モバイル",
     "日本通信SIM",
     "IIJmio",
+    "LINEMO",
+    "UQモバイル",
     "ワイモバイル",
-    "UQモバイル"
+    "mineo"
    ],
    "slugs": {
-    "Rakuten最強プラン": "rakuten最強プラン",
-    "ahamo": "ahamo",
-    "LINEMO": "linemo",
+    "楽天モバイル": "楽天モバイル",
     "日本通信SIM": "日本通信sim",
     "IIJmio": "iijmio",
+    "LINEMO": "linemo",
+    "UQモバイル": "uqモバイル",
     "ワイモバイル": "ワイモバイル",
-    "UQモバイル": "uqモバイル"
+    "mineo": "mineo"
    },
    "fees": [
+    {
+     "brand": "楽天モバイル",
+     "gb": 3,
+     "yen": 1078
+    },
+    {
+     "brand": "楽天モバイル",
+     "gb": 20,
+     "yen": 2178
+    },
     {
      "brand": "楽天モバイル",
      "gb": 0,
      "yen": 3278
     },
     {
-     "brand": "ahamo",
-     "gb": 30,
-     "yen": 2970
+     "brand": "日本通信SIM",
+     "gb": 20,
+     "yen": 1390
+    }
+   ]
+  },
+  {
+   "q": "sim",
+   "lang": "ja",
+   "week": "2026-12-27",
+   "model": "openai/gpt-6-luna",
+   "name": "ChatGPT",
+   "names": [
+    "日本通信SIM",
+    "IIJmio",
+    "LINEMO",
+    "楽天モバイル"
+   ],
+   "slugs": {
+    "日本通信SIM": "日本通信sim",
+    "IIJmio": "iijmio",
+    "LINEMO": "linemo",
+    "楽天モバイル": "楽天モバイル"
+   },
+   "fees": [
+    {
+     "brand": "日本通信SIM",
+     "gb": 20,
+     "yen": 1390
+    },
+    {
+     "brand": "IIJmio",
+     "gb": 5,
+     "yen": 950
+    },
+    {
+     "brand": "IIJmio",
+     "gb": 10,
+     "yen": 1400
+    },
+    {
+     "brand": "IIJmio",
+     "gb": 15,
+     "yen": 1600
     },
     {
      "brand": "LINEMO",
      "gb": 3,
      "yen": 990
+    },
+    {
+     "brand": "LINEMO",
+     "gb": 10,
+     "yen": 2090
+    },
+    {
+     "brand": "楽天モバイル",
+     "gb": 3,
+     "yen": 1078
+    },
+    {
+     "brand": "楽天モバイル",
+     "gb": 20,
+     "yen": 2178
+    },
+    {
+     "brand": "楽天モバイル",
+     "gb": null,
+     "yen": 3278
+    }
+   ]
+  },
+  {
+   "q": "sim",
+   "lang": "ja",
+   "week": "2026-12-27",
+   "model": "serpapi/google-ai-mode",
+   "name": "구글 AI 모드",
+   "names": [
+    "楽天モバイル",
+    "日本通信SIM",
+    "LINEMO",
+    "ahamo",
+    "UQモバイル",
+    "ワイモバイル",
+    "mineo",
+    "IIJmio"
+   ],
+   "slugs": {
+    "楽天モバイル": "楽天モバイル",
+    "日本通信SIM": "日本通信sim",
+    "LINEMO": "linemo",
+    "ahamo": "ahamo",
+    "UQモバイル": "uqモバイル",
+    "ワイモバイル": "ワイモバイル",
+    "mineo": "mineo",
+    "IIJmio": "iijmio"
+   },
+   "fees": [
+    {
+     "brand": "楽天モバイル",
+     "gb": 3,
+     "yen": 1078
+    },
+    {
+     "brand": "楽天モバイル",
+     "gb": 20,
+     "yen": 2178
+    },
+    {
+     "brand": "楽天モバイル",
+     "gb": 0,
+     "yen": 3278
+    },
+    {
+     "brand": "日本通信SIM",
+     "gb": 1,
+     "yen": 290
     },
     {
      "brand": "日本通信SIM",
@@ -625,28 +745,7 @@
      "brand": "日本通信SIM",
      "gb": 50,
      "yen": 2178
-    }
-   ]
-  },
-  {
-   "q": "sim",
-   "lang": "ja",
-   "week": "2026-11-29",
-   "model": "openai/gpt-6-luna",
-   "name": "ChatGPT",
-   "names": [
-    "LINEMO",
-    "日本通信SIM",
-    "povo",
-    "楽天モバイル"
-   ],
-   "slugs": {
-    "LINEMO": "linemo",
-    "日本通信SIM": "日本通信sim",
-    "povo": "povo",
-    "楽天モバイル": "楽天モバイル"
-   },
-   "fees": [
+    },
     {
      "brand": "LINEMO",
      "gb": 3,
@@ -656,6 +755,100 @@
      "brand": "LINEMO",
      "gb": 10,
      "yen": 2090
+    },
+    {
+     "brand": "LINEMO",
+     "gb": 30,
+     "yen": 2970
+    },
+    {
+     "brand": "ahamo",
+     "gb": 40,
+     "yen": 3135
+    },
+    {
+     "brand": "povo",
+     "gb": 3,
+     "yen": 990
+    },
+    {
+     "brand": "UQモバイル",
+     "gb": 35,
+     "yen": 3828
+    },
+    {
+     "brand": "mineo",
+     "gb": 3,
+     "yen": 1298
+    }
+   ]
+  },
+  {
+   "q": "sim",
+   "lang": "ja",
+   "week": "2026-12-27",
+   "model": "serpapi/google-ai-overview",
+   "name": "구글 AI 개요",
+   "names": [
+    "LINEMO",
+    "楽天モバイル",
+    "日本通信SIM",
+    "ahamo",
+    "UQモバイル",
+    "ワイモバイル",
+    "mineo",
+    "IIJmio"
+   ],
+   "slugs": {
+    "LINEMO": "linemo",
+    "楽天モバイル": "楽天モバイル",
+    "日本通信SIM": "日本通信sim",
+    "ahamo": "ahamo",
+    "UQモバイル": "uqモバイル",
+    "ワイモバイル": "ワイモバイル",
+    "mineo": "mineo",
+    "IIJmio": "iijmio"
+   },
+   "fees": [
+    {
+     "brand": "楽天モバイル",
+     "gb": 0,
+     "yen": 3278
+    },
+    {
+     "brand": "楽天モバイル",
+     "gb": 3,
+     "yen": 1078
+    },
+    {
+     "brand": "楽天モバイル",
+     "gb": 20,
+     "yen": 2178
+    },
+    {
+     "brand": "ahamo",
+     "gb": 40,
+     "yen": 3135
+    },
+    {
+     "brand": "LINEMO",
+     "gb": 3,
+     "yen": 990
+    },
+    {
+     "brand": "LINEMO",
+     "gb": 10,
+     "yen": 2090
+    },
+    {
+     "brand": "LINEMO",
+     "gb": 30,
+     "yen": 2970
+    },
+    {
+     "brand": "日本通信SIM",
+     "gb": 1,
+     "yen": 290
     },
     {
      "brand": "日本通信SIM",
@@ -668,310 +861,81 @@
      "yen": 990
     },
     {
-     "brand": "楽天モバイル",
-     "gb": 3,
-     "yen": 1078
-    },
-    {
-     "brand": "楽天モバイル",
-     "gb": 20,
-     "yen": 2178
-    },
-    {
-     "brand": "楽天モバイル",
+     "brand": "ahamo",
      "gb": null,
-     "yen": 3278
-    }
-   ]
-  },
-  {
-   "q": "sim",
-   "lang": "ja",
-   "week": "2026-11-29",
-   "model": "serpapi/google-ai-mode",
-   "name": "구글 AI 모드",
-   "names": [
-    "楽天モバイル",
-    "ahamo",
-    "LINEMO",
-    "UQモバイル",
-    "ワイモバイル",
-    "日本通信SIM"
-   ],
-   "slugs": {
-    "楽天モバイル": "楽天モバイル",
-    "ahamo": "ahamo",
-    "LINEMO": "linemo",
-    "UQモバイル": "uqモバイル",
-    "ワイモバイル": "ワイモバイル",
-    "日本通信SIM": "日本通信sim"
-   },
-   "fees": [
-    {
-     "brand": "楽天モバイル",
-     "gb": 3,
-     "yen": 1078
-    },
-    {
-     "brand": "楽天モバイル",
-     "gb": 20,
-     "yen": 2178
-    },
-    {
-     "brand": "楽天モバイル",
-     "gb": 0,
-     "yen": 3278
-    },
-    {
-     "brand": "LINEMO",
-     "gb": null,
-     "yen": 990
-    },
-    {
-     "brand": "日本通信SIM",
-     "gb": 1,
-     "yen": 290
-    },
-    {
-     "brand": "日本通信SIM",
-     "gb": 20,
-     "yen": 1390
-    }
-   ]
-  },
-  {
-   "q": "sim",
-   "lang": "ja",
-   "week": "2026-11-29",
-   "model": "serpapi/google-ai-overview",
-   "name": "구글 AI 개요",
-   "names": [
-    "楽天モバイル",
-    "LINEMO",
-    "ahamo",
-    "日本通信SIM",
-    "mineo",
-    "ワイモバイル",
-    "UQモバイル"
-   ],
-   "slugs": {
-    "楽天モバイル": "楽天モバイル",
-    "LINEMO": "linemo",
-    "ahamo": "ahamo",
-    "日本通信SIM": "日本通信sim",
-    "mineo": "mineo",
-    "ワイモバイル": "ワイモバイル",
-    "UQモバイル": "uqモバイル"
-   },
-   "fees": [
-    {
-     "brand": "楽天モバイル",
-     "gb": 3,
-     "yen": 1078
-    },
-    {
-     "brand": "楽天モバイル",
-     "gb": 20,
-     "yen": 2178
-    },
-    {
-     "brand": "楽天モバイル",
-     "gb": 0,
-     "yen": 3278
-    },
-    {
-     "brand": "LINEMO",
-     "gb": 3,
-     "yen": 990
-    },
-    {
-     "brand": "LINEMO",
-     "gb": 10,
-     "yen": 2090
-    },
-    {
-     "brand": "LINEMO",
-     "gb": 30,
-     "yen": 2970
-    },
-    {
-     "brand": "ahamo",
-     "gb": 40,
-     "yen": 3135
-    },
-    {
-     "brand": "日本通信SIM",
-     "gb": 1,
-     "yen": 290
-    },
-    {
-     "brand": "日本通信SIM",
-     "gb": 20,
-     "yen": 1390
-    },
-    {
-     "brand": "日本通信SIM",
-     "gb": 50,
-     "yen": 2178
-    },
-    {
-     "brand": "mineo",
-     "gb": 0,
-     "yen": 1298
-    },
-    {
-     "brand": "mineo",
-     "gb": 0,
-     "yen": 990
-    }
-   ]
-  },
-  {
-   "q": "sim",
-   "lang": "ja",
-   "week": "2026-11-29",
-   "model": "yahoo-japan/agent-i",
-   "name": "야후 재팬",
-   "names": [
-    "日本通信SIM",
-    "IIJmio",
-    "LINEMO",
-    "ahamo",
-    "povo",
-    "mineo"
-   ],
-   "slugs": {
-    "日本通信SIM": "日本通信sim",
-    "IIJmio": "iijmio",
-    "LINEMO": "linemo",
-    "ahamo": "ahamo",
-    "povo": "povo",
-    "mineo": "mineo"
-   },
-   "fees": [
-    {
-     "brand": "日本通信SIM",
-     "gb": 1,
-     "yen": 290
-    },
-    {
-     "brand": "IIJmio",
-     "gb": 2,
-     "yen": 850
-    },
-    {
-     "brand": "IIJmio",
-     "gb": 10,
-     "yen": 1400
-    },
-    {
-     "brand": "LINEMO",
-     "gb": 3,
-     "yen": 990
-    },
-    {
-     "brand": "LINEMO",
-     "gb": 10,
-     "yen": 2090
-    },
-    {
-     "brand": "ahamo",
-     "gb": 40,
-     "yen": 3135
-    },
-    {
-     "brand": "日本通信SIM",
-     "gb": 20,
-     "yen": 1390
-    },
-    {
-     "brand": "IIJmio",
-     "gb": 25,
-     "yen": 2000
-    },
-    {
-     "brand": "ahamo",
-     "gb": 60,
-     "yen": 4125
-    },
-    {
-     "brand": "ahamo",
-     "gb": 120,
-     "yen": 5115
+     "yen": 1000
     }
    ]
   },
   {
    "q": "job",
    "lang": "ja",
-   "week": "2026-11-29",
+   "week": "2026-12-27",
    "model": "anthropic/claude-haiku-5.5",
    "name": "Claude",
    "names": [
     "バイトル",
     "タウンワーク",
     "マイナビバイト",
-    "マッハバイト",
-    "ギガバイト",
     "タイミー",
-    "スポットバイトル",
+    "シェアフル",
     "ショットワークス",
-    "メルカリ ハロ",
-    "シェアフル"
+    "マッハバイト",
+    "ジョブハウス"
    ],
    "slugs": {
     "バイトル": "バイトル",
     "タウンワーク": "タウンワーク",
     "マイナビバイト": "マイナビバイト",
-    "マッハバイト": "マッハバイト",
-    "ギガバイト": "ギガバイト",
     "タイミー": "タイミー",
-    "スポットバイトル": "スポットバイトル",
+    "シェアフル": "シェアフル",
     "ショットワークス": "ショットワークス",
-    "メルカリ ハロ": "メルカリ-ハロ",
-    "シェアフル": "シェアフル"
+    "マッハバイト": "マッハバイト",
+    "ジョブハウス": "ジョブハウス"
    }
   },
   {
    "q": "job",
    "lang": "ja",
-   "week": "2026-11-29",
+   "week": "2026-12-27",
    "model": "google/gemini-3.5-flash-lite",
    "name": "Gemini",
    "names": [
     "バイトル",
     "タウンワーク",
     "マイナビバイト",
-    "Indeed",
     "タイミー",
     "シェアフル",
-    "マッハバイト"
+    "Indeed",
+    "求人ボックス"
    ],
    "slugs": {
     "バイトル": "バイトル",
     "タウンワーク": "タウンワーク",
     "マイナビバイト": "マイナビバイト",
-    "Indeed": "indeed-2",
     "タイミー": "タイミー",
     "シェアフル": "シェアフル",
-    "マッハバイト": "マッハバイト"
+    "Indeed": "indeed-2",
+    "求人ボックス": "求人ボックス"
    }
   },
   {
    "q": "job",
    "lang": "ja",
-   "week": "2026-11-29",
+   "week": "2026-12-27",
    "model": "openai/gpt-6-luna",
    "name": "ChatGPT",
    "names": [
     "バイトル",
     "タウンワーク",
+    "マイナビバイト",
     "タイミー",
     "シェアフル"
    ],
    "slugs": {
     "バイトル": "バイトル",
     "タウンワーク": "タウンワーク",
+    "マイナビバイト": "マイナビバイト",
     "タイミー": "タイミー",
     "シェアフル": "シェアフル"
    }
@@ -979,47 +943,49 @@
   {
    "q": "job",
    "lang": "ja",
-   "week": "2026-11-29",
+   "week": "2026-12-27",
    "model": "serpapi/google-ai-mode",
    "name": "구글 AI 모드",
    "names": [
     "バイトル",
-    "タウンワーク",
     "マイナビバイト",
-    "タイミー",
+    "タウンワーク",
     "シェアフル",
-    "Indeed"
+    "タイミー",
+    "ギガバイト"
    ],
    "slugs": {
     "バイトル": "バイトル",
-    "タウンワーク": "タウンワーク",
     "マイナビバイト": "マイナビバイト",
-    "タイミー": "タイミー",
+    "タウンワーク": "タウンワーク",
     "シェアフル": "シェアフル",
-    "Indeed": "indeed-2"
+    "タイミー": "タイミー",
+    "ギガバイト": "ギガバイト"
    }
   },
   {
    "q": "job",
    "lang": "ja",
-   "week": "2026-11-29",
+   "week": "2026-12-27",
    "model": "serpapi/google-ai-overview",
    "name": "구글 AI 개요",
    "names": [
     "バイトル",
-    "Indeed",
     "タイミー",
     "シェアフル",
     "マイナビバイト",
-    "タウンワーク"
+    "ギガバイト",
+    "ショットワークス",
+    "キャストポータル"
    ],
    "slugs": {
     "バイトル": "バイトル",
-    "Indeed": "indeed-2",
     "タイミー": "タイミー",
     "シェアフル": "シェアフル",
     "マイナビバイト": "マイナビバイト",
-    "タウンワーク": "タウンワーク"
+    "ギガバイト": "ギガバイト",
+    "ショットワークス": "ショットワークス",
+    "キャストポータル": "キャストポータル"
    }
   }
  ]

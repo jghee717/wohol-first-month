@@ -1,5 +1,6 @@
 "use client";
 
+import { dayKo } from "@/lib/calendar";
 import { PAPERS } from "@/lib/papers";
 import type { Home } from "@/lib/types";
 
@@ -8,7 +9,7 @@ export type Go = (...to: To) => void;
 /** short는 아직 안 했을 때의 버튼, link는 하고 난 뒤 이어서 할 일 */
 type Step = { id: string; done: boolean; t: string; d: string; short: string; to: To; link?: { href: string; t: string } };
 
-/** 영수증을 본 다음 할 일. 하나를 마치면 그다음 행동이 이어진다 */
+/** 영수증을 본 다음 할 일. 하나를 마치면 그다음 행동이 이어진다. 아래에는 다음에 다시 열었을 때 달라지는 것을 적는다 */
 export function stepsOf({ papers, homes, places, days, where }: { /** 챙긴 비자 서류 수 */ papers: number; homes: Pick<Home, "name" | "ko" | "url" | "by">[]; places: { name: string; url: string }[]; days: number | null; where: string }): Step[] {
   const h = homes[0], c = places[0];
   const ready = papers >= PAPERS.length;
@@ -22,7 +23,7 @@ export function stepsOf({ papers, homes, places, days, where }: { /** 챙긴 비
   ];
 }
 
-export default function NextSteps({ steps, wage, onGo }: { steps: Step[]; wage: number; onGo: Go }) {
+export default function NextSteps({ steps, wage, fx, week, onGo }: { steps: Step[]; wage: number; /** 1엔이 몇 원인지 */ fx: number; /** 유학원 답을 잰 가장 최근 주 */ week: string; onGo: Go }) {
   const next = steps.find((s) => !s.done);
   return (
     <section className="next" aria-labelledby="next-title" id="next">
@@ -36,7 +37,12 @@ export default function NextSteps({ steps, wage, onGo }: { steps: Step[]; wage: 
         ))}
         <li><div><b>생활비를 벌 일자리 보기</b><small>최저임금 시급 {wage.toLocaleString("ko-KR")}엔부터</small></div><button type="button" onClick={() => onGo("work", "jobs")}>공고 보기</button></li>
       </ol>
-      <p className="under">챙긴 서류와 고른 집, 교실, 출국일은 이 기기에 저장돼서 다음에 이어서 할 수 있어요.</p>
+      <h4>다음에 다시 열면</h4>
+      <dl>
+        <div><dt>찢어지는 날</dt><dd>오늘은 100엔이 {Math.round(fx * 100)}원이에요. 환율이 바뀌면 다시 계산해서 지난번보다 며칠 늘거나 줄었는지 알려 드려요.</dd></div>
+        {week && <div><dt>AI 답</dt><dd>지금은 {dayKo(week)} 주의 답이에요. 매주 새 답이 나오면 0원이던 항목에 금액이 생겼는지 다시 세요.</dd></div>}
+        <div><dt>하던 일</dt><dd>챙긴 서류, 고른 집과 교실, 출국일이 이 기기에 남아 있어서 이어서 할 수 있어요.</dd></div>
+      </dl>
     </section>
   );
 }
