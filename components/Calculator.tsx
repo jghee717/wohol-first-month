@@ -274,7 +274,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
       <div className="bill">
       {/* 다시 연 사람에게는 남은 날이 접수일 대신 맨 위에 보이게 그 자리에 그린다 */}
       {leave && now && createPortal(<Leave leave={leave} now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />, document.getElementById("dday") ?? document.body)}
-      <AiLead data={ask} told={told?.krw ?? null} ja={jaKrw === null ? null : byOffer ? "월세와 통신비" : "통신비"} />
+      <AiLead data={ask} told={told?.krw ?? null} />
       {askMessage && <Reload message={askMessage} week={week || null} />}
       </div>
       <div className="desk">
@@ -314,7 +314,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
               <ul>{r.before.map((l) => <Row key={l.label} l={l} />)}</ul>
             </details>
           </section>
-          <p className="under basis">생활비는 2023년 유학생 조사, {r.city && `건강보험은 ${r.city.nhiCity}, `}보험료는 30세 기준이에요.</p>
+          <p className="under basis">{jaKrw !== null && `${r.offer ? "월세와 통신비" : "통신비"}는 AI의 일본어 답, `}생활비는 2023년 유학생 조사, {r.city && `건강보험은 ${r.city.nhiCity}, `}보험료는 30세 기준이에요. {jaKrw !== null && <PairSource q={r.offer ? "house" : "sim"} />}</p>
           <AiBill data={ask} list={list} r={r} onAi={(name) => { setAi(name); setGapOpen(true); requestAnimationFrame(() => document.getElementById("slip")?.scrollIntoView()); }} onMine={askMine} onAgents={goAgents} />
           <NextSteps steps={steps} wage={r.wage.yen} onGo={jump} />
           {r.roomMissing && <p className="under">{pref.ko} 원룸은 월세 자료가 없어 쉐어하우스만 계산했어요. 월세를 직접 정하면 원룸도 계산해 드려요.</p>}

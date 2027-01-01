@@ -28,17 +28,17 @@ export function AskJa({ names: n, weeks, onSpeak, onSkip }: { names: Overlap; /*
   const [mute, setMute] = useState(false);
   return (
     <div className="ask-ja">
-      <p className="say-why">AI에게 쉐어하우스, 알뜰폰, 알바 앱을 한국어로 물으면 주로 한국 회사가, 일본어로 물으면 일본 회사가 나와요.{n.ais.length > 0 && <> 이름 {n.ko}개와 {n.ja}개 가운데 겹치는 것은 <b>{n.both.length}개</b>예요.</>}</p>
-      <p className="say-why">아래 문장을 소리 내어 읽으면, GenRank에서 미리 받아 둔 일본어 답으로 영수증이 이어져요.</p>
+      <p className="say-why">일본에서 살 집과 알뜰폰은 일본어로 물은 답에 나와요. 아래 문장을 소리 내어 읽으면 그 답으로 영수증이 이어져요.</p>
       <Phrase />
       <button type="button" className="main say-go" onClick={onSpeak}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21" /></svg>일본어로 말하기</button>
       <div className="say-alt">
         <button type="button" onClick={() => setMute(!readAloud(HOUSE.ja))}>발음 듣기</button>
         <button type="button" onClick={onSkip}>말하지 않고 보기</button>
       </div>
-      <p className="say-how" role="status">{mute ? "이 기기에는 일본어 목소리가 없어요. 위의 한글 발음을 보고 읽어 보세요." : "발음은 따지지 않아요. 소리 크기만 재고, 녹음하거나 보내지 않아요."}</p>
+      <p className="say-how" role="status">{mute ? "이 기기에는 일본어 목소리가 없어요. 위의 한글 발음을 보고 읽어 보세요." : "소리 크기만 재서 미리 받아 둔 답을 보여 드려요. 녹음하거나 보내지 않아요."}</p>
       <details className="how">
-        <summary>어떻게 견줬나요?</summary>
+        <summary>왜 일본어로 물어보나요?</summary>
+        <p>AI에게 쉐어하우스, 알뜰폰, 알바 앱을 한국어로 물으면 주로 한국 회사가, 일본어로 물으면 일본 회사가 나와요.{n.ais.length > 0 && <> 이름 {n.ko}개와 {n.ja}개 가운데 겹치는 것은 <b>{n.both.length}개</b>예요.</>}</p>
         {n.ais.length > 0 && <table className="fees">
           <thead><tr><th scope="col">질문</th><th scope="col">한국어</th><th scope="col">일본어</th><th scope="col">겹침</th></tr></thead>
           <tbody>{n.rows.map((x) => <tr key={x.id}><th scope="row"><Link href={`/ask/${pairOf(x.id)!.page}`}>{pairOf(x.id)!.short}</Link></th><td>{x.ko}개</td><td>{x.ja}개</td><td>{x.both.length}개</td></tr>)}</tbody>

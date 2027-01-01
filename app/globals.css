@@ -351,5 +351,5 @@ dl.pair { display:flex; justify-content:space-between; gap:14px; padding-bottom:
 .langs li { padding:7px 0; border-top:1px solid var(--line); font-size:16px; font-weight:600; line-height:1.4; } .langs li small { display:block; font-size:14px; font-weight:400; color:var(--sub); } .langs ol { margin-top:10px; }
 .fees th { padding-right:8px; font-weight:600; word-break:keep-all; overflow-wrap:normal; } .fees th small { display:block; font-size:14px; font-weight:400; color:var(--sub); } .fees td { font-family:inherit; font-weight:400; white-space:nowrap; } .fees td b { font-weight:600; }
 /* 일본어로 묻는 자리의 설명 */
-.ask-ja .how { margin:0; text-align:left; } .ask-ja .how summary { text-align:center; } .ask-ja .how p { margin-top:10px; font-size:14px; line-height:1.55; color:#5c4f4d; } .ask-ja .fees { margin-top:4px; } .basis { margin:10px 0 4px; } .say-how { text-wrap:balance; }
+.ask-ja .how { margin:0; text-align:left; } .ask-ja .how summary { text-align:center; } .ask-ja .how b { color:#a3140f; } .ask-ja .how p { margin-top:10px; font-size:14px; line-height:1.55; color:#5c4f4d; } .ask-ja .fees { margin-top:4px; } .basis { margin:10px 0 4px; } .say-how { text-wrap:balance; }
 .hang h4 small { white-space:nowrap; }

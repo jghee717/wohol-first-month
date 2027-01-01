@@ -17,9 +17,9 @@ export const ROWS = COSTS.length;
 const HALF = 30;
 
 /** 제목 아래 한 문장. 센 결과는 영수증에, AI별 비교는 화면 맨 아래에 있다 */
-export function AiLead({ data, told, ja }: { data: AskData | null; /** AI 답에서 금액이 나온 항목을 더한 돈 */ told: number | null; /** 일본어 답으로 채운 항목. 없으면 null */ ja: string | null }) {
+export function AiLead({ data, told }: { data: AskData | null; /** AI 답에서 금액이 나온 항목을 더한 돈 */ told: number | null }) {
   if (!data || told === null) return null;
-  return <div className="lead"><p className="lead-line"><strong>AI {aiList(data).length}곳에 유학원을 물었더니 {told < 5_000 ? "첫 달 돈을 적은 답은 없었어요." : `답에 금액이 적힌 항목만 더하면 ${Math.round(told / 10_000)}만 원이에요.`}</strong> {ja && `빠진 ${ja}는 일본어 답으로 채웠고, `}들고 갈 돈으로 며칠 버티는지 미리 계산해 드려요. <GenRankSource q="agency" /></p></div>;
+  return <div className="lead"><p className="lead-line"><strong>AI {aiList(data).length}곳에 유학원을 물었더니 {told < 5_000 ? "첫 달 돈을 적은 답은 없었어요." : `답에 금액이 적힌 항목만 더하면 ${Math.round(told / 10_000)}만 원이에요.`}</strong> 들고 갈 돈으로 며칠 버티는지 미리 계산해 드려요. <GenRankSource q="agency" /></p></div>;
 }
 
 /** 화면 맨 아래. AI가 유학원을 추천하면서 말하지 않은 돈. 금액은 처음부터 보이고, 원하면 AI가 준 빈칸부터 도장으로 찍어 볼 수 있다 */
