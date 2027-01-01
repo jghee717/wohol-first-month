@@ -28,7 +28,7 @@ export function AskJa({ names: n, weeks, onSpeak, onSkip }: { names: Overlap; /*
   const [mute, setMute] = useState(false);
   return (
     <div className="ask-ja">
-      <p className="say-why">일본에서 살 집과 알뜰폰은 일본어로 물은 답에 나와요. 아래 문장을 소리 내어 읽으면 그 답으로 영수증이 이어져요.</p>
+      <p className="say-why">일본에서 살 집과 통신비는 일본어로 물은 답에 나와요. 아래 문장을 소리 내어 읽으면 그 답으로 영수증이 이어져요.</p>
       <Phrase />
       <button type="button" className="main say-go" onClick={onSpeak}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21" /></svg>일본어로 말하기</button>
       <div className="say-alt">
