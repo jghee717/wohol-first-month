@@ -78,12 +78,12 @@ function measure() {
       const none = await page.locator(".rip strong").innerText();
       if (!none.startsWith("출국")) bad.push(`한국어 답만으로 ${none}`);
       await check(page, width, "찢어진 자리");
-      // 소리가 나는 동안에만 일본어 답이 인쇄되고, 다 나오면 찢어지는 날이 늦어진다
+      // 소리가 나는 동안 일본어 답이 인쇄되고, 다 나오면 찢어지는 날이 늦어진다
       await page.locator(".say-go").click(); await page.locator(".say").waitFor();
       await check(page, width, "말하는 화면");
       await page.locator(".rip:not(.wait)").waitFor({ timeout: 40_000 });
       const said = await page.locator(".rip strong").innerText(), known = await page.locator(".ja-slip summary b").innerText();
-      console.log("일본어로 말하면", none, "→", said, known);
+      console.log("소리 내어 읽으면", none, "→", said, known);
       if (said.startsWith("출국") || !(parseInt(known) > 0)) bad.push(`일본어 답을 붙여도 ${said}`);
       await page.waitForTimeout(900);
       await check(page, width, "일본어 답을 붙인 영수증");

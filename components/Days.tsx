@@ -23,6 +23,8 @@ export const tearLine = (d: number | null) => (d === null ? "1년이 지나도 �
 /** 손을 떼지 않아도 되는 가장 짧은 길이, 찢어진 틈이 벌어지기 시작하는 길이 */
 const SHORT = 64, SLACK = 26;
 const EDGE = 110;
+/** 이만큼(ms) 말하고 이만큼 조용하면 다 읽은 것으로 보고 나머지를 저절로 뽑는다 */
+const READ = 700, REST = 1_200;
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export type Told = { krw: number; who: string; week: string };
@@ -106,7 +108,7 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
     return h >= stop;
   }
   function hang() { turn.current++; mic.current?.stop(); mic.current = null; setVoice(""); setHush(false); }
-  /** 일본어로 말하는 동안에만 영수증이 이어서 나온다 */
+  /** 한국어든 일본어든 말하는 동안 영수증이 이어서 나오고, 다 읽고 나면 나머지가 저절로 나온다 */
   async function speak() {
     onAsk();
     if (still()) { setPhase("out"); return; }
@@ -114,11 +116,13 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
     len.current = 0; paper().style.height = "0px"; setScrap(false); setPhase("rolled"); setAt(null); setHush(false); setVoice("wait");
     requestAnimationFrame(() => { tail.current?.style.setProperty("--p", "0"); tail.current?.scrollIntoView({ block: "center" }); });
     const me = ++turn.current;
-    let quiet = 0;
+    let quiet = 0, spoke = 0;
     try {
       const m = await openMic((dt, level, loud) => {
         tail.current?.style.setProperty("--v", String(level));
-        if (loud) { quiet = 0; setHush(false); feed(len.current + dt * .34); } else if ((quiet += dt) > 6_000) setHush(true);
+        if (loud) { quiet = 0; spoke += dt; setHush(false); feed(len.current + dt * .34); return; }
+        quiet += dt;
+        if (spoke > READ && quiet > REST) { hang(); run(); } else if (quiet > 6_000) setHush(true);
       });
       if (me !== turn.current) { m.stop(); return; }
       mic.current = m; setVoice("on");
@@ -247,7 +251,7 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
             <div className="say">
               <Phrase />
               <i className="say-level" aria-hidden="true" />
-              <p className="say-how" role="status">{voice === "wait" ? "마이크를 허용하면 시작해요." : voice === "no" ? "마이크를 쓸 수 없어요. 말하지 않아도 이어서 볼 수 있어요." : hush ? "소리가 작아요. 조금 더 크게 읽어 보세요." : "소리 내어 읽는 동안 영수증이 이어서 나와요."}</p>
+              <p className="say-how" role="status">{voice === "wait" ? "마이크를 허용하면 시작해요." : voice === "no" ? "마이크를 쓸 수 없어요. 말하지 않아도 이어서 볼 수 있어요." : hush ? "소리가 작아요. 조금 더 크게 읽어 보세요." : "한국어나 일본어로 읽으면 영수증이 이어서 나와요."}</p>
               <button type="button" className={voice === "no" ? "main" : "txt"} onClick={skip}>{voice === "no" ? "영수증 이어 뽑기" : "말하지 않고 보기"}</button>
             </div>
           ) : <button type="button" className={at === null && phase === "first" ? "pull hint" : "pull"} onPointerDown={grab} onPointerMove={move}
