@@ -191,7 +191,7 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
     <section className={rolled ? "days rolled" : "days"} aria-labelledby="days-title">
       <h3 id="days-title"><label htmlFor="wallet">{known !== null ? "일본어 답으로 채운 돈" : at === null ? "들고 갈 돈" : "남은 돈"}</label> <b>{money(known !== null ? known : at === null ? wallet : Math.max(0, wallet - spentBy(r, at)))}</b></h3>
       {phase === "first" && !pulled ? (
-        <p className="why">{ai ? <>{ai.krw < MAN / 2 ? `영수증 ${COSTS.length}개 항목의 금액이 AI 답에 없어서 0원이에요.` : "AI 답에 금액이 적힌 항목만 더한 돈이에요."} {ai.week} 측정했어요.{ja && !ja.on && ja.krw - ai.krw >= MAN && <strong>일본어 답을 붙이면 <b>{money(ja.krw)}</b>이 채워져요.</strong>}</> : "아래로 당기면 며칠 버티는지 나와요."}</p>
+        <p className="why">{ai ? <>{ai.krw < MAN / 2 ? `영수증 ${COSTS.length}개 항목의 금액이 AI 답에 없어서 0원이에요.` : "AI 답에 금액이 적힌 항목만 더한 돈이에요."} <span>{ai.week}</span> 측정했어요.{ja && !ja.on && ja.krw - ai.krw >= MAN && <strong>일본어 답을 붙이면 <b>{money(ja.krw)}</b>이 채워져요.</strong>}</> : "아래로 당기면 며칠 버티는지 나와요."}</p>
       ) : <>
         <input id="wallet" className="wallet" type="range" min={0} max={max} step={STEP} value={knob} aria-valuetext={`${money(wallet)}, ${tearLine(day)}`}
           style={{ "--at": `${(knob / max) * 100}%` } as React.CSSProperties} onChange={(e) => { if (rolled) { cancelAnimationFrame(raf.current); clearTimeout(wait.current); paper().style.height = ""; setPhase("out"); setAt(null); } slide(Number(e.target.value)); }} />

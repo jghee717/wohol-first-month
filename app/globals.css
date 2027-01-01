@@ -272,7 +272,7 @@ dl.pair { display:flex; justify-content:space-between; gap:14px; padding-bottom:
 @media (prefers-reduced-motion:reduce) { .rip,.rip~.day { animation:none; } .hang button { transition:none; } }
 @media print { .days { display:none; } }
 /* 손으로 당기는 종이. 뽑는 동안만 높이를 손가락에 맞추고, 다 나오면 원래 높이로 둔다 */
-.why { padding-top:6px; font-size:15px; line-height:1.55; color:var(--sub); } .why strong { display:block; margin-top:6px; font-size:16px; font-weight:600; color:var(--ink); } .why b { color:var(--red); }
+.why { padding-top:6px; font-size:15px; line-height:1.55; color:var(--sub); } .why strong { display:block; margin-top:6px; font-size:16px; font-weight:600; color:var(--ink); } .why b { color:var(--red); } .why span { white-space:nowrap; }
 .purse .redo { margin-left:auto; text-decoration:underline; text-underline-offset:4px; }
 .roll { position:relative; } .rolled .roll { overflow:hidden; height:0; margin-inline:-20px; padding-inline:20px; } .rolled .tape { margin-top:0; }
 .rip.wait { visibility:hidden; animation:none; } .day.gone { display:none; }
