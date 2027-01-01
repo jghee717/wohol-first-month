@@ -60,7 +60,7 @@ export default function JaSlip({ data, offer, r, place, krw, onHomes }: { data: 
     <>
       {homes.length > 0 && <section>
         <h4><span lang="ja">{HOUSE.ja}</span>{HOUSE.mean}</h4>
-        <ul>{homes.map((x) => <li key={x.name}><span>{x.ko ?? x.name}{x.ko && x.ko !== x.name && <small lang="ja">{x.name}</small>}</span><b>AI {house.length}곳 중 {x.count}곳</b></li>)}</ul>
+        <ul>{homes.map((x) => <li key={x.name}><span>{(x.ko ?? x.name).replace(/ /g, "\u00a0")}{x.ko && x.ko !== x.name && <small lang="ja">{x.name}</small>}</span><b>AI {house.length}곳 중 {x.count}곳</b></li>)}</ul>
         {used ? <p className="got"><span>{place} 집 {offer.n}곳의 입주비와 첫 달 월세·관리비</span><b>{won(costSum(r, ["rent", "movein", "util"]))}</b></p>
           : <p className="under">{offer ? (offer.n < ENOUGH ? `${place}에는 이 회사들의 집이 ${offer.n}곳뿐이라 월세는 지역 평균으로 계산해요.` : "지금은 직접 고른 월세로 계산하고 있어요.") : `${place}에는 이 회사들의 집을 찾지 못해 월세는 지역 평균으로 계산해요.`}</p>}
       </section>}
@@ -73,7 +73,7 @@ export default function JaSlip({ data, offer, r, place, krw, onHomes }: { data: 
         <h4><span lang="ja">{pairOf("job")!.ja}</span>{pairOf("job")!.mean}</h4>
         <p>{full.map((x) => x.ko ?? x.name).join(", ")}<small> AI {jobs.length}곳이 모두 추천</small></p>
       </section>}
-      <p className="sum"><span>일본어 답으로 채운 돈<small>AI 답에 적힌 통신비 {man(phone)}</small>{home >= 5_000 && <small>추천 회사가 공개한 집 비용 {man(home)}</small>}</span><b>{man(krw)}</b></p>
+      <p className="sum"><span>일본어 답으로 채운 돈<small>AI 답에 적힌 통신비 {man(phone)}</small>{home >= 5_000 && <small>추천 회사가 공개한 집 비용 {man(home).replace(" ", "\u00a0")}</small>}</span><b>{man(krw)}</b></p>
       <div className="two">
         <CopyButton text={HOUSE.ja} label="질문 복사하기" />
         {used && <button type="button" className="more" onClick={onHomes}>집 {offer.n}곳 보기</button>}
