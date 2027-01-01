@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import classData from "@/data/classes.json";
 import homeData from "@/data/homes.json";
 import prefs from "@/data/prefs.json";
-import schoolData from "@/data/schools.json";
 import { BALANCE_PROOF_KRW, SOURCES, type SourceId } from "@/data/costs";
 import { COSTS, averageRent, calculate, HOME_KO, homeTypes, moveIn, type HomeType, type Inputs, type Line } from "@/lib/calc";
 import type { AskData } from "@/lib/ask";
@@ -28,7 +27,7 @@ import LocationPicker from "./LocationPicker";
 import Jobs from "./Jobs";
 import Classes from "./Classes";
 import Homes from "./Homes";
-import Schools from "./Schools";
+import Schools, { SCHOOLS } from "./Schools";
 import DualRange from "./DualRange";
 import AiBill from "./AiBill";
 import Days, { tearLine, type Since, type Taped } from "./Days";
@@ -37,6 +36,7 @@ import AiPicks from "./AiPicks";
 import Dock, { type View } from "./Dock";
 import Fold from "./Fold";
 import Leave from "./Leave";
+import Menu, { TABS } from "./Menu";
 import Sheet from "./Sheet";
 import NextSteps, { stepsOf } from "./NextSteps";
 import JaSlip from "./JaSlip";
@@ -45,14 +45,10 @@ import { PairSource } from "./GenRankSource";
 import MapView from "./MapView";
 import Todo from "./Todo";
 
-const TABS = [{ id: "home", ko: "집 구하기" }, { id: "study", ko: "교육" }, { id: "work", ko: "일자리" }, { id: "agency", ko: "유학원" }, { id: "todo", ko: "할 일" }] as const;
 const NONE = "데이터 없음";
-/** 이보다 좁으면 메뉴마다 한 화면씩 보여 준다. globals.css와 같은 값 */
-const SMALL = "(max-width:859px)";
 const find = <T extends { id: string }>(all: T[], ids: string[]) => ids.map((id) => all.find((x) => x.id === id)).filter((x) => x !== undefined);
-type TabId = (typeof TABS)[number]["id"];
 
-type Props = { initial: Inputs; fx: { rate: number; date: string; live: boolean }; startPlace: Place; ask: AskData | null; askMessage: string | null; /** 한국어와 일본어로 똑같이 물은 답 */ pairs: PairData | null; /** 유학원 대조 화면. 서버가 그려서 넘긴다 */ agency: React.ReactNode };
+type Props = { initial: Inputs; fx: { rate: number; date: string; live: boolean }; startPlace: Place; ask: AskData | null; askMessage: string | null; /** 한국어와 일본어로 똑같이 물은 답 */ pairs: PairData | null; /** 유학원 대조 화면. 서버가 그려서 넘긴다 */ agency: React.ReactNode; /** 페이지 제목 */ intro: React.ReactNode; /** 메뉴를 누르기 전에도 목록을 모두 그려 둔다 */ full?: boolean };
 
 export function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { v: T; t: string }[]; onChange: (v: T) => void }) {
   return (
@@ -83,15 +79,22 @@ function Row({ l }: { l: Line }) {
   );
 }
 
-export default function Calculator({ initial, fx, startPlace, ask, askMessage, pairs, agency }: Props) {
+/** 메뉴 하나의 목록. 처음 열 때 그리고, 다른 메뉴로 가면 감춰만 둬서 고르던 것이 남는다 */
+const Panel = ({ id, view, shown, children }: { id: View; view: View; shown: readonly View[]; children: React.ReactNode }) => (
+  <div className="panel" role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} hidden={view !== id}>{shown.includes(id) && children}</div>
+);
+
+export default function Calculator({ initial, fx, startPlace, ask, askMessage, pairs, agency, intro, full }: Props) {
   const [inp, setInp] = useState(initial);
   const [place, setPlace] = useState<Place>(startPlace);
   const [homes, setHomes] = useState<Home[]>([]);
   const [classes, setClasses] = useState<ClassRoom[]>([]);
   const [schools, setSchools] = useState<School[]>([]);
   const [copied, setCopied] = useState<"" | "ok" | "manual">("");
-  const [tab, setTab] = useState<TabId>("home");
   const [view, setView] = useState<View>("bill");
+  // 목록은 처음 열 때 그린다. 도시별 페이지는 검색엔진이 읽을 수 있게 처음부터 그려 둔다
+  const [shown, setShown] = useState<readonly View[]>(full ? TABS.map((t) => t.id) : []);
+  if (view !== "bill" && !shown.includes(view)) setShown([...shown, view]);
   const [sheet, setSheet] = useState(false);
   const seen = useRef<Partial<Record<View, number>>>({});
   const [ai, setAi] = useState("");
@@ -112,7 +115,6 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
   const [taped, setTaped] = useState<(Taped & { before: () => void })[]>([]);
   const [filled, setFilled] = useState<number>(ROWS);
   const week = (ask && weeksOf(answersOf(ask, "agency")).at(-1)) || "";
-  const top = useRef<HTMLDivElement>(null);
   const manual = useRef<HTMLTextAreaElement>(null);
   // 처음 월세와 통신비는 일본어 답에서 온다
   const hasJa = !!pairs;
@@ -146,14 +148,14 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
       setNow(today());
       if (!s) return;
       setAi(s.ai); setLeave(s.leave); if (s.money !== null) setMoney(s.money); setPulled(s.pulled); if (s.asked && hasJa) { setAsked(true); if (s.money === null) setMoney("ja"); }
-      if (location.pathname !== "/") return;
-      const h = find(homeData as unknown as Home[], s.homes), c = find(classData as ClassRoom[], s.classes), x = find(schoolData as unknown as School[], s.schools);
+      if (location.pathname !== "/") { if (s.place.pref === startPlace.pref) setPlace(s.place); return; }
+      const h = find(homeData as unknown as Home[], s.homes), c = find(classData as ClassRoom[], s.classes), x = find(SCHOOLS, s.schools);
       setPlace(s.place); setHomes(h); setClasses(c); setSchools(x);
       setInp((v) => ({ ...v, pref: s.place.pref, housing: s.housing, rent: s.rent, agency: s.agency }));
       // 다른 날 다시 열었으면, 돈이나 조건을 바꾸기 전까지 그때와 견줘 보여 준다
       if (s.pulled && s.money !== null && s.tear !== -1 && s.day && s.day !== today()) setSince({ on: s.day, day: s.tear, fx: s.fx, key: `${s.money}|${s.place.pref}|${s.housing}|${s.homes}` });
     });
-  }, [hasJa]);
+  }, [hasJa, startPlace.pref]);
   // now는 저장된 것을 다 읽은 뒤에 채워진다. 그 전에는 저장하지 않는다
   useEffect(() => {
     if (!now) return;
@@ -193,14 +195,25 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
     setCopied("");
     setTaped([...old, { label: t.label, from: tearDay(r, wallet) ?? 0, to: t.day, before: () => { setPlace(keep.place); setInp(keep.inp); setHomes(keep.homes); setClasses(keep.classes); setSchools(keep.schools); setMoney(keep.money); setTaped(old); } }]);
   }
+  // 넓은 화면의 메뉴에 적는 것. 이 현의 목록에 들어 있는 수만 센다
+  const rooms = (classData as ClassRoom[]).filter((c) => c.city === r.city?.slug).length, academies = SCHOOLS.filter((x) => x.pref === inp.pref).length;
+  const about = {
+    home: stays.length ? `${houseKo} ${stays.length}곳, 집마다 며칠 버티는지` : `${pref.ko} 평균 월세와 지도`,
+    study: [rooms && `지역 일본어교실 ${rooms}곳`, academies && `어학원 ${academies}곳`].filter(Boolean).join(", ") || "집에서 무료로 배우는 일본어 강좌",
+  };
   const [long, setLong] = useState(false);
   const missed = ask && ai !== MINE ? gap(ask, ai).missed : [];
   const blanks = r.noRent || !week ? 0 : missed.filter((id) => COSTS.findIndex((c) => c.id === id) >= filled).length;
-  function askMine() {
-    setAi(MINE); setFilled(ROWS); setGapOpen(true);
-    requestAnimationFrame(() => { document.getElementById("slip")?.scrollIntoView(); document.getElementById("mine")?.focus({ preventScroll: true }); });
+  /** 첫 화면 아래의 AI별 비교를 펼쳐 보여 준다 */
+  function showGap(name: string) {
+    setAi(name); setGapOpen(true);
+    if (view !== "bill") open("bill");
+    requestAnimationFrame(() => document.getElementById("slip")?.scrollIntoView());
   }
-  const goAgents = () => { open("agency"); if (!matchMedia(SMALL).matches) top.current?.scrollIntoView(); };
+  function askMine() {
+    setFilled(ROWS); showGap(MINE);
+    requestAnimationFrame(() => document.getElementById("mine")?.focus({ preventScroll: true }));
+  }
   // 아래 막대에서도 도장을 찍을 수 있다
   function fill() {
     document.getElementById("slip")?.scrollIntoView();
@@ -238,47 +251,53 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
     window.addEventListener("afterprint", () => { document.title = before; }, { once: true });
     window.print();
   }
-  // 주소 끝의 #study 처럼 탭을 바로 열 수 있고, 휴대폰의 뒤로 가기는 영수증으로 돌아온다
+  // 주소 끝의 #study 처럼 메뉴를 바로 열 수 있고, 뒤로 가기나 맨 위의 이름을 누르면 영수증으로 돌아온다
   useEffect(() => {
-    const read = () => { const t = TABS.find((x) => `#${x.id}` === location.hash); if (t) setTab(t.id); setView(t ? t.id : "bill"); if (location.hash === "#mine") { setAi(MINE); setGapOpen(true); requestAnimationFrame(() => document.getElementById("slip")?.scrollIntoView()); } if (t && !matchMedia(SMALL).matches) requestAnimationFrame(() => top.current?.scrollIntoView()); };
+    const read = () => {
+      setView(TABS.find((x) => `#${x.id}` === location.hash)?.id ?? "bill");
+      if (location.hash === "#mine") { setAi(MINE); setGapOpen(true); requestAnimationFrame(() => document.getElementById("slip")?.scrollIntoView()); }
+    };
+    // 같은 페이지로 가는 링크라 주소만 바뀌고 알려 주지 않는다
+    const logo = (e: MouseEvent) => { if (e.target instanceof Element && e.target.closest(".top a[href='/']")) setView("bill"); };
     queueMicrotask(read);
-    window.addEventListener("hashchange", read);
-    window.addEventListener("popstate", read);
-    return () => { window.removeEventListener("hashchange", read); window.removeEventListener("popstate", read); };
+    window.addEventListener("hashchange", read); window.addEventListener("popstate", read); document.addEventListener("click", logo);
+    return () => { window.removeEventListener("hashchange", read); window.removeEventListener("popstate", read); document.removeEventListener("click", logo); };
   }, []);
   function open(id: View) {
-    const small = matchMedia(SMALL).matches;
-    if (small) seen.current[view] = window.scrollY;
+    seen.current[view] = window.scrollY;
     const url = id === "bill" ? location.pathname : `#${id}`;
-    if (small && view === "bill" && id !== "bill") history.pushState(null, "", url);
+    if (view === "bill" && id !== "bill") history.pushState(null, "", url);
     else history.replaceState(null, "", url);
     setView(id);
-    if (id !== "bill") setTab(id);
     // 메뉴를 오가도 보던 자리를 기억한다
-    if (small) requestAnimationFrame(() => window.scrollTo({ top: id === view ? 0 : seen.current[id] ?? 0, behavior: "instant" }));
-    else if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView();
+    requestAnimationFrame(() => window.scrollTo({ top: id === view ? 0 : seen.current[id] ?? 0, behavior: "instant" }));
   }
   useEffect(() => { if (copied === "manual") manual.current?.select(); }, [copied]);
 
   return (
     <div className="app" data-view={view}>
-      <div className="wherebar">
-        <button type="button" aria-haspopup="dialog" aria-label={`위치 바꾸기. 지금은 ${where}`} onClick={() => setSheet(true)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20" /></svg>
-          <span className="at"><b>{place.ko ?? place.ja}</b><small>{place.area === "일본" ? "" : `${place.area}, `}{houseKo}</small></span><i>바꾸기</i>
-        </button>
-      </div>
-      {sheet && <Sheet title="어디에서 살까요?" done={`${place.ko ?? place.ja} 보기`} onClose={() => setSheet(false)}>
-        <LocationPicker place={place} onPick={pick} restore={false} onDone={() => setSheet(false)} />
-      </Sheet>}
-      <div className="bill">
       {/* 다시 연 사람에게는 남은 날이 접수일 대신 맨 위에 보이게 그 자리에 그린다 */}
       {leave && now && createPortal(<Leave leave={leave} now={now} onLeave={setLeave} onGo={() => jump("todo", "plan")} />, document.getElementById("dday") ?? document.body)}
-      <AiLead data={ask} told={told?.krw ?? null} />
-      {askMessage && <Reload message={askMessage} week={week || null} />}
-      </div>
+      {sheet && <Sheet title="어디에서 살까요?" done={`${place.ko ?? place.ja} 보기`} onClose={() => setSheet(false)}>
+        <LocationPicker place={place} onPick={pick} onDone={() => setSheet(false)} />
+      </Sheet>}
       <div className="desk">
-        {/* 휴대폰의 첫 화면이고 검색엔진도 먼저 읽게 영수증을 앞에 둔다. 넓은 화면에서는 오른쪽에 선다 */}
+        {/* 휴대폰에서는 위에서 아래로 놓이고, 넓은 화면에서는 영수증 왼쪽에 선다 */}
+        <div className="side">
+          {intro}
+          <div className="wherebar">
+            <button type="button" aria-haspopup="dialog" aria-label={`위치 바꾸기. 지금은 ${where}`} onClick={() => setSheet(true)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20" /></svg>
+              <span className="at"><b>{place.ko ?? place.ja}</b><small>{place.area === "일본" ? "" : `${place.area}, `}{houseKo}</small></span><i>바꾸기</i>
+            </button>
+          </div>
+          <div className="bill">
+            <AiLead data={ask} told={told?.krw ?? null} />
+            {askMessage && <Reload message={askMessage} week={week || null} />}
+          </div>
+          {view === "bill" ? <Menu home={about.home} study={about.study} wage={r.wage.yen} onView={open} />
+            : <button type="button" className="txt back" onClick={() => open("bill")}>첫 화면으로</button>}
+        </div>
         <section className="receipt" id="receipt" aria-label="계산 결과">
           <header>
             <h2>워홀 첫 달 영수증</h2>
@@ -315,7 +334,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
             </details>
           </section>
           <p className="under basis">{jaKrw !== null && `${r.offer ? "월세는 AI가 일본어로 추천한 회사들이 공개한 금액, " : ""}통신비는 AI의 일본어 답, `}생활비는 2023년 유학생 조사, {r.city && `건강보험은 ${r.city.nhiCity}, `}보험료는 30세 기준이에요. {jaKrw !== null && <PairSource q={r.offer ? "house" : "sim"} />}</p>
-          <AiBill data={ask} list={list} r={r} onAi={(name) => { setAi(name); setGapOpen(true); requestAnimationFrame(() => document.getElementById("slip")?.scrollIntoView()); }} onMine={askMine} onAgents={goAgents} />
+          <AiBill data={ask} list={list} r={r} onAi={showGap} onMine={askMine} onAgents={() => open("agency")} />
           <NextSteps steps={steps} wage={r.wage.yen} onGo={jump} />
           {r.roomMissing && <p className="under">{pref.ko} 원룸은 월세 자료가 없어 쉐어하우스만 계산했어요. 월세를 직접 정하면 원룸도 계산해 드려요.</p>}
           <p className="under">
@@ -339,11 +358,9 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
         </section>
 
         <div className="left">
-          <section className="form" aria-label="위치"><LocationPicker place={place} onPick={pick} /></section>
-          <div ref={top} className="anchor" />
-          <div className="tabs" role="tablist" aria-label="메뉴">
+          {view !== "bill" && <div className="tabs" role="tablist" aria-label="메뉴">
             {TABS.map((t, i) => (
-              <button key={t.id} id={`tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls={`panel-${t.id}`} tabIndex={tab === t.id ? 0 : -1}
+              <button key={t.id} id={`tab-${t.id}`} type="button" role="tab" aria-selected={view === t.id} aria-controls={`panel-${t.id}`} tabIndex={view === t.id ? 0 : -1}
                 onClick={() => open(t.id)}
                 onKeyDown={(e) => {
                   const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? TABS.length - 1 : 0;
@@ -354,9 +371,9 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
                   document.getElementById(`tab-${next}`)?.focus();
                 }}>{t.ko}</button>
             ))}
-          </div>
+          </div>}
 
-          <div className="panel" role="tabpanel" id="panel-home" aria-labelledby="tab-home" hidden={tab !== "home"}>
+          <Panel id="home" view={view} shown={shown}>
             <AiPicks data={ask} message={askMessage} pairs={pairs} pair="house" id="sharehouse" title="AI가 추천한 일본 쉐어하우스" next="집마다의 월세와 위치는 아래 목록에서 볼 수 있어요." />
             <section className="block filters">
               <fieldset className="choice">
@@ -404,9 +421,9 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
                   note={t === "share" ? ". 구글에 등록된 곳만 나와요. 빈방과 월세는 각 업체에서 확인하세요." : ". 구글에는 빈방이 나오지 않아서, 원룸을 소개하는 부동산을 보여 드려요."} />
               ))}
             </section>
-          </div>
+          </Panel>
 
-          <div className="panel" role="tabpanel" id="panel-study" aria-labelledby="tab-study" hidden={tab !== "study"}>
+          <Panel id="study" view={view} shown={shown}>
             <AiPicks data={ask} message={askMessage} id="app" title="AI가 추천한 일본어 공부 앱" next="직접 만나 배우고 싶다면 아래 지역 일본어교실을 보세요." />
             <Classes place={place} onGo={go} fx={fx.rate} picked={classes} onPick={(c) => { setClasses(c); setCopied(""); }} />
             <Schools place={place} onGo={go} fx={fx.rate} picked={schools} onPick={(x) => { setSchools(x); setCopied(""); }}>
@@ -418,19 +435,19 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
               </>
             )}
             </Schools>
-          </div>
+          </Panel>
 
-          <div className="panel" role="tabpanel" id="panel-work" aria-labelledby="tab-work" hidden={tab !== "work"}>
+          <Panel id="work" view={view} shown={shown}>
             <AiPicks data={ask} message={askMessage} pairs={pairs} pair="job" id="job" title="AI가 추천한 일본 알바 앱" next="일본 일자리는 이 사이트에서 찾으세요." sites={JOB_SITES} />
-            <Jobs place={place} fx={fx.rate} on={tab === "work"} />
+            <Jobs place={place} fx={fx.rate} on={view === "work"} />
             <section className="block">
               <h2>{r.noRent ? "생활비를 벌려면 몇 시간 일할까" : <>생활비를 벌려면 <span className="nw">{`주 ${span(r.hours, "시간")}`}</span> (세전)</>}</h2>
               <p>{pref.ko} 최저임금은 시간당 {r.wage.yen.toLocaleString("ko-KR")}엔({sign(r.wage.yen * fx.rate)})이에요. <Src ids={["wage"]} /></p>
               {r.noRent ? <p className="under">데이터 없음. 집 구하기에서 원룸 월세를 직접 정하면 계산해 드려요.</p> : <p className="under">월세를 넣은 한 달 생활비 {yenWon(r.monthlyJpy, fx.rate)}을 버는 데 필요한 시간이에요. 세금을 떼기 전 기준이에요. 일본 세법에서 비거주자로 보면 20.42%를 떼서 주 {span(r.hoursTaxed, "시간")}으로 늘어요. 일본에 주소가 있거나 1년 이상 살면 거주자라 세금이 달라요. 조세조약에 따라서도 달라질 수 있어요. <Src ids={["tax", "resident"]} /></p>}
             </section>
-          </div>
+          </Panel>
 
-          <div className="panel" role="tabpanel" id="panel-agency" aria-labelledby="tab-agency" hidden={tab !== "agency"}>
+          <Panel id="agency" view={view} shown={shown}>
             {agency ?? <section className="block"><h2>유학원 확인</h2><p>{askMessage ?? "AI 답이 아직 없어요."}</p></section>}
             <AiPicks data={ask} message={askMessage} id="agency" title="AI가 추천한 곳 중 일본 워홀을 돕는 곳" next="직접 신청할 때와 맡길 때의 비용은 맨 아래에서 비교할 수 있어요." />
             <section className="block">
@@ -445,11 +462,11 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
         </table>
         <p className="under">유학원 한 곳의 2027년 1분기 공개 가격이에요. 어학원 등록을 조건으로 대행비를 빼 주는 곳도 있을 수 있으니 상담 때 물어보세요. 개인은 대사관 창구에 직접 낼 수 없어 신청비는 양쪽 모두 들어요. <Src ids={["agency", "whic"]} /></p>
             </section>
-          </div>
+          </Panel>
 
-          <div className="panel" role="tabpanel" id="panel-todo" aria-labelledby="tab-todo" hidden={tab !== "todo"}>
+          <Panel id="todo" view={view} shown={shown}>
             <Todo phone={phone} place={place} leave={leave} now={now} onLeave={setLeave} />
-          </div>
+          </Panel>
         </div>
       </div>
 

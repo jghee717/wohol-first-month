@@ -18,14 +18,14 @@ export function learnText({ tags, months: [lo, hi], goal }: School["learn"]) {
   return `${tags.join(", ")}. ${lo === hi ? term(lo) : `${term(lo)}~${term(hi)}`} 과정${top ? `, 목표는 ${LEVEL[top]}(${top})` : ""}`;
 }
 
-const all = data.list as unknown as School[];
+export const SCHOOLS = data.list as unknown as School[];
 
 export default function Schools({ place, fx, picked, onPick, onGo, children }: { place: Place; fx: number; picked: School[]; onPick: (s: School[]) => void; onGo: (pref: number) => void; children?: React.ReactNode }) {
-  const items = all.filter((s) => s.pref === place.pref).map((s) => ({ ...s, km: distanceKm(place, s) })).sort((a, b) => a.km - b.km);
+  const items = SCHOOLS.filter((s) => s.pref === place.pref).map((s) => ({ ...s, km: distanceKm(place, s) })).sort((a, b) => a.km - b.km);
   return (
     <section className="block" id="schools">
       <PickList key={`${place.pref}-${place.lat}-${place.lng}`} title="가까운 어학원 (유료)" items={items} picked={picked.map((s) => s.id)}
-        onPick={(ids) => onPick(ids.map((id) => all.find((s) => s.id === id)!))} onClear={() => onPick([])}
+        onPick={(ids) => onPick(ids.map((id) => SCHOOLS.find((s) => s.id === id)!))} onClear={() => onPick([])}
         name={(s) => <span lang="ja">{s.name}</span>} sub={(s) => away(s.km, s.approx)}
         cost={(s) => { const fee = schoolFee(s); return fee && s.fee ? <>{SCHOOL_MONTHS}개월 <b>{yen(fee)}</b> <small>({signs({ lo: fee.lo * fx, hi: fee.hi * fx })})</small></> : <b className="txt-cost">학비는 학교에 확인</b>; }}
         intro={<p>일본 문부과학성이 인정한 일본어학교예요. 체크하면 {SCHOOL_MONTHS}개월 학비가 영수증에 들어가요. 듣기, 읽기, 말하기, 쓰기를 모두 배우고 B2는 JLPT N2 안팎이에요.</p>}

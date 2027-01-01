@@ -23,5 +23,5 @@ export default async function Page({ params }: P) {
   const page = findPage(city, plan);
   if (!page) notFound();
   const d = await describe(page);
-  return <HomeView inputs={page.inputs} title={d.h1} lead={d.lead} />;
+  return <HomeView inputs={page.inputs} title={d.h1} lead={d.lead} full />;
 }

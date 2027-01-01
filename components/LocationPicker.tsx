@@ -1,26 +1,17 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import prefs from "@/data/prefs.json";
 import type { Place } from "@/lib/types";
 
-const KEY = "wohol.place";
 const KIND = { station: "역", city: "시구정촌", town: "동네" } as const;
 type City = { code: string; ko: string; ja: string; lat: number; lng: number };
 const nameOf = (p: Place) => (p.ko ? `${p.ko} (${p.ja})` : p.ja);
 
-/** 마지막에 고른 곳 */
-function readLast(): Place | null {
-  try {
-    const p = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return p && p.ja && p.pref >= 1 && p.pref <= 47 && Number.isFinite(p.lat) && Number.isFinite(p.lng) ? p : null;
-  } catch { return null; }
-}
-
 const QUICK = [13, 27, 40, 26, 14, 1];
 
-/** restore는 지난번 위치를 이어서 열지, onDone은 마지막까지 골랐을 때 */
-export default function LocationPicker({ place, onPick, restore = true, onDone }: { place: Place; onPick: (p: Place) => void; restore?: boolean; onDone?: () => void }) {
+/** onDone은 마지막까지 골랐을 때 */
+export default function LocationPicker({ place, onPick, onDone }: { place: Place; onPick: (p: Place) => void; onDone: () => void }) {
   const id = useId();
   // 고른 곳은 바깥에서 바뀔 수도 있어(목록의 바로가기) 따로 저장하지 않는다
   const pref = place.pref, city = place.city ?? "";
@@ -31,25 +22,10 @@ export default function LocationPicker({ place, onPick, restore = true, onDone }
   const [active, setActive] = useState(-1);
   const [geo, setGeo] = useState("");
   const [retry, setRetry] = useState(0);
-  const restored = useRef(false);
 
-  function choose(p: Place, save = true) {
+  function choose(p: Place) {
     onPick(p); setQ(""); setFound(null); setActive(-1); setState("idle"); setGeo("");
-    if (!save) return;
-    try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* 저장이 막혀 있으면 이번에만 쓴다 */ }
   }
-
-  // 마지막 위치를 이어서 연다. 도시별 페이지에서는 그 도시를 유지한다
-  useEffect(() => {
-    if (!restore || restored.current) return;
-    restored.current = true;
-    // 서버가 그린 첫 화면과 맞춘 뒤에 바꾼다
-    queueMicrotask(() => {
-      const last = readLast();
-      if (last && (location.pathname === "/" || last.pref === place.pref)) choose(last, false);
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     let on = true;
@@ -83,7 +59,7 @@ export default function LocationPicker({ place, onPick, restore = true, onDone }
 
   function onPref(n: number) {
     const p = prefs[n - 1];
-    choose({ kind: "city", ja: p.ja, ko: p.ko, en: p.en, pref: n, city: null, area: "일본", lat: p.lat, lng: p.lng }, false);
+    choose({ kind: "city", ja: p.ja, ko: p.ko, en: p.en, pref: n, city: null, area: "일본", lat: p.lat, lng: p.lng });
   }
   function onCity(code: string) {
     const c = cities.find((x) => x.code === code);
@@ -128,7 +104,7 @@ export default function LocationPicker({ place, onPick, restore = true, onDone }
             if (!found?.length || e.nativeEvent.isComposing) return;
             if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => (a + 1) % found.length); }
             else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => (a <= 0 ? found.length : a) - 1); }
-            else if (e.key === "Enter") { e.preventDefault(); choose(found[Math.max(0, active)]); onDone?.(); }
+            else if (e.key === "Enter") { e.preventDefault(); choose(found[Math.max(0, active)]); onDone(); }
             else if (e.key === "Escape") { setQ(""); setFound(null); }
           }} />
         {open && (
@@ -139,7 +115,7 @@ export default function LocationPicker({ place, onPick, restore = true, onDone }
             {state !== "error" && found && !found.length && <p>찾는 곳이 없어요. 역 이름이나 우편번호 7자리로 찾아보세요.</p>}
             <ul id={`${id}l`} role="listbox" aria-label="검색 결과">
               {state !== "error" && found?.map((p, i) => (
-                <li key={`${p.kind}${p.city}${p.ja}${p.lat}`} id={`${id}o${i}`} role="option" aria-selected={i === active} onClick={() => { choose(p); onDone?.(); }}>
+                <li key={`${p.kind}${p.city}${p.ja}${p.lat}`} id={`${id}o${i}`} role="option" aria-selected={i === active} onClick={() => { choose(p); onDone(); }}>
                   <b>{nameOf(p)}</b><small>{KIND[p.kind]} · {p.area}</small>
                 </li>
               ))}

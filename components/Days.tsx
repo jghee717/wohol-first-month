@@ -74,6 +74,8 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
   const date = (d: number) => (d === 0 ? "출국 전" : leave ? dayKo(addDays(leave, d - 1)) : `${d}일`);
 
   const paper = () => roll.current!;
+  /** 넓은 화면에서 메뉴를 열면 영수증이 따로 스크롤된다. 그때는 창 대신 그 안을 움직인다 */
+  const scroller = () => { const box = paper().closest(".receipt")!; return getComputedStyle(box).overflowY === "auto" ? box : window; };
   const ripTop = () => (paper().querySelector(".rip") as HTMLElement).offsetTop;
   /** 지금 길이에서 며칠째까지 나왔는지. 줄과 줄 사이는 날짜를 나눠 센다 */
   function dayAt(h: number, stop: number) {
@@ -96,7 +98,7 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
     if (d !== seen.current) { seen.current = d; setAt(d); navigator.vibrate?.(5); }
     // 종이 끝이 아래 메뉴에 가려지지 않게 화면을 따라 올린다
     const low = paper().getBoundingClientRect().bottom + 84 - (innerHeight - (innerWidth < 860 ? 72 : 0));
-    if (!hold.current && low > 0) scrollBy({ top: low, behavior: "instant" });
+    if (!hold.current && low > 0) scroller().scrollBy({ top: low, behavior: "instant" });
     if (h >= stop) finish();
     return h >= stop;
   }
@@ -139,7 +141,7 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
     const edge = () => {
       const k = hold.current;
       if (!k) return;
-      if (k.moved && k.y > innerHeight - EDGE) { scrollBy({ top: 5, behavior: "instant" }); k.h += 5; if (feed(k.h + k.y - k.y0)) return; }
+      if (k.moved && k.y > innerHeight - EDGE) { scroller().scrollBy({ top: 5, behavior: "instant" }); k.h += 5; if (feed(k.h + k.y - k.y0)) return; }
       raf.current = requestAnimationFrame(edge);
     };
     raf.current = requestAnimationFrame(edge);
@@ -170,7 +172,7 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
       <strong>{tearLine(day)}</strong>
       {day === 0 && <span>비자 신청비와 보험을 낼 돈부터 모자라요</span>}
       {!!day && early !== long && <span>빠듯하면 {tearKo(early)}, 아끼면 {tearKo(long)}</span>}
-      {asking && <AskJa names={ja.names} weeks={ja.weeks} onNext={reply} />}
+      {asking && <AskJa krw={ja.krw} names={ja.names} weeks={ja.weeks} onNext={reply} />}
       {!asking && tapes.length > 0 && (
         <div className="fix">
           <p>{day === 0 ? "돈을 넣고 이어 붙이기" : "이렇게 이어 붙이면"}</p>
@@ -189,7 +191,7 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
     <section className={rolled ? "days rolled" : "days"} aria-labelledby="days-title">
       <h3 id="days-title"><label htmlFor="wallet">{known !== null ? "일본어 답으로 채운 돈" : at === null ? "들고 갈 돈" : "남은 돈"}</label> <b>{money(known !== null ? known : at === null ? wallet : Math.max(0, wallet - spentBy(r, at)))}</b></h3>
       {phase === "first" && !pulled ? (
-        <p className="why">{ai ? <>{ai.krw < MAN / 2 ? `영수증 항목 ${COSTS.length}개 가운데 AI 답에 금액이 적힌 것이 없어서 0원이에요.` : "AI 답에 금액이 적힌 항목만 더한 돈이에요."} {ai.week} 측정했어요.</> : "아래로 당기면 며칠 버티는지 나와요."}</p>
+        <p className="why">{ai ? <>{ai.krw < MAN / 2 ? `영수증 ${COSTS.length}개 항목의 금액이 AI 답에 없어서 0원이에요.` : "AI 답에 금액이 적힌 항목만 더한 돈이에요."} {ai.week} 측정했어요.{ja && !ja.on && ja.krw - ai.krw >= MAN && <strong>일본어 답을 붙이면 <b>{money(ja.krw)}</b>이 채워져요.</strong>}</> : "아래로 당기면 며칠 버티는지 나와요."}</p>
       ) : <>
         <input id="wallet" className="wallet" type="range" min={0} max={max} step={STEP} value={knob} aria-valuetext={`${money(wallet)}, ${tearLine(day)}`}
           style={{ "--at": `${(knob / max) * 100}%` } as React.CSSProperties} onChange={(e) => { if (rolled) { cancelAnimationFrame(raf.current); clearTimeout(wait.current); paper().style.height = ""; setPhase("out"); setAt(null); } slide(Number(e.target.value)); }} />

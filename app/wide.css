@@ -1,0 +1,66 @@
+/* 넓은 화면(860px 이상)만의 배치. 휴대폰의 배치는 phone.css에 있다.
+   첫 화면은 왼쪽에 제목과 메뉴, 오른쪽에 영수증 한 장만 둔다. 메뉴를 누르면 왼쪽이 그 목록으로 바뀌고 영수증은 옆에 남는다 */
+@media screen and (min-width:860px) {
+  body { padding-bottom:0; }
+  .under-thumb { display:none; }
+  .intro { padding-bottom:28px; }
+  .intro h1 { font-size:44px; }
+  .block { padding:28px; }
+  .block>p,.block>.links,.block>.rooms,.block>table { max-width:720px; }
+  .picks>button,.picks .open { padding-inline:28px; }
+  .chips { flex-wrap:wrap; margin-inline:0; padding-inline:0; }
+  .sheet { margin:auto; }
+
+  /* 왼쪽은 메뉴까지 한 화면에 들어오는 높이라, 긴 영수증을 내려 보는 동안 제자리에 둔다 */
+  .desk { display:grid; grid-template-columns:minmax(0,1fr) clamp(400px,42vw,480px); grid-template-rows:auto 1fr; column-gap:clamp(28px,5vw,64px); align-items:start; margin-block:28px 56px; }
+  .side { grid-area:1/1; }
+  .left { grid-area:2/1; }
+  .receipt { grid-area:1/2/3/3; margin-top:7px; }
+  .app[data-view=bill] .side { grid-row:1/3; display:flex; flex-direction:column; }
+  .side>* { min-width:0; box-shadow:none; clip-path:none; }
+  .app .intro { padding:0; }
+  .app .intro h1 { font-size:clamp(40px,4.3vw,52px); line-height:1.2; }
+  .app .intro p { margin-top:10px; }
+  .lead { padding:18px 0 0; box-shadow:none; clip-path:none; }
+  .lead-line { font-size:20px; }
+  .app .wherebar { order:1; position:static; margin:26px 0 0; padding:0; border-top:2px solid var(--ink); }
+  .wherebar button { min-height:64px; padding:0; border:0; background:none; }
+  .wherebar .at { display:flex; align-items:baseline; gap:10px; }
+  .wherebar b { font:400 22px/1.3 var(--d); }
+  .wherebar small { font-size:15px; }
+  .wherebar i { padding:8px 14px; border-radius:4px; background:var(--btn); text-decoration:none; font-size:15px; }
+  .menu { order:2; }
+
+  /* 메뉴를 연 화면: 목록과 견주며 체크할 수 있게 영수증이 따라온다. 길면 그 안에서 내려 본다 */
+  body:has(.app:not([data-view=bill])) :is(.strip,.pages),
+  .app:not([data-view=bill]) :is(.intro,.bill) { display:none; }
+  .app:not([data-view=bill]) .desk { grid-template-columns:minmax(0,1fr) 440px; column-gap:24px; margin-top:0; }
+  .app:not([data-view=bill]) .side { display:flex; align-items:center; gap:20px; }
+  .app:not([data-view=bill]) .wherebar { flex:1; margin:0; border:0; }
+  .app:not([data-view=bill]) .receipt { position:sticky; top:0; max-height:100vh; margin-top:0; overflow-y:auto; }
+  .app:not([data-view=bill]) .receipt::before,
+  .app:not([data-view=bill]) .receipt::after { display:none; }
+  .tabs { margin-top:0; }
+  .tabs button[aria-selected=true] { border-radius:4px 4px 0 0; }
+
+  /* 맨 아래의 AI별 비교. 펼치면 오른쪽에 영수증처럼 나온다 */
+  .gap.open { grid-template-columns:minmax(0,1fr) 520px; grid-template-rows:auto 1fr; gap:24px 40px; align-items:start; }
+  .gap .more-ai { grid-column:1; }
+  .slip { grid-column:2; grid-row:1/3; padding:26px 28px 30px; }
+  .ais>div { flex-wrap:wrap; row-gap:0; margin-inline:0; padding:0; }
+  .gap:not(.open) .ask-ai { display:grid; grid-template-columns:minmax(0,40em) auto; justify-content:space-between; align-items:center; gap:0 40px; }
+  .gap:not(.open) .unfold { grid-area:1/2/3/3; width:auto; margin:0; padding-inline:22px; }
+  .pages .cols { display:grid; grid-template-columns:1fr 1fr; gap:0 48px; margin-top:12px; }
+  .pages .cols h3:first-child { margin-top:0; }
+}
+/* 낮은 노트북에서는 줄 사이를 좁혀 메뉴 다섯 개가 첫 화면에 들어오게 하고, 그보다 높으면 왼쪽을 붙여 둔다 */
+@media screen and (min-width:860px) and (max-height:719px) {
+  .app[data-view=bill] .desk { margin-top:14px; }
+  .app .wherebar { margin-top:14px; }
+  .app .lead { padding-top:10px; }
+  .wherebar button { min-height:54px; }
+  .menu a { min-height:45px; padding-block:4px; }
+}
+@media screen and (min-width:860px) and (min-height:720px) {
+  .app[data-view=bill] .side { position:sticky; top:24px; }
+}

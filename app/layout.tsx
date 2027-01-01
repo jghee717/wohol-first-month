@@ -4,6 +4,7 @@ import Link from "next/link";
 import { siteUrl } from "@/lib/plans";
 import "./globals.css";
 import "./phone.css";
+import "./wide.css";
 
 const body = IBM_Plex_Sans_KR({ weight: ["400", "600"], subsets: ["latin"], variable: "--body", preload: false });
 // 제목과 합계에만 쓰는 간판 글씨

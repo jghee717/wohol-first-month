@@ -1,10 +1,14 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
-// 휴대폰 화면을 진짜 크롬에서 재는 검사.
+// 휴대폰과 넓은 화면을 진짜 크롬에서 재는 검사.
 //   npm i --no-save playwright-core && npm run build && npm start   (다른 창에서) npm run test:phone
 // 화면 크기 8가지 × 메뉴 6개에서 가로 넘침, 누르는 칸의 높이, 입력 글자 크기, 글자 대비를 재고, 영수증을 손가락으로 당겨 찢고, 일본어 답을 이어 붙이고, 테이프로 붙이고, 들고 갈 돈을 끌어 본다.
+// 주소창이 보이는 낮은 화면 2가지에서는 손잡이가 아래 메뉴에 가리지 않는지 본다.
+// 넓은 화면 4가지에서는 첫 화면에 영수증과 메뉴만 있는지, 메뉴를 누르면 목록이 영수증 옆에 열리고 뒤로 가면 돌아오는지 본다.
 const { chromium } = require("playwright-core");
 const SITE = process.env.SITE || "http://localhost:3000";
 const SIZES = [[320, 568], [344, 882], [360, 740], [375, 667], [390, 844], [412, 915], [430, 932], [768, 1024]];
+const SHORT = [[390, 664], [360, 640]]; // 주소창이 보이는 동안의 아이폰과 갤럭시
+const WIDE = [[860, 900], [1024, 768], [1366, 650], [1920, 1080]];
 const PAGES = ["/ask/agency", "/ask/japan-sharehouse", "/ask/japan-sim", "/ask/japan-job-app", "/sources"];
 const MENUS = ["bill", "home", "study", "work", "agency", "todo"];
 
@@ -108,6 +112,44 @@ function measure() {
     }
     await ctx.close();
   };
+  const short = async ([width, height0]) => {
+    const page = await (await browser.newContext({ viewport: { width, height: height0 }, isMobile: true, hasTouch: true, locale: "ko-KR", timezoneId: "Asia/Seoul" })).newPage();
+    page.on("pageerror", (e) => bad.push(`${width}×${height0} 오류 ${e.message}`));
+    await page.goto(SITE, { waitUntil: "load" });
+    await page.waitForFunction(() => localStorage.getItem("wohol.saved"));
+    await check(page, width, "낮은 첫 화면");
+    const [pull, dock] = await page.evaluate(() => { const p = document.querySelector(".pull"); return [Math.round(p.getBoundingClientRect().top + parseFloat(getComputedStyle(p).paddingTop) + 56), Math.round(document.querySelector(".dock").getBoundingClientRect().top)]; });
+    console.log(`${width}×${height0} 손잡이 아래 끝 ${pull}px, 아래 메뉴 ${dock}px`);
+    if (pull > dock) bad.push(`${width}×${height0} 손잡이가 아래 메뉴에 가림`);
+  };
+  const wide = async ([width, height0]) => {
+    const ctx = await browser.newContext({ viewport: { width, height: height0 }, locale: "ko-KR", timezoneId: "Asia/Seoul" });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => bad.push(`${width} 오류 ${e.message}`));
+    await page.goto(SITE, { waitUntil: "load" });
+    await page.waitForFunction(() => localStorage.getItem("wohol.saved"));
+    await check(page, width, "첫 화면");
+    const low = (s) => page.evaluate((x) => Math.round([...document.querySelectorAll(x)].at(-1).getBoundingClientRect().bottom), s);
+    for (const [k, s] of [["당기는 손잡이", ".pull span"], ["마지막 메뉴", ".menu a"]]) { const y = await low(s); if (y > height0) bad.push(`${width} ${k}가 첫 화면 밖에 있음 (${y}px)`); }
+    if (await page.locator(".panel > *").count()) bad.push(`${width} 메뉴를 누르기 전에 목록이 그려져 있음`);
+    for (const m of MENUS.slice(1)) {
+      await page.locator(m === "home" ? ".menu a[href='#home']" : `#tab-${m}`).click();
+      if (m === "work") await page.locator("#jobs .rooms li").first().waitFor();
+      await page.waitForTimeout(400);
+      await check(page, width, m);
+      const [list, paper] = await page.evaluate((id) => [`#panel-${id}`, ".receipt"].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, h: r.height }; }), m);
+      if (!(list.h > 100 && list.r < paper.l && paper.t < 120)) bad.push(`${width} ${m} 목록이 영수증 옆에 없음`);
+    }
+    await page.goBack(); await page.locator(".menu").waitFor();
+    if (await page.locator(".panel:visible").count()) bad.push(`${width} 뒤로 가도 목록이 남아 있음`);
+    if (width === 1024) {
+      // 어학원까지 체크하고 다시 열면 그대로 남아 있어야 한다
+      await page.locator(".menu a[href='#study']").click(); await page.locator("#schools input[type=checkbox]").first().check();
+      await page.goto(SITE, { waitUntil: "load" });
+      await page.locator(".part summary", { hasText: "교육비" }).waitFor({ timeout: 5_000 }).catch(() => bad.push("다시 열면 체크한 어학원이 사라짐"));
+    }
+    await ctx.close();
+  };
   /** 질문과 자료 페이지 */
   const sub = async (path) => {
     const page = await (await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, locale: "ko-KR" })).newPage();
@@ -116,6 +158,7 @@ function measure() {
     await check(page, 360, path);
   };
   for (let i = 0; i < SIZES.length; i += 4) await Promise.all(SIZES.slice(i, i + 4).map(one));
+  await Promise.all([...WIDE.map(wide), ...SHORT.map(short)]);
   await Promise.all([...["en-US", "ja-JP"].map(lang), ...PAGES.map(sub)]);
   await browser.close();
   console.log(`화면 ${screens}개, 작은 글자의 가장 낮은 대비 ${ratio.toFixed(2)}:1, 가장 낮은 단추 ${Math.round(height)}px, 문제 ${bad.length}건`);

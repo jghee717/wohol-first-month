@@ -12,13 +12,14 @@ import CopyButton from "./CopyButton";
 import { PairSource } from "./GenRankSource";
 
 const HOUSE = pairOf("house")!;
+const man = (n: number) => (n < 5_000 ? "0원" : `${Math.round(n / 10_000)}만 원`);
 /** 줄이 바뀌어도 낱말이 끊기지 않는 자리 */
 const CUT = HOUSE.ja.replace(/おすすめの|シェアハウス/g, "$&|").split("|");
 /** 찢어진 자리에서, 같은 것을 일본어로 물은 답을 이어 보자고 권한다 */
-export function AskJa({ names: n, weeks, onNext }: { names: Overlap; /** 두 언어를 잰 주 */ weeks: { ko: string; ja: string }; onNext: () => void }) {
+export function AskJa({ krw, names: n, weeks, onNext }: { /** 일본어 답으로 채워지는 돈 */ krw: number; names: Overlap; /** 두 언어를 잰 주 */ weeks: { ko: string; ja: string }; onNext: () => void }) {
   return (
     <div className="ask-ja">
-      <p className="say-why">일본에서 살 집과 통신비는 일본어로 물은 답에 나와요. 그 답을 이어 붙여 보세요.</p>
+      <p className="say-why">일본에서 살 집과 통신비는 일본어로 물은 답에 나와요. 이어 붙이면 {man(krw)}이 채워져요.</p>
       <div className="phrase">
         <p className="say-ja" lang="ja"><span>{CUT.map((x) => <Fragment key={x}>{x}<wbr /></Fragment>)}</span></p>
         <p className="say-ko">{HOUSE.mean}</p>
@@ -43,7 +44,6 @@ export default function JaSlip({ data, offer, r, place, krw, onHomes }: { data: 
   const house = answersIn(data, "house", "ja"), jobs = answersIn(data, "job", "ja"), plans = plansIn(data);
   const top = (q: "house" | "job", total: number, n: number) => namesIn(data, q, "ja").filter((x) => x.count > total / 2).slice(0, n);
   const homes = top("house", house.length, 4), apps = top("job", jobs.length, 5), full = apps.filter((x) => x.count === jobs.length);
-  const man = (n: number) => (n < 5_000 ? "0원" : `${Math.round(n / 10_000)}만 원`);
   const used = !!r.offer && !!offer, phone = toldKrw(r, ["phone"]);
   // 따로 반올림하면 2만 + 100만 = 101만처럼 보여서, 집 비용은 반올림한 합계에서 통신비를 뺀다
   const home = (Math.round(krw / 10_000) - Math.round(phone / 10_000)) * 10_000;
