@@ -7,12 +7,14 @@ const src = <T extends Record<string, Omit<Source, "id" | "checked">>>(o: T) =>
   Object.fromEntries(Object.entries(o).map(([id, s]) => [id, { id, checked: C, ...s }])) as Record<keyof T, Source>;
 
 export const SOURCES = src({
-  whic: { name: "외교부 워킹홀리데이 인포센터", what: "잔고증명 약 280만 원, 비자 서류 11가지, 신청 방법, 서울·부산 관할은 지정 대행기관으로만 접수, 2026년 분기별 신청 기간", url: "https://whic.mofa.go.kr/whic/nation/info.jsp?boardNo=100012", official: true, checked: "2026-12-30" },
+  whic: { name: "외교부 워킹홀리데이 인포센터", what: "잔고증명 약 280만 원, 비자 서류, 신청 방법, 서울·부산 관할은 지정 대행기관으로만 접수, 2026년 분기별 신청 기간", url: "https://whic.mofa.go.kr/whic/nation/info.jsp?boardNo=100012", official: true, checked: "2026-12-30" },
+  embassy: { name: "주대한민국일본국대사관", what: "2027년 워홀 비자 접수 기간 네 번과 결과 발표일, 잔고 약 280만 원, 지정 대행기관으로만 접수, 평생 두 번까지", url: "https://www.kr.emb-japan.go.jp/itpr_ko/visa_working.html", official: true, checked: "2027-01-01" },
+  papers: { name: "주대한민국일본국대사관 제출 자료", what: "워홀 비자 필수 서류 12가지와 해당하면 더 내는 서류", url: "https://www.kr.emb-japan.go.jp/itpr_ko/visa_working_documents.html", official: true, checked: "2027-01-01" },
   wage: { name: "일본 후생노동성", what: "2026년도 지역별 최저임금 47개 현", url: "https://www.mhlw.go.jp/content/11200000/001753404.pdf", official: true },
   jasso: { name: "일본학생지원기구(JASSO)", what: "2023년도 유학생 생활실태조사: 지역별 식비·공과금·교통비·생활비·취미비·주거비 평균. 생활비(그 밖의 일상 경비)에는 옷값, 전화 요금, 소모품이 들어 있음", url: "https://www.studyinjapan.go.jp/ja/_mt/2026/09/re_Seikatsu2023zittai.pdf", official: true },
   athome: { name: "앳홈", what: "2026년 11월 30㎡ 이하 평균 모집 월세 (낮은 값 아파트, 높은 값 맨션)", url: "https://www.athome.co.jp/corporate/news/data/market/chintai-yachin-202611/", official: false },
   shares: { name: "셰어즈(シェアーズ)", what: "쉐어하우스별 최저가 방의 월세 평균", url: "https://shares.house/a_what_guesthouse/", official: false },
-  insurance: { name: "삼성화재 장기체류보험 판매 페이지", what: "30세 보험료 예시 (1년 기본형 340,100원, 180일 240,300원)를 기간에 비례해 환산", url: "https://www.tourmoz.com/home/mall/mdetails/1746689162", official: false },
+  insurance: { name: "삼성화재 장기체류보험 판매 페이지", what: "30세 보험료 예시 (1년 기본형 340,100원, 180일 240,300원). 높은 값은 180일 금액을 두 배로 한 것이라 1년 상품과 조건이 달라요", url: "https://www.tourmoz.com/home/mall/mdetails/1746689162", official: false },
   shareFee: { name: "오크하우스", what: "쉐어하우스 등록비(계약 수수료) 1만~3만 엔, 보증금을 미리 받는 곳은 적고 퇴실 청소·수리비를 여기서 뺌", url: "https://www.oakhouse.jp/eng/column/column_basic/rent-prices", official: false },
   shareDeposit: { name: "Your Home in Japan", what: "쉐어하우스 보증금 2만 엔, 퇴실 때 청소·원상복구비 5천~1만 엔을 뺌", url: "https://www.yourhomeinjapan.com/sharehouse", official: false },
   shareCommon: { name: "크로스하우스", what: "쉐어하우스 관리비 월 1만~1만 5천 엔 (전기·가스·수도·인터넷 포함)", url: "https://x-house.co.jp/column/sharehouse/xross-1706/", official: false },
@@ -29,7 +31,7 @@ export const SOURCES = src({
   resident: { name: "일본 국세청 거주자 기준", what: "일본에 주소가 있거나 1년 이상 계속 거소가 있으면 거주자", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2875.htm", official: true },
   agency: { name: "MH유학", what: "2027년 1분기 워홀 비자 대행 12만~15만 원 (대사관 지정 여행사 신청비 5만 원 포함)", url: "https://www.mhuhak.com/%EC%9B%8C%ED%82%B9%ED%99%80%EB%A6%AC%EB%8D%B0%EC%9D%B4/%EC%9D%BC%EB%B3%B8%EC%9B%8C%ED%82%B9%ED%99%80%EB%A6%AC%EB%8D%B0%EC%9D%B4-%EB%8C%80%ED%96%89/", official: false },
   oneq: { name: "원큐비자", what: "일본대사관 지정 대행기관. 워킹홀리데이 비자 50,000원", url: "https://www.oneqvisa.com/shop_view/?idx=22", official: false },
-  jec: { name: "JEC투어", what: "일본대사관 지정 대행기관. 2027년 1분기 워홀 접수비 50,000원, 대사관 접수 예정일(발표 전)", url: "https://jectour.co.kr/xe/Period", official: false },
+  jec: { name: "JEC투어", what: "일본대사관 지정 대행기관. 2027년 1분기 워홀 접수비 50,000원", url: "https://jectour.co.kr/xe/Period", official: false },
   schoolTokyoA: { name: "슈토쿠 교육학원", what: "도쿄 단기과정 3개월 197,000엔", url: "http://syutoku-edu.jp/shortterm/", official: false },
   schoolTokyoB: { name: "도쿄일본어학교(나가누마)", what: "도쿄 3개월 330,000엔", url: "https://www.naganuma-school.ac.jp/jp/courses/fees.html", official: false },
   schoolOsaka: { name: "오사카YWCA", what: "오사카 단기과정 12주 학비", url: "http://nihongo.osakaywca.ac.jp/ja/fees/", official: false },

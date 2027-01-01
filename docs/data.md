@@ -6,10 +6,12 @@
 
 금액마다 출처 주소와 확인 날짜가 `data/costs.ts`에 있고, 화면의 `/sources`에서 모두 볼 수 있습니다.
 
-- 비자 대행기관 명단 42곳: 주대한민국일본국대사관(2026-10-28), 주부산일본국총영사관(2026-10-30)이 공개한 PDF. 2026-12-29 확인
-- 2027년 분기별 접수 예정일과 접수비: 지정 기관인 [JEC투어](https://jectour.co.kr/xe/Period). 대사관 발표 전 날짜입니다
+- 비자 대행기관 명단 40곳: 주대한민국일본국대사관([2027-01-04](https://www.kr.emb-japan.go.jp/files/100951796.pdf), 31곳), 주부산일본국총영사관([2026-10-30](https://www.busan.kr.emb-japan.go.jp/files/101108891.pdf), 9곳)이 공개한 PDF. 2027-01-01 확인. 대사관 명단은 2027년 워홀 접수 공지에 걸린 것이라 아직 오지 않은 날짜가 적혀 있습니다
+- 2027년 분기별 접수 기간과 결과 발표일: 일본대사관 [워킹홀리데이 사증 안내](https://www.kr.emb-japan.go.jp/itpr_ko/visa_working.html)와 [2026-12-28 공지](https://www.kr.emb-japan.go.jp/itpr_ko/working_holiday_2027_00001.html)
+- 비자 필수 서류 12가지: 일본대사관 [제출 자료 안내](https://www.kr.emb-japan.go.jp/itpr_ko/visa_working_documents.html)
+- 비자 접수비: [JEC투어](https://jectour.co.kr/xe/Period), 원큐비자
 - 워홀 접수를 받는 지정 기관: JEC투어, [원큐비자](https://www.oneqvisa.com/shop_view/?idx=22), [부산한일문화교류협회](https://www.kojac.or.kr/webpage/news/asso_notice.html)
-- 비자·잔고증명, 2026년 분기별 신청 기간: 외교부 워킹홀리데이 인포센터
+- 잔고증명: 외교부 워킹홀리데이 인포센터, 일본대사관
 - 일본어 답에 나온 회사의 한국어 이름과 공식 사이트: 2027-01-01에 각 사이트를 열어 확인 (`lib/pair.ts`의 `KNOWN`)
 - 알뜰폰 요금: GenRank의 일본어 답. 라이네모, [일본통신](https://www.nihontsushin.com/service/index.html), 라쿠텐 모바일, 아하모는 공식 사이트의 요금과 같은 것을 2027-01-01에 확인
 - 최저임금 47개 현: 일본 후생노동성 2026년도

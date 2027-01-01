@@ -82,7 +82,7 @@ function moveInPicked(homes: Home[], rent: Range, fx: number) {
   const yen = yenLine(fx);
   const long = homes.filter((h) => h.long);
   const lines = [yen("입주비", cover(homes, (h) => h.once), [], long.length ? "업체 견적에서 첫 달 월세와 관리비를 뺀 값" : "계약료처럼 들어갈 때 업체에 내는 돈")];
-  if (long.length) lines.push(yen("보증회사 이용료", { lo: long.length < homes.length ? 0 : rent.lo * ROOM_FEE.guarantee.lo, hi: Math.max(...long.map((h) => h.rent[1])) * ROOM_FEE.guarantee.hi }, ["roomFee"], "월세 0.5~1개월분"));
+  if (long.length) lines.push(yen("보증회사 이용료", { lo: long.length < homes.length ? 0 : rent.lo * ROOM_FEE.guarantee.lo, hi: Math.max(...long.map((h) => h.rent[1])) * ROOM_FEE.guarantee.hi }, ["roomFee"], long.length < homes.length ? "월세 0.5~1개월분. 체크한 집 가운데 안 받는 곳이 있어 0원부터예요" : "월세 0.5~1개월분"));
   return { lines, krw: sum(lines) };
 }
 
@@ -102,6 +102,9 @@ function studyCost(classes: ClassRoom[], schools: School[], fx: number) {
   }
   return { lines, krw: sum(lines) };
 }
+
+/** 통신비를 뺀 생활비. 요금은 새 답이 오면 바뀌므로 0원 아래로 내려가거나 낮은 값이 높은 값을 넘지 않게 막는다 */
+export const lessPhone = (lo: number, hi: number, phone: Range | null): Range => { const low = Math.max(0, lo - (phone?.lo ?? 0)); return { lo: low, hi: Math.max(low, hi - (phone?.hi ?? 0)) }; };
 
 /** 한 종류의 집으로 계산한다 */
 function calcOne(inp: Inputs, housing: HomeType, fx: number) {
@@ -128,10 +131,10 @@ function calcOne(inp: Inputs, housing: HomeType, fx: number) {
     ...[yen("식비", same(area.food), ["jasso"]),
     yen("교통비", same(area.transport), ["jasso"]),
     // 유학생 조사의 이 항목에는 전화 요금이 들어 있다. 통신비를 따로 적을 때는 그만큼 빼서 두 번 세지 않는다
-    yen("그 밖의 생활비", { lo: area.daily - (phone?.lo ?? 0), hi: area.daily + area.hobby - (phone?.hi ?? 0) }, ["jasso"], `높은 값은 취미·여가 포함${phone ? ". 통신비는 뺐어요" : ", 전화 요금 포함"}`)].map((l) => ({ ...l, cost: "living" as CostId })),
+    yen("그 밖의 생활비", lessPhone(area.daily, area.daily + area.hobby, phone), ["jasso"], `높은 값은 취미·여가 포함${phone ? ". 통신비는 뺐어요" : ", 전화 요금 포함"}`)].map((l) => ({ ...l, cost: "living" as CostId })),
     ...(phone ? [{ ...yen("통신비", phone, [], "AI가 일본어 답에서 말한 알뜰폰 요금"), cost: "phone" as CostId, pair: "sim" as PairId }] : []),
     ...[yen("국민건강보험", city ? mul(city.nhiYear, 1 / 12) : null, city ? [city.nhiSource] : [],
-      city ? `${city.nhiCity} 40세 미만 기준. 낮은 값은 소득 신고 후 경감` : "시구정촌마다 달라 합계에서 뺐어요"),
+      city ? `${city.nhiCity} 40세 미만 기준. 낮은 값은 소득을 신고해 줄어든 경우의 추정` : "시구정촌마다 달라 합계에서 뺐어요"),
     yen("국민연금", { lo: 0, hi: PENSION_JPY }, ["pension", "pensionExempt"], "낮은 값은 면제가 승인된 경우")].map((l) => ({ ...l, cost: "pension" as CostId })),
   ];
   const before: Line[] = [

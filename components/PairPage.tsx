@@ -58,6 +58,7 @@ export default function PairPage({ data, message, id }: { data: PairData | null;
             <li>이름은 GenRank가 답에서 뽑은 것이고, 같은 회사의 다른 표기는 하나로 셌어요.</li>
             <li>AI 두 곳 이상이 말한 것부터 여섯 곳까지 보여 드려요.</li>
             <li>많이 말한 순서이고 품질 순위가 아니에요.</li>
+            <li>이 페이지는 언어마다 답한 AI를 모두 세요. 첫 화면은 두 언어에 모두 답한 AI만 세서 이름 수가 다를 수 있어요.</li>
             <li>한국어 답은 매주, 일본어 답은 매달 재서 잰 날이 달라요.</li>
             {(only(ko, ja) || only(ja, ko)) && <li>답한 AI도 조금 달라요.{only(ko, ja) && ` 한국어에만 있는 AI: ${only(ko, ja)}.`}{only(ja, ko) && ` 일본어에만 있는 AI: ${only(ja, ko)}.`}</li>}
           </ul></details>

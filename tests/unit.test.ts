@@ -11,7 +11,7 @@ import homes from "@/data/homes.json";
 import schools from "@/data/schools.json";
 import { classFee } from "@/lib/picked";
 import type { Posting, ClassRoom, Home, School } from "@/lib/types";
-import { averageRent, calculate, COSTS, costSum, DEFAULTS } from "@/lib/calc";
+import { averageRent, calculate, COSTS, costSum, DEFAULTS, lessPhone } from "@/lib/calc";
 import { addDays, daysTo, icsOf, isDay, planOf, visaMonth } from "@/lib/calendar";
 import { aiList, gap, MINE, readMine, weekly } from "@/lib/gap";
 import { parseDone } from "@/lib/done";
@@ -315,7 +315,11 @@ test("AI가 말하지 않은 돈은 영수증 합계와 맞는다", () => {
 
 test("출국일로 할 일 날짜와 달력 파일을 만든다", () => {
   assert.deepEqual(visaMonth("2027-06-10"), { year: 2027, month: 4 });
-  assert.deepEqual(visaMonth("2027-01-10"), { year: 2026, month: 10 });
+  assert.deepEqual(visaMonth("2027-01-10"), { year: 2026, month: 10 }); assert.deepEqual(visaMonth("2028-05-20"), { year: 2028, month: 1 });
+  // 결과가 나온 뒤에 떠날 수 있는 접수를 고른다. 2월에 떠나면 1분기 결과(3월 2일)에 맞지 않는다
+  const visa = (d: string) => planOf(d).find((p) => p.id === "visa")!;
+  assert.match(visa("2027-02-15").note, /3월 2일.*늦어요/); assert.match(visa("2027-03-02").note, /늦어요/); assert.equal(visa("2027-03-03").day, "2027-01-18");
+  assert.equal(visa("2027-05-20").day, "2027-01-18"); assert.equal(visa("2027-12-20").day, "2027-10-12"); assert.equal(visa("2028-01-15").day, "2027-10-12"); assert.match(visa("2028-04-10").t, /1월 접수 공지/);
   assert.equal(addDays("2027-02-20", 14), "2027-03-06");
   assert.equal(daysTo("2026-12-29", "2027-01-29"), 31);
   for (const x of ["", "2027-02-30", "2027-1-1", null]) assert.equal(isDay(x), false);
@@ -378,9 +382,9 @@ test("다다미 장수는 넓이를 넘겨 세지 않는다", () => {
 });
 
 test("유학원 이름을 공관 명단과 맞춘다", () => {
-  assert.equal(AGENTS.filter((a) => a.area === "seoul").length, 33); assert.equal(AGENTS.filter((a) => a.area === "busan").length, 9);
+  assert.equal(AGENTS.filter((a) => a.area === "seoul").length, 31); assert.equal(AGENTS.filter((a) => a.area === "busan").length, 9);
   for (const a of AGENTS) { assert.equal(findAgent(a.name)?.tel, a.tel, a.name); assert.match(a.tel, /^[\d-]{9,13}$/); assert.ok(a.addr); }
-  for (const [q, name] of [["다모아투어", "㈜다모아투어"], ["jec", "JEC"], ["와우비자", "(주)윙메이트-와우비자"], ["원큐비자", "(주)JLH/원큐비자"], ["주식회사 세중여행", "세중여행"]]) assert.equal(findAgent(q)?.name, name);
+  for (const [q, name] of [["다모아투어", "㈜다모아투어"], ["jec", "JEC"], ["와우비자", "(주)윙메이트-와우비자"], ["원큐비자", "(주)JLH/원큐비자"], ["주식회사 예스온투어", "예스온투어 주식회사"]]) assert.equal(findAgent(q)?.name, name);
   // 일부만 겹치거나 흔한 말뿐인 이름은 같은 곳으로 보지 않는다
   for (const q of ["비자", "투어", "중국유학네트", "한마음유학원 부산", "여행사", ""]) assert.equal(findAgent(q), null, q);
   assert.ok(searchAgents("비자").length > 3); assert.equal(searchAgents(" ").length, 0);
@@ -388,9 +392,9 @@ test("유학원 이름을 공관 명단과 맞춘다", () => {
 
 test("대조 숫자는 답이 바뀌면 다시 세어진다", () => {
   const a = (name: string, week: string, names: string[]) => ({ q: "agency" as const, week, model: name, name, hits: {}, names });
-  const d = { answers: [a("A", "2026-12-20", ["가나유학원", "네이버 카페", "ILSC"]), a("A", "2026-12-27", ["가나유학원"]), a("B", "2026-12-27", ["가나유학원", "세중여행", "워홀프렌즈"])] };
+  const d = { answers: [a("A", "2026-12-20", ["가나유학원", "네이버 카페", "ILSC"]), a("A", "2026-12-27", ["가나유학원"]), a("B", "2026-12-27", ["가나유학원", "조아여행사", "워홀프렌즈"])] };
   const l = named(d);
-  assert.deepEqual(l.map((x) => [x.name, x.count, x.said.length]), [["가나유학원", 3, 2], ["세중여행", 1, 1]]);
+  assert.deepEqual(l.map((x) => [x.name, x.count, x.said.length]), [["가나유학원", 3, 2], ["조아여행사", 1, 1]]);
   assert.deepEqual(compare(l), { total: 2, hit: 1, agents: AGENTS.length }); assert.match(verdict(l), /2곳 가운데 .* 1곳$/);
   assert.deepEqual(withPage(l).map((x) => x.name), ["가나유학원"]);
 });
@@ -409,9 +413,9 @@ test("저장된 답의 유학원마다 주소가 겹치지 않고 유학원이 �
 
 test("가장 가까운 비자 접수를 찾고 지나면 다음으로 넘어간다", () => {
   assert.equal(nextIntake("2026-12-29")?.q, 1); assert.equal(nextIntake("2027-01-22")?.q, 1); assert.equal(nextIntake("2027-01-23")?.q, 2); assert.equal(nextIntake("2027-10-16"), null);
-  for (const x of INTAKES) assert.ok(isDay(x.from) && isDay(x.to) && x.from < x.to);
+  for (const x of INTAKES) assert.ok(isDay(x.from) && isDay(x.to) && isDay(x.result) && x.from < x.to && x.to < x.result);
   const ics = icsOf(intakePlan(INTAKES[0]), "2026-12-29");
-  assert.match(ics, /DTSTART;VALUE=DATE:20270118/); assert.match(ics, /DTSTART;VALUE=DATE:20270122/);
+  assert.match(ics, /DTSTART;VALUE=DATE:20270118/); assert.match(ics, /DTSTART;VALUE=DATE:20270122/); assert.match(ics, /DTSTART;VALUE=DATE:20270302/);
 });
 
 test("비자 신청비와 유학원 수수료를 나눠 센다", () => {
@@ -446,8 +450,8 @@ test("긴 글에서 지정 기관 이름을 찾는다", () => {
   assert.equal(agentsInText("비자는 가까운 여행사에 맡기면 돼요. 서울과 부산에 여러 곳이 있어요.").length, 0);
 });
 
-test("비자 서류 11가지와 챙긴 수", () => {
-  assert.equal(PAPERS.length, 11); assert.equal(new Set(PAPERS.map((p) => p.id)).size, 11);
+test("비자 서류 12가지와 챙긴 수", () => {
+  assert.equal(PAPERS.length, 12); assert.equal(new Set(PAPERS.map((p) => p.id)).size, 12);
   assert.equal(papersDone(["p-form", "visa", "없는 것"]), 1);
   assert.deepEqual(parseDone('["visa",3]'), ["visa"]); assert.deepEqual(parseDone("망가짐"), []); assert.deepEqual(parseDone('{"a":1}'), []);
 });
@@ -562,6 +566,18 @@ test("다른 회사의 요금이나 월 요금이 아닌 금액을 앞 회사의
   assert.deepEqual(f("日本通信SIMは20GBで月1,390円、初期手数料は3,300円"), ["日本通信SIM 20 1390"]);
   assert.deepEqual(f("LINEMOに変えると毎月5,000円の節約。ahamoなら月4,000円以上安くなる"), []);
   assert.deepEqual(f("大手の平均8,000円に対し、LINEMOは3GB 990円"), ["LINEMO 3 990"]);
+});
+test("할인, 캐시백, 개통비는 통신 요금으로 읽지 않는다", () => {
+  const f = (t: string) => readFees(t).map((x) => `${x.brand} ${x.gb} ${x.yen}`);
+  assert.deepEqual(f("LINEMOは3GB 990円。今なら3,000円キャッシュバック"), ["LINEMO 3 990"]);
+  assert.deepEqual(f("楽天モバイルは家族割引で110円引き、3GB 1,078円"), ["楽天モバイル 3 1078"]);
+  assert.deepEqual(f("日本通信SIMは初期費用3,300円、20GB 1,390円"), ["日本通信SIM 20 1390"]);
+  assert.deepEqual(f("ahamoは事務手数料3,300円が無料、40GB 2,970円"), ["ahamo 40 2970"]);
+});
+test("생활비에서 통신비를 빼도 0원 아래로 내려가거나 범위가 뒤집히지 않는다", () => {
+  assert.deepEqual(lessPhone(8_000, 15_000, { lo: 990, hi: 3_278 }), { lo: 7_010, hi: 11_722 });
+  assert.deepEqual(lessPhone(8_000, 9_000, { lo: 500, hi: 9_500 }), { lo: 7_500, hi: 7_500 }); assert.deepEqual(lessPhone(900, 950, { lo: 990, hi: 3_278 }), { lo: 0, hi: 0 });
+  assert.deepEqual(lessPhone(8_000, 15_000, null), { lo: 8_000, hi: 15_000 });
 });
 test("한국어 답에서 한 서비스가 두 이름으로 나오면 하나로 센다", () => {
   const d: PairData = { answers: [{ q: "sim", lang: "ko", week: "2026-12-27", model: "가", name: "가", names: ["A모바일", "에이모바일", "KB국민은행", "KB 리브모바일", "mv\u200b\u200bnoplan.com"], slugs: {} }, { q: "job", lang: "ko", week: "2026-12-27", model: "가", name: "가", names: ["당근", "당근알바", "동네알바"], slugs: {} }] };

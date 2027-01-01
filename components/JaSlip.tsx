@@ -44,7 +44,9 @@ export default function JaSlip({ data, offer, r, place, krw, onHomes }: { data: 
   const top = (q: "house" | "job", total: number, n: number) => namesIn(data, q, "ja").filter((x) => x.count > total / 2).slice(0, n);
   const homes = top("house", house.length, 4), apps = top("job", jobs.length, 5), full = apps.filter((x) => x.count === jobs.length);
   const man = (n: number) => (n < 5_000 ? "0원" : `${Math.round(n / 10_000)}만 원`);
-  const used = !!r.offer && !!offer, phone = toldKrw(r, ["phone"]), home = krw - phone;
+  const used = !!r.offer && !!offer, phone = toldKrw(r, ["phone"]);
+  // 따로 반올림하면 2만 + 100만 = 101만처럼 보여서, 집 비용은 반올림한 합계에서 통신비를 뺀다
+  const home = (Math.round(krw / 10_000) - Math.round(phone / 10_000)) * 10_000;
   return (
     <>
       {homes.length > 0 && <section>

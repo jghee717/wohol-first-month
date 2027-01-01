@@ -12,20 +12,19 @@ export const today9 = () => new Date(Date.now() + 9 * 3_600_000).toISOString().s
 /** 이 기기의 오늘 */
 export const today = () => { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
 
-/** 외교부 안내의 2026년 접수 기간. 해마다 1·4·7·10월 중순이라고 단정하지 않고 지난 날짜로만 보여 준다 */
-export const VISA_2026: Record<number, string> = { 1: "1월 19~23일", 4: "4월 13~17일", 7: "7월 13~16일", 10: "10월 12~16일" };
-/** 출국하는 달보다 앞선 마지막 접수 달 */
+/** 결과는 접수한 다음 달 말이나 그다음 달 초에 나온다. 그래서 출국하는 달보다 두 달 넘게 앞선 마지막 접수 달을 고른다 */
 export function visaMonth(leave: string) {
   const y = Number(leave.slice(0, 4)), m = Number(leave.slice(5, 7));
-  const q = [10, 7, 4, 1].find((x) => x < m);
+  const q = [10, 7, 4, 1].find((x) => x + 1 < m);
   return { year: q ? y : y - 1, month: q ?? 10 };
 }
 export type Plan = { id: string; day: string; t: string; note: string };
 export function planOf(leave: string): Plan[] {
-  const v = visaMonth(leave), known = INTAKES.find((x) => x.from.startsWith(`${v.year}-${String(v.month).padStart(2, "0")}`));
+  const v = visaMonth(leave), known = INTAKES.findLast((x) => x.result < leave), first = INTAKES[0];
   return [
-    known ? { id: "visa", day: known.from, t: `비자 ${known.q}분기 접수 시작 (예정)`, note: `${rangeKo(known)}로 예정돼 있어요. 대사관 발표 전이니 공지를 확인하세요.` }
-    : { id: "visa", day: `${v.year}-${String(v.month).padStart(2, "0")}-01`, t: `비자 ${v.month}월 접수 공지 확인`, note: `이때부터 대사관 공지를 확인하세요. 2026년에는 ${VISA_2026[v.month]}에 접수했어요.` },
+    !known ? { id: "visa", day: first.from, t: `비자 ${first.q}분기 접수 시작`, note: `결과가 ${dayKo(first.result)}에 나와서 이 출국일에는 늦어요. 비자가 아직 없다면 출국일을 그 뒤로 잡으세요.` }
+    : v.year === Number(known.from.slice(0, 4)) ? { id: "visa", day: known.from, t: `비자 ${known.q}분기 접수 시작`, note: `${rangeKo(known)}에 접수하고 결과는 ${dayKo(known.result)}에 나와요.` }
+    : { id: "visa", day: `${v.year}-${String(v.month).padStart(2, "0")}-01`, t: `비자 ${v.month}월 접수 공지 확인`, note: `이때부터 대사관 공지를 확인하세요. 2027년 접수는 ${rangeKo(INTAKES[(v.month - 1) / 3])}이에요.` },
     { id: "house", day: addDays(leave, -30), t: "집 정하기", note: "권장 날짜예요. 빈방과 입주 가능한 날을 업체에 물어보세요." },
     { id: "insure", day: addDays(leave, -7), t: "보험 가입", note: "권장 날짜예요." },
     { id: "card", day: leave, t: "출국, 공항에서 재류카드 받기", note: "" },

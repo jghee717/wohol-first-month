@@ -30,7 +30,7 @@ export default function AgentFinder() {
           ))}
         </ul>
         {!all && list.length > FIRST && <button type="button" className="more" onClick={() => setAll(true)}>{list.length}곳 모두 보기</button>}
-        <p className="under">확인한 곳 다음은 명단에 적힌 순서이고, 잘하는 순서가 아니에요. <a className="src" href={src.url} target="_blank" rel="noopener noreferrer">{src.name} 명단</a> {src.date} 기준, {LISTS_CHECKED} 확인. 새해에 바뀔 수 있어요. 공관은 업체와 맺은 계약에 책임지지 않는다고 안내해요. <a className="src" href={SOURCES.whic.url} target="_blank" rel="noopener noreferrer">외교부 안내</a></p>
+        <p className="under">확인한 곳 다음은 명단에 적힌 순서이고, 잘하는 순서가 아니에요. <a className="src" href={src.url} target="_blank" rel="noopener noreferrer">{src.name} 명단</a> {src.date} 날짜의 명단이고 {LISTS_CHECKED}에 확인했어요. 공관은 업체와 맺은 계약에 책임지지 않는다고 안내해요. <a className="src" href={SOURCES.whic.url} target="_blank" rel="noopener noreferrer">외교부 안내</a></p>
       </>}
     </div>
   );
