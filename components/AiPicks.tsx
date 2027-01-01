@@ -9,7 +9,7 @@ import { answersIn, namesIn, pairOf, type PairData, type PairId } from "@/lib/pa
 import { Brand, GenRankSource, PairSource } from "./GenRankSource";
 
 /** 탭 맨 위 버튼. 누르면 AI가 추천한 곳 가운데 일본에서 쓸 수 있는 곳을 펼친다 */
-export default function AiPicks({ data, message, id, title, next, sites, pairs, pair }: { /** 같은 질문을 일본어로 물은 답이 있으면 그것부터 보여 준다 */ pairs?: PairData | null; pair?: PairId; data: AskData | null; message: string | null; id: QuestionId; title: string; next: string; sites?: { name: string; href: string }[] }) {
+export default function AiPicks({ data, message, id, title, next, sites, pairs, pair }: { /** 짝지은 일본어 질문의 답이 있으면 그것부터 보여 준다 */ pairs?: PairData | null; pair?: PairId; data: AskData | null; message: string | null; id: QuestionId; title: string; next: string; sites?: { name: string; href: string }[] }) {
   const [open, setOpen] = useState(false);
   const box = useId();
   const all = data ? recommended(data, id) : [];

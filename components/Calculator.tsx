@@ -14,7 +14,7 @@ import { answersOf, weeksOf } from "@/lib/ask";
 import { aiList, gap, MINE, readMine } from "@/lib/gap";
 import { MONTH, tearDay, tearKo, toldKrw } from "@/lib/days";
 import { moneyTo, tapesOf, type Tape } from "@/lib/tape";
-import { ENOUGH, offerOf, overlap, phoneOf, type PairData } from "@/lib/pair";
+import { ENOUGH, lastOf, offerOf, overlap, phoneOf, type PairData } from "@/lib/pair";
 import { named } from "@/lib/agency";
 import { useDone } from "@/lib/done";
 import { papersDone } from "@/lib/papers";
@@ -168,10 +168,10 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
   const priced = (g: ReturnType<typeof gap>) => toldKrw(r, g.rows.filter((x) => x.said?.priced).map((x) => x.id));
   const told = ask && week ? { krw: priced(gap(ask, "")), who: `AI ${aiList(ask).length}곳`, week: `${week} 주까지` } : null;
   const mineKrw = ask && mine ? priced(gap(ask, MINE, mine)) : null;
-  // 일본어 답에서 알게 된 돈. 월세는 추천한 회사의 집으로 계산했을 때만 넣는다
+  // 일본어 답으로 채운 돈. 통신비는 답에 적힌 요금이고, 월세는 추천한 회사의 집으로 계산했을 때만 넣는다
   const byOffer = !!r.offer || (homes.length > 0 && homes.every((h) => offer?.by.includes(h.by)));
   const jaKrw = pairs && phone ? toldKrw(r, byOffer ? ["rent", "movein", "util", "phone"] : ["phone"]) : null;
-  const names = useMemo(() => (pairs ? overlap(pairs) : { ko: 0, ja: 0, both: [] }), [pairs]);
+  const langs = useMemo(() => (pairs ? { names: overlap(pairs), weeks: { ko: lastOf(pairs, "ko"), ja: lastOf(pairs, "ja") } } : null), [pairs]);
   const from = money === "ja" && jaKrw !== null ? "ja" : money === "mine" ? (mineKrw === null ? "ai" : "mine") : typeof money !== "number" ? "ai" : "me";
   const wallet = from === "ja" ? jaKrw! : from === "mine" ? mineKrw! : typeof money === "number" ? money : told?.krw ?? 0;
   const towns = useMemo(() => [13, 27, 40].map((p) => ({ pref: p, ko: prefs[p - 1].ko.replace(/[도부현]$/, ""), r: calculate({ pref: p, housing: inp.housing, rent: null, agency: inp.agency, basis: inp.basis, offer: offers.get(p), phone }, fx.rate) })), [inp.housing, inp.agency, inp.basis, offers, phone, fx.rate]);
@@ -290,7 +290,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
           </div>
           <Days r={r} wallet={wallet} from={from} ai={told} mine={mineKrw} leave={leave} place={pref.ko} pref={inp.pref} fx={fx.rate} cities={cities} wage={r.wage.yen * fx.rate}
             pulled={pulled} onPulled={() => setPulled(true)} since={since && since.key === `${money}|${inp.pref}|${inp.housing}|${homes.map((h) => h.id)}` ? since : null} tapes={tapes} taped={taped} onTape={tape}
-            ja={pairs && jaKrw !== null ? { krw: jaKrw, on: asked, open: slipOpen, names, slip: <JaSlip data={pairs} offer={offer} r={r} place={pref.ko} krw={jaKrw} koKrw={told?.krw ?? 0} onHomes={() => jump("home", "homes")} /> } : null}
+            ja={pairs && langs && jaKrw !== null ? { krw: jaKrw, on: asked, open: slipOpen, ...langs, slip: <JaSlip data={pairs} offer={offer} r={r} place={pref.ko} krw={jaKrw} onHomes={() => jump("home", "homes")} /> } : null}
             onAsk={() => { setAsked(true); setSlipOpen(true); setMoney("ja"); setCopied(""); setTaped([]); }} onPeel={() => taped.at(-1)?.before()}
             onHomes={() => { setLong(true); jump("home", "homes"); }}
             onWallet={(v) => { setMoney(v); if (v === "ai") setAsked(false); setCopied(""); setTaped([]); }} onMine={askMine} onCity={go} onWork={() => jump("work", "jobs")} />
@@ -314,6 +314,7 @@ export default function Calculator({ initial, fx, startPlace, ask, askMessage, p
               <ul>{r.before.map((l) => <Row key={l.label} l={l} />)}</ul>
             </details>
           </section>
+          <p className="under basis">생활비는 2023년 유학생 조사, {r.city && `건강보험은 ${r.city.nhiCity}, `}보험료는 30세 기준이에요.</p>
           <AiBill data={ask} list={list} r={r} onAi={(name) => { setAi(name); setGapOpen(true); requestAnimationFrame(() => document.getElementById("slip")?.scrollIntoView()); }} onMine={askMine} onAgents={goAgents} />
           <NextSteps steps={steps} wage={r.wage.yen} onGo={jump} />
           {r.roomMissing && <p className="under">{pref.ko} 원룸은 월세 자료가 없어 쉐어하우스만 계산했어요. 월세를 직접 정하면 원룸도 계산해 드려요.</p>}

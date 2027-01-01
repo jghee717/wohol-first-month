@@ -136,7 +136,7 @@ function calcOne(inp: Inputs, housing: HomeType, fx: number) {
   ];
   const before: Line[] = [
     { label: inp.agency ? "유학원 비자 대행" : "비자 신청비 (지정 기관)", krw: inp.agency ? AGENCY_FEE_KRW : DIRECT_FEE_KRW, sources: inp.agency ? ["agency"] : ["jec", "oneq"], note: inp.agency ? "신청비가 들어 있어요" : "지정 기관 두 곳의 접수비예요. 곳마다 다를 수 있어요", cost: "fee" },
-    { label: "보험 1년", krw: { lo: INSURANCE_YEAR_KRW, hi: INSURANCE_180D_KRW * 2 }, sources: ["insurance"], note: "30세 예시", cost: "insure" },
+    { label: "보험 1년", krw: { lo: INSURANCE_YEAR_KRW, hi: INSURANCE_180D_KRW * 2 }, sources: ["insurance"], note: "30세 예시. 낮은 값은 1년 상품, 높은 값은 180일 상품을 두 배로 한 금액이에요", cost: "insure" },
   ];
   const monthlyKrw = sum(monthly);
   const monthlyJpy = mul(monthlyKrw, 1 / fx);

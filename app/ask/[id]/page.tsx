@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { id } = await params, pair = pairAt(id);
   if (pair) {
     const { data } = await getPairs();
-    const title = (data && pairFinding(data, pair.id)) ?? `일본 ${pair.short} 추천`, n = data ? overlap(data, [pair.id]) : null;
-    const description = `GenRank가 “${pair.ko}”를 한국어와 일본어로 AI에게 물은 답을 나란히 견줬어요. ${n ? `한국어로는 ${n.ko}곳, 일본어로는 ${n.ja}곳이 나왔고 겹치는 곳은 ${n.both.length}곳이에요. ` : ""}일본 워홀에서 쓸 ${pair.short} 정보와 일본어 질문 문장도 있어요.`;
+    const title = (data && pairFinding(data, pair.id)) ?? `일본 ${pair.short} 추천`, all = data ? overlap(data) : null, n = all?.ais.length ? all.rows.find((x) => x.id === pair.id)! : null;
+    const description = `GenRank가 “${pair.ko}”를 한국어와 일본어로 AI에게 물은 답을 나란히 견줬어요. ${n ? `두 언어에 모두 답한 AI ${all!.ais.length}곳에서 이름이 ${n.ko}개와 ${n.ja}개 나왔고 겹치는 것은 ${n.both.length}개예요. ` : ""}일본 워홀에서 쓸 ${pair.short} 정보와 일본어 질문 문장도 있어요.`;
     return { title, description, alternates: { canonical: `/ask/${id}` }, openGraph: { title, description, url: `/ask/${id}` } };
   }
   const q = question(id);

@@ -549,11 +549,41 @@ test("알뜰폰 답에서 회사, 용량, 요금을 짝짓는다", () => {
   assert.deepEqual(f("月5,000円以上の節約になります"), []);
   assert.deepEqual(f("ahamo\n  References\n  [格安SIM比較](https://a.b) 40GBまで3,135円"), []);
 });
+test("다른 회사의 요금이나 월 요금이 아닌 금액을 앞 회사의 것으로 읽지 않는다", () => {
+  const f = (t: string) => readFees(t).map((x) => `${x.brand} ${x.gb} ${x.yen}`);
+  // 요금을 알아 두지 않은 회사가 뒤에 나오면 그 금액은 버린다. 한 줄, 다음 제목, 빈 줄, 표
+  assert.deepEqual(f("LINEMOは3GB 990円、イオンモバイルは3GB 1,078円"), ["LINEMO 3 990"]);
+  assert.deepEqual(f("### LINEMO\n- 3GB 990円\n\n### HISモバイル\n- 3GB 770円"), ["LINEMO 3 990"]);
+  assert.deepEqual(f("**NUROモバイル**\n\n3GB 792円\n\n**ahamo**\n\n40GB 3,135円"), ["ahamo 40 3135"]);
+  assert.deepEqual(f("| LINEMO | 3GB | 990円 |\n| b-mobile | 1GB | 1,089円 |\n| 楽天モバイル | 3GB | 1,078円 |"), ["LINEMO 3 990", "楽天モバイル 3 1078"]);
+  // 한 줄에 아는 회사 둘과 요금 여럿
+  assert.deepEqual(f("LINEMO（3GB 990円・10GB 2,090円）と日本通信SIM（1GB 290円・20GB 1,390円）"), ["LINEMO 3 990", "LINEMO 10 2090", "日本通信SIM 1 290", "日本通信SIM 20 1390"]);
+  // 수수료, 아끼는 돈, 다른 통신사의 평균은 월 요금이 아니다
+  assert.deepEqual(f("日本通信SIMは20GBで月1,390円、初期手数料は3,300円"), ["日本通信SIM 20 1390"]);
+  assert.deepEqual(f("LINEMOに変えると毎月5,000円の節約。ahamoなら月4,000円以上安くなる"), []);
+  assert.deepEqual(f("大手の平均8,000円に対し、LINEMOは3GB 990円"), ["LINEMO 3 990"]);
+});
+test("한국어 답에서 한 서비스가 두 이름으로 나오면 하나로 센다", () => {
+  const d: PairData = { answers: [{ q: "sim", lang: "ko", week: "2026-12-27", model: "가", name: "가", names: ["A모바일", "에이모바일", "KB국민은행", "KB 리브모바일", "mv\u200b\u200bnoplan.com"], slugs: {} }, { q: "job", lang: "ko", week: "2026-12-27", model: "가", name: "가", names: ["당근", "당근알바", "동네알바"], slugs: {} }] };
+  assert.deepEqual(namesIn(d, "sim", "ko").map((x) => [x.name, x.count]), [["에이모바일", 1], ["KB 리브모바일", 1], ["mvnoplan.com", 1]]);
+  assert.deepEqual(namesIn(d, "job", "ko").map((x) => x.name), ["당근알바", "동네알바"]);
+});
+test("두 언어의 이름 수는 두 언어에 모두 답한 AI끼리 센다", () => {
+  const o = overlap(PD);
+  assert.ok(o.ais.length >= 3 && !o.ais.some((n) => /네이버|야후|AI 모드/.test(n)), o.ais.join());
+  assert.ok(o.ko <= o.rows.reduce((s, x) => s + x.ko, 0) && o.ja <= o.rows.reduce((s, x) => s + x.ja, 0));
+  for (const p of PAIRS) for (const lang of ["ko", "ja"] as const) for (const n of o.ais) assert.ok(answersIn(PD, p.id, lang).some((a) => a.name === n), `${p.id} ${lang} ${n}`);
+  // 한 언어에만 있는 AI가 말한 이름은 더해도 수가 그대로다
+  const more: PairData = { answers: [...PD.answers, { q: "sim", lang: "ko", week: "2026-12-27", model: "새", name: "새 AI", names: ["새 알뜰폰"], slugs: {} }] };
+  assert.deepEqual(overlap(more), o);
+  assert.deepEqual(overlap({ answers: PD.answers.filter((a) => a.lang === "ko") }).ais, []);
+});
 test("같은 회사의 한국어와 일본어 표기를 하나로 센다", () => {
   const a = (lang: "ko" | "ja", names: string[]): PairData["answers"][number] => ({ q: "house", lang, week: "2026-12-27", model: names.join(), name: "가", names, slugs: { [names[0]]: "주소" } });
   const d: PairData = { answers: [a("ko", ["보더리스 하우스", "에피소드"]), a("ja", ["ボーダレスハウス", "オークハウス"]), a("ja", ["オークハウス", "Oakhouse"])] };
   assert.deepEqual(namesIn(d, "house", "ja").map((x) => [x.ko, x.count]), [["오크하우스", 2], ["보더리스 하우스", 1]]);
-  assert.deepEqual(overlap(d), { ko: 2, ja: 2, both: ["보더리스 하우스"] });
+  // 운영 회사의 이름으로 나와도 같은 곳이다
+  assert.deepEqual(namesIn({ answers: [a("ja", ["ボーダレスジャパン", "ボーダレスハウス"])] }, "house", "ja").map((x) => x.count), [1]);
   assert.equal(namesIn(d, "house", "ja")[0].url, "https://www.genrank.com/ja-jp/e/%EC%A3%BC%EC%86%8C");
   assert.deepEqual([pairUrl("sim", "ko"), pairUrl("sim", "ja")], ["https://www.genrank.com/ko-kr/q/telecom-best-general-4", "https://www.genrank.com/ja-jp/q/telecom-best-general-4-ja"]);
 });

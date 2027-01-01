@@ -30,7 +30,7 @@ export const getAsk = cache(async (): Promise<Ask> => {
   }
 });
 
-/** 한국어와 일본어로 똑같이 묻는 질문 세 쌍. 한국어는 매주, 일본어는 매달 재서 새로 잰 언어만 다시 받는다 */
+/** 한국어와 일본어로 짝지어 묻는 질문 세 쌍. 한국어는 매주, 일본어는 매달 재서 새로 잰 언어만 다시 받는다 */
 export const getPairs = cache(async (): Promise<{ data: PairData | null; message: string | null }> => {
   const base = savedPairs as unknown as PairData;
   const key = process.env.GENRANK_API_KEY;

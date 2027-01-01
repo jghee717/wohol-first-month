@@ -67,7 +67,7 @@ export function merge(old: AskData, fresh: AskData): AskData {
 }
 export const lastWeek = (d: AskData) => d.answers.reduce((w, a) => (a.week > w ? a.week : w), "");
 
-/** 한국어와 일본어로 똑같이 묻는 질문 세 쌍의 답. 답에 나온 이름과 요금만 남긴다 */
+/** 한국어와 일본어로 짝지어 묻는 질문 세 쌍의 답. 답에 나온 이름과 요금만 남긴다 */
 export function toPairAnswers(res: Results, lang: Lang): PairAnswer[] {
   const p = PAIRS.find((x) => slugOf(x, lang) === res.question.slug);
   if (!p) return [];

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import homeData from "@/data/homes.json";
 import prefs from "@/data/prefs.json";
-import { answersIn, ENOUGH, feesIn, gbKo, known, namesIn, offerOf, overlap, pairFinding, PAIRS, plansIn, type Lang, type PairData, type PairId } from "@/lib/pair";
+import { answersIn, ENOUGH, feesIn, gbKo, known, namesIn, offerOf, pairFinding, PAIRS, plansIn, type Lang, type PairData, type PairId } from "@/lib/pair";
 import { yen } from "@/lib/format";
 import type { Home } from "@/lib/types";
 import CopyButton from "./CopyButton";
@@ -10,11 +10,12 @@ import { Brand, PairSource } from "./GenRankSource";
 const TAB = { home: "집 구하기", study: "교육", work: "일자리", agency: "유학원", todo: "할 일" } as const;
 const NEXT = { house: ["/#home", "이 회사들의 집을 월세와 위치로 보기"], sim: ["/#todo", "도착 후 휴대폰 개통 순서 보기"], job: ["/#work", "가까운 아르바이트 공고 보기"] } as const;
 
-/** 한국어와 일본어로 똑같이 물은 질문 하나를 나란히 견준다 */
+/** 한국어와 일본어로 짝지어 물은 질문 하나를 나란히 견준다 */
 export default function PairPage({ data, message, id }: { data: PairData | null; message: string | null; id: PairId }) {
   const q = PAIRS.find((x) => x.id === id)!;
   const side = (lang: Lang) => ({ all: data ? answersIn(data, id, lang) : [], names: data ? namesIn(data, id, lang) : [] });
-  const ko = side("ko"), ja = side("ja"), both = data ? overlap(data, [id]).both : [];
+  const ko = side("ko"), ja = side("ja"), both = ja.names.filter((n) => ko.names.some((k) => k.name === n.name)).map((n) => n.ko ?? n.name);
+  const only = (a: typeof ko, b: typeof ko) => a.all.filter((x) => !b.all.some((y) => y.name === x.name)).map((x) => x.name).join(", ");
   const plans = data && id === "sim" ? plansIn(data) : null;
   const fees = plans ? feesIn(data!).filter((f) => f.count > 1) : [];
   const rents = data && id === "house" ? prefs.map((p, i) => ({ ko: p.ko, o: offerOf(data, homeData as unknown as Home[], i + 1) })).filter((x) => x.o).sort((a, b) => b.o!.n - a.o!.n) : [];
@@ -31,11 +32,11 @@ export default function PairPage({ data, message, id }: { data: PairData | null;
     <main>
       <div className="intro">
         <h1>{(data && pairFinding(data, id)) ?? `일본 ${q.short} 추천`}</h1>
-        <p>GenRank가 같은 질문을 한국어와 일본어로 AI에게 물은 답이에요. {both.length ? `두 언어의 답에 같이 나온 이름은 ${both.join(", ")}뿐이에요.` : "두 언어의 답에 같이 나온 이름은 한 곳도 없어요."}</p>
+        <p>GenRank가 뜻이 비슷한 질문을 한국어와 일본어로 AI에게 물은 답이에요. 한국어 질문에는 일본이라는 말이 없어서 주로 한국 회사가 나와요. {both.length ? `두 언어의 답에 같이 나온 이름은 ${both.join(", ")}뿐이에요.` : "두 언어의 답에 같이 나온 이름은 한 곳도 없어요."}</p>
       </div>
       {ja.all.length ? (
         <section className="block">
-          <h2>같은 질문, 다른 답</h2>
+          <h2>비슷한 질문, 다른 답</h2>
           <div className="langs">{column("ko", ko)}{column("ja", ja)}</div>
           {plans && <>
             <h3 className="sub">일본어 답에 나온 한 달 요금</h3>
@@ -57,7 +58,8 @@ export default function PairPage({ data, message, id }: { data: PairData | null;
             <li>이름은 GenRank가 답에서 뽑은 것이고, 같은 회사의 다른 표기는 하나로 셌어요.</li>
             <li>AI 두 곳 이상이 말한 것부터 여섯 곳까지 보여 드려요.</li>
             <li>많이 말한 순서이고 품질 순위가 아니에요.</li>
-            <li>한국어 답은 매주, 일본어 답은 매달 재요. 두 답을 잰 날이 달라요.</li>
+            <li>한국어 답은 매주, 일본어 답은 매달 재서 잰 날이 달라요.</li>
+            {(only(ko, ja) || only(ja, ko)) && <li>답한 AI도 조금 달라요.{only(ko, ja) && ` 한국어에만 있는 AI: ${only(ko, ja)}.`}{only(ja, ko) && ` 일본어에만 있는 AI: ${only(ja, ko)}.`}</li>}
           </ul></details>
         </section>
       ) : <p className="empty paper">{message ?? "이 질문의 일본어 답이 아직 없어요."} <PairSource q={id} /></p>}

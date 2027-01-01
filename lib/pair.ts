@@ -1,4 +1,4 @@
-// GenRank가 한국어와 일본어로 똑같이 묻는 질문 세 쌍. 일본어 답에 나온 회사와 요금으로 월세와 통신비를 계산한다.
+// GenRank가 한국어와 일본어로 짝지어 묻는, 뜻이 비슷한 질문 세 쌍. 일본어 답에 나온 회사와 요금으로 월세와 통신비를 계산한다.
 import type { Range } from "@/data/costs";
 import type { Tab } from "./ask";
 import type { Home } from "./types";
@@ -25,7 +25,7 @@ export type PairData = { answers: PairAnswer[] };
 type Known = { ko: string; ja: string; re: RegExp; url: string; by?: string };
 export const KNOWN: Known[] = [
   { ko: "오크하우스", ja: "オークハウス", re: /^(オークハウス|oak\s?house|오크\s?하우스)/i, url: "https://www.oakhouse.jp/", by: "오크하우스" },
-  { ko: "보더리스 하우스", ja: "ボーダレスハウス", re: /^(ボーダレス\s?ハウス|borderless\s?house|보더리스\s?하우스)/i, url: "https://www.borderless-house.jp/", by: "보더리스 하우스" },
+  { ko: "보더리스 하우스", ja: "ボーダレスハウス", re: /^(ボーダレス\s?(?:ハウス|ジャパン)|borderless\s?house|보더리스\s?하우스)/i, url: "https://www.borderless-house.jp/", by: "보더리스 하우스" },
   { ko: "크로스하우스", ja: "XROSS HOUSE", re: /^(xross\s?house|クロスハウス|크로스\s?하우스)/i, url: "https://x-house.co.jp/" },
   { ko: "히쓰지 부동산", ja: "ひつじ不動産", re: /^(ひつじ不動産|히[쓰츠]지\s?부동산)/, url: "https://www.hituji.jp/" },
   { ko: "라이네모", ja: "LINEMO", re: /^(linemo|ラインモ|라이[네느]모)/i, url: "https://www.linemo.jp/" },
@@ -45,8 +45,14 @@ export const KNOWN: Known[] = [
   { ko: "인디드", ja: "Indeed", re: /^(indeed|인디드)/i, url: "https://jp.indeed.com/" },
 ];
 export const known = (name: string) => KNOWN.find((k) => k.re.test(name));
-const sameName = (n: string) => known(n)?.ja ?? n;
+/** 한국어 답에서 한 서비스가 두 이름으로 나온 것. 앞 이름으로 합친다 */
+const SAME: [string, RegExp][] = [["에이모바일", /^(A모바일|에이모바일)$/i], ["KB 리브모바일", /^(KB\s?국민은행|(KB\s?)?리브\s?모바일|리브엠)$/i], ["당근알바", /^당근(마켓|\s?알바)?$/]];
+const sameName = (raw: string) => { const n = raw.replace(/[\u200b-\u200f\u2060\ufeff]/g, "").trim(); return known(n)?.ja ?? SAME.find(([, re]) => re.test(n))?.[0] ?? n; };
 
+/** 요금을 알아 둔 회사가 아닌 알뜰폰. 이 이름 뒤의 금액을 앞 회사의 요금으로 읽지 않으려고 찾는다 */
+const OTHER = /[A-Za-zァ-ヶー一-龠]+\s?(?:モバイル|mobile)|LIBMO|J:?COM|BIGLOBE|LinksMate|b-mobile/gi;
+/** 월 요금이 아닌 금액: 금액 앞의 말과 뒤의 말 */
+const NOT_FEE = /(?:手数料|節約|割引|キャッシュバック|平均|大手|違約金|端末)[^、。,/／]*$/, NOT_FEE_AFTER = /^\s?(?:以上|ほど|程度|分)?\s?(?:の|も)?\s?(?:節約|割引|安|お得|引き|還元|キャッシュバック|相当|の?手数料)/;
 /** 요금표에서 회사 이름, 용량, 금액을 짝짓는다. 금액 앞에서 가장 가까운 회사와 용량을 쓰고, 회사가 없는 줄은 바로 위 제목의 회사로 본다 */
 export function readFees(text: string): Fee[] {
   // 답 끝에 붙은 검색 결과 목록과 링크는 AI가 한 말이 아니라서 뺀다
@@ -55,14 +61,17 @@ export function readFees(text: string): Fee[] {
   const out = new Map<string, Fee>();
   let above: string | null = null;
   for (const line of flat.split("\n")) {
-    const at = names.flatMap((n) => [...line.matchAll(n.re)].map((m) => ({ ja: n.ja, i: m.index }))).sort((a, b) => a.i - b.i);
+    const ours = names.flatMap((n) => [...line.matchAll(n.re)].map((m) => ({ ja: n.ja as string | null, i: m.index, end: m.index + m[0].length })));
+    const rest = [...line.matchAll(OTHER)].map((m) => ({ ja: null, i: m.index, end: m.index + m[0].length })).filter((x) => !ours.some((o) => o.i < x.end && x.i < o.end));
+    const at = [...ours, ...rest].sort((a, b) => a.i - b.i);
     let from = 0;
     for (const m of line.matchAll(/(\d{1,2},\d{3}|\d{3,4})\s?円/g)) {
-      const yen = Number(m[1].replace(",", "")), brand = at.filter((x) => x.i < m.index).at(-1)?.ja ?? above;
+      const yen = Number(m[1].replace(",", "")), last = at.filter((x) => x.i < m.index).at(-1), brand = last ? last.ja : above;
       const size = (s: string) => [...s.matchAll(/(\d+)\s?GB|無制限|使い放題/gi)];
       const near = size(line.slice(from, m.index)).at(-1) ?? size(line.slice(m.index, m.index + 24))[0];
+      const not = NOT_FEE.test(line.slice(from, m.index)) || NOT_FEE_AFTER.test(line.slice(m.index + m[0].length));
       from = m.index + m[0].length;
-      if (!brand || yen < 200) continue;
+      if (!brand || yen < 200 || not) continue;
       const gb = near ? (near[1] ? Number(near[1]) : 0) : null, id = `${brand}|${yen}`;
       if (!out.has(id) || out.get(id)!.gb === null) out.set(id, { brand, gb, yen });
     }
@@ -89,10 +98,20 @@ export function namesIn(d: PairData, q: PairId, lang: Lang): Named[] {
   }
   return [...seen.values()].sort((a, b) => b.count - a.count || a.at - b.at);
 }
-/** 같은 질문을 두 언어로 했을 때 나온 이름 수와 겹친 이름 */
-export function overlap(d: PairData, ids: readonly PairId[] = PAIRS.map((p) => p.id)) {
-  const ko = new Set(ids.flatMap((q) => namesIn(d, q, "ko").map((x) => x.name))), ja = new Set(ids.flatMap((q) => namesIn(d, q, "ja").map((x) => x.name)));
-  return { ko: ko.size, ja: ja.size, both: [...ja].filter((n) => ko.has(n)).map((n) => known(n)?.ko ?? n) };
+/** 세 질문을 두 언어로 모두 답한 AI. 네이버나 야후 재팬처럼 한 언어에만 있는 AI를 빼야 같은 조건으로 견줄 수 있다 */
+export function sharedAis(d: PairData): string[] {
+  const sides = PAIRS.flatMap((p) => (["ko", "ja"] as const).map((l) => new Set(answersIn(d, p.id, l).map((a) => a.name))));
+  return [...sides[0]].filter((n) => sides.every((s) => s.has(n)));
+}
+export type Overlap = { ko: number; ja: number; both: string[]; ais: string[]; rows: { id: PairId; ko: number; ja: number; both: string[] }[] };
+/** 두 언어에 모두 답한 AI끼리, 나온 이름 수와 겹친 이름을 센다. 질문별로 센 것은 rows에 있다 */
+export function overlap(d: PairData): Overlap {
+  const ais = sharedAis(d), same: PairData = { answers: d.answers.filter((a) => ais.includes(a.name)) };
+  const count = (ids: readonly PairId[]) => {
+    const of = (l: Lang) => new Set(ids.flatMap((q) => namesIn(same, q, l).map((x) => x.name))), ko = of("ko"), ja = of("ja");
+    return { ko: ko.size, ja: ja.size, both: [...ja].filter((n) => ko.has(n)).map((n) => known(n)?.ko ?? n) };
+  };
+  return { ...count(PAIRS.map((p) => p.id)), ais, rows: PAIRS.map((p) => ({ id: p.id, ...count([p.id]) })) };
 }
 
 /** 답의 절반 넘게 나온 회사마다 가장 많이 말한 요금 하나. 싼 순서 */
