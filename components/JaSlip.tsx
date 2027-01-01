@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useState } from "react";
-import { readAloud } from "@/lib/mic";
+import { Fragment } from "react";
 import { answersIn, ENOUGH, gbKo, namesIn, pairOf, plansIn, type Offer, type Overlap, type PairData } from "@/lib/pair";
 import { dayKo } from "@/lib/calendar";
 import { toldKrw } from "@/lib/days";
@@ -15,29 +14,17 @@ import { PairSource } from "./GenRankSource";
 const HOUSE = pairOf("house")!;
 /** 줄이 바뀌어도 낱말이 끊기지 않는 자리 */
 const CUT = HOUSE.ja.replace(/おすすめの|シェアハウス/g, "$&|").split("|");
-/** 소리 내어 읽을 문장. 한국어와 일본어 가운데 아무거나 읽으면 되고, 종이가 나온 만큼 붉은색이 찬다 */
-export const Phrase = () => (
-  <div className="phrase">
-    <p className="say-ja say-kr"><span>{HOUSE.mean}</span></p>
-    <p className="say-or"><span>또는 일본어로</span></p>
-    <p className="say-ja" lang="ja"><span>{CUT.map((x) => <Fragment key={x}>{x}<wbr /></Fragment>)}</span></p>
-    <p className="say-ko">{HOUSE.say}</p>
-  </div>
-);
-
-/** 찢어진 자리에서 일본어로 다시 묻자고 권한다 */
-export function AskJa({ names: n, weeks, onSpeak, onSkip }: { names: Overlap; /** 두 언어를 잰 주 */ weeks: { ko: string; ja: string }; onSpeak: () => void; onSkip: () => void }) {
-  const [mute, setMute] = useState(false);
+/** 찢어진 자리에서, 같은 것을 일본어로 물은 답을 이어 보자고 권한다 */
+export function AskJa({ names: n, weeks, onNext }: { names: Overlap; /** 두 언어를 잰 주 */ weeks: { ko: string; ja: string }; onNext: () => void }) {
   return (
     <div className="ask-ja">
-      <p className="say-why">일본에서 살 집과 통신비는 일본어로 물은 답에 나와요. 한국어나 일본어로 읽으면 그 답으로 영수증이 이어져요.</p>
-      <Phrase />
-      <button type="button" className="main say-go" onClick={onSpeak}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21" /></svg>소리 내어 읽기</button>
-      <div className="say-alt">
-        <button type="button" onClick={() => setMute(!readAloud(HOUSE.ja))}>발음 듣기</button>
-        <button type="button" onClick={onSkip}>말하지 않고 보기</button>
+      <p className="say-why">일본에서 살 집과 통신비는 일본어로 물은 답에 나와요. 그 답을 이어 붙여 보세요.</p>
+      <div className="phrase">
+        <p className="say-ja" lang="ja"><span>{CUT.map((x) => <Fragment key={x}>{x}<wbr /></Fragment>)}</span></p>
+        <p className="say-ko">{HOUSE.mean}</p>
       </div>
-      <p className="say-how" role="status">{mute ? "이 기기에는 일본어 목소리가 없어요. 위의 한글 발음을 보고 읽어 보세요." : "소리 크기만 재서 미리 받아 둔 답을 보여 드려요. 녹음하거나 보내지 않아요."}</p>
+      <button type="button" className="main say-go" onClick={onNext}>일본어 답 이어 붙이기</button>
+      <p className="say-how">GenRank가 {dayKo(weeks.ja)} 주에 AI에게 물어 둔 답이에요.</p>
       <details className="how">
         <summary>왜 일본어로 물어보나요?</summary>
         <p>AI에게 쉐어하우스, 알뜰폰, 알바 앱을 한국어로 물으면 주로 한국 회사가, 일본어로 물으면 일본 회사가 나와요.{n.ais.length > 0 && <> 이름 {n.ko}개와 {n.ja}개 가운데 겹치는 것은 <b>{n.both.length}개</b>예요.</>}</p>

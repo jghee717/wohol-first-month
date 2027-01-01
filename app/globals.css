@@ -322,16 +322,12 @@ dl.pair { display:flex; justify-content:space-between; gap:14px; padding-bottom:
 .lead .src { white-space:nowrap; }
 @media (min-width:860px) { .stubs { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (prefers-reduced-motion:reduce) { .pull.hint span,.on-tape,.scrap { animation:none; } .scrap { display:none; } }
-/* 찢어진 자리에서 일본어로 다시 묻기. 읽은 만큼 문장이 붉게 찬다 */
-.ask-ja { display:grid; gap:12px; margin-top:14px; } .ask-ja .say-why { max-width:21em; margin-inline:auto; font-size:16px; line-height:1.55; } .say-why b { font-weight:600; color:#a3140f; }
+/* 찢어진 자리에서 일본어 답 이어 붙이기 */
+.ask-ja { display:grid; gap:12px; margin-top:14px; } .ask-ja .say-why { max-width:21em; margin-inline:auto; font-size:16px; line-height:1.55; }
 .phrase { padding:18px 14px 16px; background:var(--paper); text-align:center; }
-.say-ja { font:600 21px/1.4 var(--jp),var(--f); word-break:keep-all; overflow-wrap:normal; } .rip .say-ja span { font-size:inherit; color:var(--ink); } .say-ja.say-kr { font:600 21px/1.4 var(--f); } .say-or { display:flex; align-items:center; gap:10px; margin:9px 0 7px; font-size:14px; color:var(--sub); } .say-or::before,.say-or::after { content:""; flex:1; border-top:1px solid var(--line); } .rip .say-or span { font-size:inherit; } .say-ko { margin-top:4px; font-size:15px; color:var(--sub); }
-.ask-ja .say-go { display:flex; align-items:center; justify-content:center; gap:10px; min-height:56px; margin:0; background:var(--red); font:400 21px/1.2 var(--d); } .say-go svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
-.say-alt { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .say-alt button { min-height:48px; padding:0 8px; border:0; border-radius:4px; background:var(--paper); font-size:15px; font-weight:600; }
+.say-ja { font:600 24px/1.4 var(--jp),var(--f); word-break:keep-all; overflow-wrap:normal; } .rip .say-ja span { font-size:inherit; color:var(--ink); } .say-ko { margin-top:6px; font-size:16px; color:var(--sub); }
+.ask-ja .say-go { min-height:56px; margin:0; background:var(--red); font:400 21px/1.2 var(--d); }
 .say-how { font-size:14px; line-height:1.5; color:#5c4f4d; }
-.say { display:grid; justify-items:center; gap:10px; padding:0 20px 4px; text-align:center; } .say .phrase { width:calc(100% + 40px); padding:24px 20px 22px; clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 8px),85% 100%,80% calc(100% - 8px),75% 100%,70% calc(100% - 8px),65% 100%,60% calc(100% - 8px),55% 100%,50% calc(100% - 8px),45% 100%,40% calc(100% - 8px),35% 100%,30% calc(100% - 8px),25% 100%,20% calc(100% - 8px),15% 100%,10% calc(100% - 8px),5% 100%,0 calc(100% - 8px)); }
- .say .say-ja span { background:linear-gradient(90deg,var(--red) calc(var(--p,0)*100%),#b9b2b0 0); background-clip:text; -webkit-background-clip:text; color:transparent; }
-.say .main { margin:0; } .say-level { width:calc(28px + var(--v,0)*200px); height:6px; border-radius:3px; background:var(--red); }
 /* 일본어 답으로 이어서 인쇄된 자리 */
 .ja-slip { margin-inline:-20px; } .ja-slip summary { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:48px; padding:6px 20px; background:#f3cdc8; font-size:16px; font-weight:600; cursor:pointer; list-style:none; } .ja-slip summary::-webkit-details-marker { display:none; } .ja-slip summary b { font:400 21px/1.2 var(--d); color:#a3140f; }
 .ja-slip details>div { padding:4px 20px 18px; } .ja-slip section { padding:14px 0 12px; border-bottom:2px dashed var(--ink); } .ja-slip h4 { margin:0 0 6px; font-size:16px; font-weight:600; } .ja-slip h4 span { display:block; font:600 17px/1.45 var(--jp),var(--f); color:var(--red); }

@@ -4,10 +4,9 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { COSTS, type Result } from "@/lib/calc";
 import { addDays, dayKo } from "@/lib/calendar";
 import { MONTH, slipOf, spentBy, tearDay, tearKo } from "@/lib/days";
-import { openMic, type Mic } from "@/lib/mic";
 import type { Overlap } from "@/lib/pair";
 import { gainKo, moneyTo, type Tape } from "@/lib/tape";
-import { AskJa, Phrase } from "./JaSlip";
+import { AskJa } from "./JaSlip";
 import ShareButton from "./ShareButton";
 
 const MAN = 10_000, STEP = 10 * MAN;
@@ -23,8 +22,6 @@ export const tearLine = (d: number | null) => (d === null ? "1년이 지나도 �
 /** 손을 떼지 않아도 되는 가장 짧은 길이, 찢어진 틈이 벌어지기 시작하는 길이 */
 const SHORT = 64, SLACK = 26;
 const EDGE = 110;
-/** 이만큼(ms) 말하고 이만큼 조용하면 다 읽은 것으로 보고 나머지를 저절로 뽑는다 */
-const READ = 700, REST = 1_200;
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export type Told = { krw: number; who: string; week: string };
@@ -52,14 +49,11 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
   const dragged = useRef(false);
   /** 찢긴 아래쪽 종이가 떨어지는 모습은 뽑은 직후에만 보여 준다 */
   const [scrap, setScrap] = useState(false);
-  /** 마이크: 허용을 기다리는 중, 듣는 중, 쓸 수 없음 */
-  const [voice, setVoice] = useState<"" | "wait" | "on" | "no">("");
-  const [hush, setHush] = useState(false);
   /** 일본어 답이 인쇄되는 동안 채워지는 돈 */
   const [known, setKnown] = useState<number | null>(null);
-  const mic = useRef<Mic | null>(null), turn = useRef(0), tail = useRef<HTMLDivElement>(null);
+  const tail = useRef<HTMLDivElement>(null);
   const live = useRef<{ rows: { day: number }[]; day: number | null; wallet: number }>({ rows: [], day: 0, wallet: 0 });
-  useEffect(() => () => { cancelAnimationFrame(raf.current); clearTimeout(wait.current); turn.current++; mic.current?.stop(); }, []);
+  useEffect(() => () => { cancelAnimationFrame(raf.current); clearTimeout(wait.current); }, []);
   const rows = r.noRent ? [] : slipOf(r, wallet), day = r.noRent ? null : tearDay(r, wallet);
   // 뽑는 동안 돈이나 집이 바뀌어도 새 값으로 센다
   useEffect(() => { live.current = { rows, day, wallet }; });
@@ -96,42 +90,18 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
     const stop = Math.max(ripTop() + SLACK, SHORT), h = Math.min(Math.max(to, 0), stop);
     len.current = h;
     paper().style.height = `${h}px`;
-    tail.current?.style.setProperty("--p", String(h / stop));
     const slip = paper().querySelector<HTMLElement>(".ja-slip")?.offsetHeight ?? 0;
     setKnown(h < slip ? Math.round((live.current.wallet * h) / slip / MAN) * MAN : null);
     const d = dayAt(h, stop);
     if (d !== seen.current) { seen.current = d; setAt(d); navigator.vibrate?.(5); }
     // 종이 끝이 아래 메뉴에 가려지지 않게 화면을 따라 올린다
-    const low = paper().getBoundingClientRect().bottom + (mic.current ? tail.current!.offsetHeight + 8 : 84) - (innerHeight - (innerWidth < 860 ? 72 : 0));
+    const low = paper().getBoundingClientRect().bottom + 84 - (innerHeight - (innerWidth < 860 ? 72 : 0));
     if (!hold.current && low > 0) scrollBy({ top: low, behavior: "instant" });
     if (h >= stop) finish();
     return h >= stop;
   }
-  function hang() { turn.current++; mic.current?.stop(); mic.current = null; setVoice(""); setHush(false); }
-  /** 한국어든 일본어든 말하는 동안 영수증이 이어서 나오고, 다 읽고 나면 나머지가 저절로 나온다 */
-  async function speak() {
-    onAsk();
-    if (still()) { setPhase("out"); return; }
-    cancelAnimationFrame(raf.current); clearTimeout(wait.current);
-    len.current = 0; paper().style.height = "0px"; setScrap(false); setPhase("rolled"); setAt(null); setHush(false); setVoice("wait");
-    requestAnimationFrame(() => { tail.current?.style.setProperty("--p", "0"); tail.current?.scrollIntoView({ block: "center" }); });
-    const me = ++turn.current;
-    let quiet = 0, spoke = 0;
-    try {
-      const m = await openMic((dt, level, loud) => {
-        tail.current?.style.setProperty("--v", String(level));
-        if (loud) { quiet = 0; spoke += dt; setHush(false); feed(len.current + dt * .34); return; }
-        quiet += dt;
-        if (spoke > READ && quiet > REST) { hang(); run(); } else if (quiet > 6_000) setHush(true);
-      });
-      if (me !== turn.current) { m.stop(); return; }
-      mic.current = m; setVoice("on");
-    } catch { if (me === turn.current) setVoice("no"); }
-  }
-  /** 말하지 않고 보기. 말하던 중이면 멈춘 자리부터 이어서 나온다 */
-  const skip = () => { hang(); if (still()) finish(); else run(); };
   function finish() {
-    cancelAnimationFrame(raf.current); clearTimeout(wait.current); hang(); setKnown(null);
+    cancelAnimationFrame(raf.current); clearTimeout(wait.current); setKnown(null);
     const key = document.activeElement?.classList.contains("pull");
     hold.current = null; seen.current = -1; setScrap(true);
     paper().style.height = "";
@@ -185,9 +155,14 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
   const letGo = () => { hold.current = null; cancelAnimationFrame(raf.current); setTimeout(() => { dragged.current = false; }, 0); };
   const slide = (v: number) => { if (tearDay(r, v) !== day) navigator.vibrate?.(8); setScrap(false); onWallet(v); };
   const redo = (v: number | "ai" | "mine") => { onWallet(v); again(0); };
-  // 말로 이어 뽑는 동안에는 막대도 0원에서 시작해 채운 돈만큼 움직인다
-  const knob = Math.min(known ?? (voice && at === null ? 0 : wallet), max);
-  const reply = () => { onAsk(); again(0); };
+  // 일본어 답이 나오는 동안에는 막대도 0원에서 시작해 채운 돈만큼 움직인다
+  const knob = Math.min(known ?? wallet, max);
+  const reply = () => {
+    onAsk(); again(0);
+    if (still()) return;
+    setKnown(0);
+    requestAnimationFrame(() => tail.current?.scrollIntoView({ block: "center" }));
+  };
   const asking = !!ja && !ja.on && day === 0 && from === "ai";
 
   const tear = (
@@ -195,7 +170,7 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
       <strong>{tearLine(day)}</strong>
       {day === 0 && <span>비자 신청비와 보험을 낼 돈부터 모자라요</span>}
       {!!day && early !== long && <span>빠듯하면 {tearKo(early)}, 아끼면 {tearKo(long)}</span>}
-      {asking && <AskJa names={ja.names} weeks={ja.weeks} onSpeak={speak} onSkip={reply} />}
+      {asking && <AskJa names={ja.names} weeks={ja.weeks} onNext={reply} />}
       {!asking && tapes.length > 0 && (
         <div className="fix">
           <p>{day === 0 ? "돈을 넣고 이어 붙이기" : "이렇게 이어 붙이면"}</p>
@@ -212,7 +187,7 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
   ));
   return (
     <section className={rolled ? "days rolled" : "days"} aria-labelledby="days-title">
-      <h3 id="days-title"><label htmlFor="wallet">{known !== null ? "일본어 답으로 채운 돈" : at === null ? "들고 갈 돈" : "남은 돈"}</label> <b>{money(known !== null ? known : at === null ? (voice ? 0 : wallet) : Math.max(0, wallet - spentBy(r, at)))}</b></h3>
+      <h3 id="days-title"><label htmlFor="wallet">{known !== null ? "일본어 답으로 채운 돈" : at === null ? "들고 갈 돈" : "남은 돈"}</label> <b>{money(known !== null ? known : at === null ? wallet : Math.max(0, wallet - spentBy(r, at)))}</b></h3>
       {phase === "first" && !pulled ? (
         <p className="why">{ai ? <>{ai.krw < MAN / 2 ? `영수증 항목 ${COSTS.length}개 가운데 AI 답에 금액이 적힌 것이 없어서 0원이에요.` : "AI 답에 금액이 적힌 항목만 더한 돈이에요."} {ai.week} 측정했어요.</> : "아래로 당기면 며칠 버티는지 나와요."}</p>
       ) : <>
@@ -247,17 +222,10 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
       </div>
       {rolled && (
         <div className="end" ref={tail}>
-          {voice ? (
-            <div className="say">
-              <Phrase />
-              <i className="say-level" aria-hidden="true" />
-              <p className="say-how" role="status">{voice === "wait" ? "마이크를 허용하면 시작해요." : voice === "no" ? "마이크를 쓸 수 없어요. 말하지 않아도 이어서 볼 수 있어요." : hush ? "소리가 작아요. 조금 더 크게 읽어 보세요." : "한국어나 일본어로 읽으면 영수증이 이어서 나와요."}</p>
-              <button type="button" className={voice === "no" ? "main" : "txt"} onClick={skip}>{voice === "no" ? "영수증 이어 뽑기" : "말하지 않고 보기"}</button>
-            </div>
-          ) : <button type="button" className={at === null && phase === "first" ? "pull hint" : "pull"} onPointerDown={grab} onPointerMove={move}
+          <button type="button" className={at === null && phase === "first" ? "pull hint" : "pull"} onPointerDown={grab} onPointerMove={move}
             onPointerUp={letGo} onPointerCancel={letGo} onClick={() => { if (!dragged.current) run(); }} aria-label="영수증 뽑기">
             <span>{at === null ? "아래로 당겨 보세요" : at === 0 ? "출국 전" : `${at}일째`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l7 6 7-6M5 13l7 6 7-6" /></svg></span>
-          </button>}
+          </button>
         </div>
       )}
       {!rolled && <>
