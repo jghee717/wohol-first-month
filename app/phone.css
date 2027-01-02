@@ -51,7 +51,7 @@
   /* 아래 막대와, 붙박이 위치 줄에 가리지 않는 도착 자리 */
   .bar b { font-size:16px; }
   .bar button { border-radius:4px; }
-  #homes,#classes,#jobs,#plan,.listhead { scroll-margin-top:80px; }
+  #homes,#classes,#jobs,#plan,#arrive,.listhead { scroll-margin-top:80px; }
   #ai-gap,#receipt { scroll-margin-top:52px; }
   .slip { scroll-margin-top:80px; }
 }

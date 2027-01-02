@@ -18,7 +18,7 @@ const all = data as unknown as Home[];
 const sizeText = ([lo, hi]: [number, number]) => (Math.round(lo) === Math.round(hi) ? `${Math.round(lo)}㎡` : `${Math.round(lo)}~${Math.round(hi)}㎡`);
 const r = ([lo, hi]: [number, number]): Range => ({ lo, hi });
 
-export default function Homes({ place, housing, only, fx, stay, long, onLong, picked, onPick, onGo }: { place: Place; housing: Housing; only: Range | null; fx: number; /** 이 돈을 들고 그 집에 들어가면 며칠째에 지갑이 비는지 */ stay: { krw: number; of: (h: Home) => number | null }; /** 오래 버티는 순으로 보기 */ long: boolean; onLong: (v: boolean) => void; picked: Home[]; onPick: (h: Home[]) => void; onGo: (pref: number) => void }) {
+export default function Homes({ place, housing, only, fx, stay, long, onLong, onLay, picked, onPick, onGo }: { place: Place; housing: Housing; only: Range | null; fx: number; /** 이 돈을 들고 그 집에 들어가면 며칠째에 지갑이 비는지 */ stay: { krw: number; of: (h: Home) => number | null }; /** 오래 버티는 순으로 보기 */ long: boolean; onLong: (v: boolean) => void; /** 이 집의 방을 내 방 바닥에 깔기 */ onLay: (h: Home) => void; picked: Home[]; onPick: (h: Home[]) => void; onGo: (pref: number) => void }) {
   const types = homeTypes(housing), both = types.length > 1;
   const ko = both ? "집" : HOME_KO[types[0]];
   const kind = all.filter((h) => types.includes(h.type));
@@ -38,7 +38,7 @@ export default function Homes({ place, housing, only, fx, stay, long, onLong, pi
         onPick={(ids) => onPick(ids.map((id) => all.find((h) => h.id === id)!))} onClear={() => onPick([])}
         name={(h) => h.ko ?? <span lang="ja">{h.name}</span>} sub={(h) => <>{both && <b>{HOME_KO[h.type]}</b>}{h.st}{h.walk ? ` 걸어서 ${h.walk}분` : ""}, {away(h.km, h.approx)}</>}
         cost={(h) => <>월 <b>{yen(r(h.rent))}</b> <small>({signs({ lo: h.rent[0] * fx, hi: h.rent[1] * fx })})</small><span className="stay">{man}이면 <b>{tearKo(h.day === 999 ? null : h.day)}</b> {h.day === 999 ? "버텨요" : "비어요"}</span></>}
-        pic={(h) => h.size && <Tatami size={h.size[0]} />}
+        pic={(h) => h.size && <button type="button" className="laypic" onClick={() => onLay(h)} aria-label={`${h.ko ?? h.name} 방을 내 방 바닥에 깔아 보기`}><Tatami size={h.size[0]} /><span>바닥에 깔기</span></button>}
         intro={fits.length > 0 && <><p>{fits.length}곳 가운데 {man}으로 첫 달을 넘기는 집은 <b className="found-n">{ok}곳</b>이에요. 체크하면 그 집으로 영수증을 다시 계산해요.</p><button type="button" className="txt" aria-pressed={long} onClick={() => onLong(!long)}>{long ? "가까운 순으로 보기" : "오래 버티는 순으로 보기"}</button></>}
         empty={here.length > 0
           ? <p className="empty">정한 월세에 맞는 집이 목록에 없어요. 월세 범위를 넓혀 보세요.</p>

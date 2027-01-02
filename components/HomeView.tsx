@@ -32,6 +32,8 @@ export default async function HomeView({ inputs, title, lead, full }: { inputs: 
             </>}
             <h3 className="sub">도시별 첫 달 비용</h3>
             <p>{CITIES.map((c) => <Link key={c.slug} href={`/${c.slug}`}>{c.ko}</Link>)}</p>
+            <h3 className="sub">일본 방 크기</h3>
+            <p><Link href="/room">다다미 장수별 월세와 내 방에 깔아 보기</Link></p>
           </div>
         </div>
       </nav>

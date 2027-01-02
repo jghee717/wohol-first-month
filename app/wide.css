@@ -64,3 +64,4 @@
 @media screen and (min-width:860px) and (min-height:720px) {
   .app[data-view=bill] .side { position:sticky; top:24px; }
 }
+@media screen and (min-width:860px) { .room-top { display:grid; grid-template:auto 1fr/minmax(0,1fr) 480px; gap:0 48px; align-items:start; } .room-top>.receipt { grid-area:1/2/span 2; } }

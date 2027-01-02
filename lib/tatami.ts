@@ -1,5 +1,7 @@
 /** 다다미 한 장의 넓이(㎡). 일본 부동산 광고에서 방 크기를 적을 때 쓰는 기준 */
 export const TATAMI = 1.62;
+/** 한국에서 쓰는 평. 소수 첫째 자리까지 */
+export const pyeong = (size: number) => (size / 3.3058).toFixed(1);
 export const mats = (size: number) => Math.max(1, Math.floor(size / TATAMI));
 
 const DAYS = "월화수목금토일";

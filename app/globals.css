@@ -177,7 +177,7 @@ blockquote { margin:16px 0 0; padding:14px 0; border-block:1px solid var(--line)
 .next .up :is(a,button) { background:var(--red); border-color:var(--red); color:#fff; }
 .when { font-size:15px; } .when b { color:var(--red); } .when small { display:block; font-size:14px; color:var(--sub); }
 .leave { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:14px; } .leave label { font-weight:600; } .leave input { min-height:48px; padding:0 10px; border:1px solid var(--edge); border-radius:0; background:var(--paper); font:700 17px var(--n); } .leave strong { color:var(--red); }
-#homes,#classes,#jobs,#plan { scroll-margin-top:62px; }
+#homes,#classes,#jobs,#plan,#arrive { scroll-margin-top:62px; }
 .strip:has(.dday.on) .intake { display:none; } .strip .dday { margin:0; } .slip button.txt { min-height:44px; }
 .intake { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-block:1px solid var(--line); } .intake p { min-width:0; } .intake b { display:block; font-size:16px; line-height:1.4; font-weight:600; } .intake small { display:block; font-size:13px; line-height:1.4; color:var(--sub); } .intake button { flex:none; min-height:44px; padding:0 12px; border:0; border-radius:4px; background:var(--btn);  font-size:15px; }
 .found { display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; min-height:52px; margin-top:12px; padding:6px 0; border:0; border-block:1px solid var(--line); background:none; text-align:left; font-size:15px; line-height:1.4; } .found b { font-weight:600; color:var(--red); } .found i { flex:none; font-style:normal; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
@@ -337,3 +337,37 @@ dl.pair { display:flex; justify-content:space-between; gap:14px; padding-bottom:
 /* 일본어로 묻는 자리의 설명 */
 .ask-ja .how { margin:0; text-align:left; } .ask-ja .how summary { text-align:center; } .ask-ja .how b { color:#a3140f; } .ask-ja .how p { margin-top:10px; font-size:14px; line-height:1.55; color:#5c4f4d; } .ask-ja .fees { margin-top:4px; } .basis { margin:10px 0 4px; } .say-how { text-wrap:balance; }
 .hang h4 small { white-space:nowrap; }
+/* 내 방 바닥에 일본 방 깔기. 위는 카메라나 그린 바닥, 아래는 영수증처럼 끝이 뾰족한 흰 종이 */
+.floor { width:100%; max-width:none; height:100dvh; max-height:none; margin:0; padding:0; border:0; background:#2b2322; color:var(--ink); } .floor[open] { display:flex; flex-direction:column; } .floor::backdrop { background:#2b2322; }
+body:has(.floor[open]) { overflow:hidden; }
+.floor .stage { position:relative; flex:1; min-height:0; overflow:hidden; } .floor :is(video,canvas) { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; } .floor canvas { touch-action:none; } .floor[data-mode=drawn] canvas { cursor:grab; }
+.floor .tell { position:absolute; top:calc(12px + env(safe-area-inset-top)); left:12px; max-width:calc(100% - 92px); padding:8px 12px; border-radius:4px; background:var(--paper); font-size:15px; font-weight:600; line-height:1.45; }
+.floor .shut { position:absolute; top:calc(12px + env(safe-area-inset-top)); right:12px; min-width:56px; min-height:44px; padding:0 12px; border:0; border-radius:4px; background:var(--ink); color:#fff; font-size:15px; font-weight:600; }
+.floor .ticket { position:relative; flex:none; max-height:62dvh; margin-top:-10px; padding:24px 20px calc(14px + env(safe-area-inset-bottom)); overflow-y:auto; background:var(--paper);
+  clip-path:polygon(0 8px,2.5% 0,5% 8px,7.5% 0,10% 8px,12.5% 0,15% 8px,17.5% 0,20% 8px,22.5% 0,25% 8px,27.5% 0,30% 8px,32.5% 0,35% 8px,37.5% 0,40% 8px,42.5% 0,45% 8px,47.5% 0,50% 8px,52.5% 0,55% 8px,57.5% 0,60% 8px,62.5% 0,65% 8px,67.5% 0,70% 8px,72.5% 0,75% 8px,77.5% 0,80% 8px,82.5% 0,85% 8px,87.5% 0,90% 8px,92.5% 0,95% 8px,97.5% 0,100% 8px,100% 100%,0 100%); }
+.floor h2 { display:flex; align-items:baseline; gap:10px; font:400 27px/1.25 var(--d); } .floor h2 small { font-size:19px; color:var(--sub); } .floor .ticket p { margin-top:6px; } .floor .under { font-size:14px; line-height:1.5; color:var(--sub); } .floor .main { margin-top:12px; } .floor .cam { background:var(--red); } .floor .cam:disabled { background:var(--sub); }
+.floor .room { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 12px; font-weight:600; } .floor .room small { font-size:14px; font-weight:400; color:var(--sub); }
+.floor .bill2 { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; padding-top:8px; border-top:2px dashed var(--ink); font-size:15px; } .floor .bill2 b { font:700 18px/1.4 var(--n); } .floor .bill2 span+span b { color:var(--red); } .floor .bill2 small { color:var(--sub); font-size:14px; }
+.floor .mats { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px; margin-top:4px; font-size:14px; color:var(--sub); } .floor input[type=range] { width:100%; height:44px; margin:0; accent-color:var(--red); } .floor .tall { display:block; margin-top:8px; font-weight:600; } .floor .tall b { float:right; }
+.floor .acts { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; } .floor .acts .main { margin-top:8px; } .floor .more2 { display:flex; flex-wrap:wrap; align-items:center; gap:0 16px; } .floor .more2 .txt { min-height:44px; padding:0; font-size:15px; } .floor .ticket>.txt { display:block; min-height:44px; margin:4px auto 0; }
+@media (pointer:fine) { .floor .coarse { display:none; } }
+@media screen and (min-width:860px) { .floor[open] { flex-direction:row; } .floor .ticket { order:-1; width:400px; max-height:none; margin:0; padding:40px 28px 28px; clip-path:none; } }
+@media screen and (orientation:landscape) and (max-height:520px) { .floor[open] { flex-direction:row; } .floor .ticket { width:46%; max-height:none; margin:0; clip-path:none; } }
+@media print { .floor { display:none; } }
+/* 영수증 속 방 그림. 카메라로 깔 때와 같은 계산으로 그린다 */
+.room-block { margin-top:22px; } .room-block p { margin-top:8px; font-size:15px; line-height:1.55; } .room-block p small { color:var(--sub); font-size:14px; } .roompic { display:block; width:100%; margin:12px 0 4px; padding:0; border:0; background:none; }
+.roomdraw { display:block; width:100%; max-width:440px; margin:0 auto; } .roomdraw polygon { fill:var(--tint); stroke:var(--red); stroke-width:1.5; stroke-linejoin:round; } .roomdraw .wall { fill:none; stroke-width:4; } .roomdraw .bed :is(polygon,polyline) { fill:#fff; stroke:var(--ink); stroke-width:2; } .roomdraw .bed .pillow { fill:var(--tint); stroke-width:1.5; }
+.lay { font-weight:600; }
+.laypic { display:grid; justify-items:center; gap:2px; padding:0; border:0; background:none; } .laypic span { font-size:14px; font-weight:600; text-decoration:underline; text-decoration-color:#a9a9a9; text-underline-offset:4px; }
+.fine { display:none; } @media (pointer:fine) { .floor .fine { display:block; } }
+.floor .acts a.main { display:flex; align-items:center; justify-content:center; text-decoration:none; }
+.receipt .room-block h3 { margin-top:2px; padding-top:0; border-top:0; font:400 25px/1.3 var(--d); } .room-page .room-block { margin-top:0; } .receipt:has(.rip) .room-block { padding-top:18px; border-top:2px dashed var(--ink); }
+.floor .ticket .why { margin:0 0 12px; font-size:15px; line-height:1.5; font-weight:600; } .strip .dday.on b { color:#a3140f; }
+.sizes td small { display:block; white-space:normal; } .sizes td:nth-child(2) { padding-right:10px; } .sizes td:last-child { text-align:right; } .sizes .txt { min-width:44px; min-height:44px; padding:0; }
+/* 새 재류카드로 가입되는 곳 */
+.cards ul { margin-top:6px; } .cards li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; padding:10px 0; border-bottom:1px solid var(--line); } .cards li p,.todo .cards p { grid-column:1/-1; margin:0; padding:0; font-size:15px; line-height:1.5; } .todo .cards .under { margin-top:10px; font-size:14px; } .todo .cards li { padding:10px 0; } #card { scroll-margin-top:90px; }
+.cards strong,.card-note strong { font-weight:600; } .cards :is([data-way=shop],[data-way=no]) strong { color:var(--red); } .card-note { font-size:15px; }
+.shut { margin-top:10px; } .shut div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); } .shut dt { font-weight:600; } .receipt .shut dd { color:var(--red); font:600 16px/1.5 var(--body),sans-serif; white-space:nowrap; }
+/* 도착한 뒤 남은 돈 */
+.receipt .today h3 { margin-top:14px; } .today p { margin-top:6px; font-size:15px; line-height:1.55; } .today label span { display:flex; align-items:center; gap:8px; white-space:nowrap; } .today label { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:8px; font-weight:600; } .today input { width:5.5em; min-height:48px; padding:0 12px; border:2px solid var(--ink); border-radius:4px; background:var(--paper); font:700 20px/1 var(--n); text-align:right; } .today [role=status] b { color:var(--red); }
+.next li:has(.copy) { flex-wrap:wrap; } .next li:has(.copy)>div { flex:1 1 100%; } .next li:has(.copy) :is(a,button) { flex:1; justify-content:center; } .next li textarea { flex:1 1 100%; }

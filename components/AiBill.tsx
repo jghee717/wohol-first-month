@@ -8,14 +8,17 @@ import { type Result } from "@/lib/calc";
 import { dayKo } from "@/lib/calendar";
 import { tearDay, tearKo, toldKrw } from "@/lib/days";
 import { aiList, gap, weekly } from "@/lib/gap";
-import { Brand, GenRankSource } from "./GenRankSource";
+import { cardFinding, cardSaid, cardsIn } from "@/lib/idcard";
+import type { PairData } from "@/lib/pair";
+import { Brand, GenRankSource, PairSource } from "./GenRankSource";
 
 const TOP = 5;
 /** AI가 추천한 유학원이 비자를 접수하는 곳인지와, AI마다 따로 뽑은 영수증. 숫자는 GenRank 답이 바뀔 때마다 다시 센다 */
-export default function AiBill({ data, list, r, onAi, onMine, onAgents }: { data: AskData | null; list: Named[]; r: Result; /** 그 AI가 말한 돈과 빠뜨린 돈 보기 */ onAi: (name: string) => void; onMine: () => void; onAgents: () => void }) {
+export default function AiBill({ data, pairs, list, r, onAi, onMine, onAgents, onCard }: { data: AskData | null; pairs: PairData | null; list: Named[]; r: Result; /** 그 AI가 말한 돈과 빠뜨린 돈 보기 */ onAi: (name: string) => void; onMine: () => void; onAgents: () => void; /** 통신사별로 새 재류카드가 되는지 보기 */ onCard: () => void }) {
   const names = data ? aiList(data) : [];
   if (!data || !names.length) return null;
   const g = gap(data, ""), w = weekly(data), c = compare(list);
+  const card = pairs && cardFinding(pairs), cards = card ? cardsIn(pairs, "sim") : null, said = card ? cardSaid(pairs) : null;
   const told = g.rows.filter((x) => x.said?.priced);
   const fee = [...new Set(g.list.filter((a) => a.priced?.includes("agentfee")).map((a) => a.name))];
   const stubs = names.map((n) => {
@@ -33,6 +36,12 @@ export default function AiBill({ data, list, r, onAi, onMine, onAgents }: { data
           <div><dt>일본 공관이 정한 접수처</dt><dd>{c.agents}곳</dd></div>
         </dl>
         <p className="under">이름만 견준 결과이고, AI에게 한 질문에 일본은 없었어요. 많이 추천한 곳은 {list.slice(0, TOP).map((x, i) => <span key={x.name}>{i > 0 && ", "}<Brand name={x.name} href={x.url} /></span>)} 순이에요. 이름을 누르면 GenRank.com으로 가요. 품질 순위는 아니에요. <a className="src" href={AGENCY_CATEGORY} target="_blank" rel="noopener noreferrer">GenRank.com 유학원 순위</a></p>
+      </>}
+      {cards && <>
+        <h3 id="card-title">{card}</h3>
+        <dl className="shut">{(["shop", "no"] as const).map((way) => { const x = cards.shut.filter((s) => s.rule.way === way); return x.length > 0 && <div key={way}><dt>{x.map((s) => s.name).join(", ")}</dt><dd>{x[0].rule.t}</dd></div>; })}</dl>
+        <p className="under">공항에서 받는 재류카드가 2026년 6월에 바뀌었어요. {said && (said.said ? `통신사와 알바 앱을 추천한 ${dayKo(said.week)} 주의 일본어 답 ${said.all}개 가운데 ${said.said}개만 재류카드를 말했어요.` : `통신사와 알바 앱을 추천한 ${dayKo(said.week)} 주의 일본어 답 ${said.all}개 가운데 재류카드를 말한 답은 없었어요.`)} 질문에 외국인이라는 말은 없었어요. <PairSource q="sim" /></p>
+        <button type="button" className="more" onClick={onCard}>가입되는 통신사 보기</button>
       </>}
       <h3 id="ai-bill-title">{all ? `AI ${names.length}곳의 답으로 뽑으면 모두 출국 전에 찢어져요` : `AI ${names.length}곳의 답으로 뽑으면`}</h3>
       <ul className="stubs">

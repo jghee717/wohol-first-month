@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
+import { SOURCES } from "@/data/costs";
 import { COSTS, type Result } from "@/lib/calc";
 import { addDays, dayKo } from "@/lib/calendar";
 import { MONTH, slipOf, spentBy, tearDay, tearKo } from "@/lib/days";
@@ -232,7 +233,7 @@ export default function Days({ r, wallet, from, ai, mine, leave, place, pref, fx
       )}
       {!rolled && <>
         {since && <p className="since"><b>{dayKo(since.on)}에는 {tearKo(since.day)}{since.day === day ? "와 같아요" : `, 오늘은 ${tearKo(day)}`}.</b> 100엔이 {Math.round(since.fx * 100)}원에서 {Math.round(fx * 100)}원이 됐어요.</p>}
-        {short > STEP / 2 && day !== 0 && <p className="fill">첫 달을 채우려면 <b>{man(short)}</b> 더 필요해요. 최저임금으로 {Math.ceil(short / wage)}시간 일해야 버는 돈이에요. <button type="button" className="txt" onClick={onWork}>일자리 보기</button></p>}
+        {short > STEP / 2 && day !== 0 && <p className="fill">첫 달을 채우려면 <b>{man(short)}</b> 더 필요해요. 최저임금으로 {Math.ceil(short / wage)}시간 일하면 버는 돈인데, 급여는 한 달에 한 번만 주어도 되는 규칙이라 첫 달 안에 못 받을 수 있어요. <a className="src" href={SOURCES.payday.url} target="_blank" rel="noopener noreferrer">{SOURCES.payday.name}</a> <button type="button" className="txt" onClick={onWork}>일자리 보기</button></p>}
         {short <= STEP / 2 && <p className="fill">첫 달은 버텨요. 날짜를 누르면 그날까지 필요한 돈으로 바뀌어요.</p>}
       </>}
       <div className="after">

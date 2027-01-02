@@ -18,7 +18,7 @@ export const pairUrl = (id: PairId, lang: Lang) => `${SITE[lang]}/q/${slugOf(pai
 
 /** 답에 적힌 한 달 요금. gb가 0이면 무제한, null이면 용량을 적지 않은 것 */
 export type Fee = { brand: string; gb: number | null; yen: number };
-export type PairAnswer = { q: PairId; lang: Lang; week: string; model: string; name: string; names: string[]; slugs: Record<string, string>; fees?: Fee[] };
+export type PairAnswer = { q: PairId; lang: Lang; week: string; model: string; name: string; names: string[]; slugs: Record<string, string>; fees?: Fee[]; /** 쉐어하우스 답이 방 넓이를 숫자로 말했는지 */ size?: boolean; /** 통신사와 알바 앱 답이 재류카드를 말했는지 */ card?: boolean };
 export type PairData = { answers: PairAnswer[] };
 
 /** 화면에 쓸 한국어 이름과 공식 사이트. 표기가 달라도 같은 곳으로 센다. by는 집 목록에 있는 회사 이름 */
@@ -80,6 +80,10 @@ export function readFees(text: string): Fee[] {
   return [...out.values()];
 }
 
+/** 방 넓이를 숫자로 적은 말. "20㎡", "6畳", "4.5帖", "3평" */
+const SIZE = /\d(?:\.\d+)?\s?(?:㎡|m²|m2|平米|平方メートル|畳|帖|평(?!균|일|소|생|점|가)|제곱미터)/i;
+export const tellsSize = (text: string) => SIZE.test(text);
+export const tellsCard = (text: string) => /在留カード|재류\s?카드|residence\s?card/i.test(text);
 export const answersIn = (d: PairData, q: PairId, lang: Lang) => d.answers.filter((a) => a.q === q && a.lang === lang);
 export type Named = { name: string; ko: string | null; count: number; url: string | null; official: string | null };
 /** 답에 나온 이름을 많이 나온 순서로. 한 답에서는 한 번만 센다. 주소는 API가 준 것만 쓴다 */
@@ -169,4 +173,10 @@ export function pairFinding(d: PairData, q: PairId): string | null {
   const every = namesIn(d, q, "ja").filter((x) => x.count === all.length).slice(0, 4).map((x) => x.ko ?? x.name);
   const what = q === "house" ? "일본 쉐어하우스 회사" : "일본 알바 앱";
   return every.length ? `AI ${all.length}곳이 모두 추천한 ${what}는 ${every.join(", ")}`.replace("앱는", "앱은") : `AI ${all.length}곳이 추천한 ${what}`;
+}
+/** 일본어 답 가운데 그 회사를 추천한 답과, 방 넓이를 숫자로 말한 답의 수 */
+export function sizeSaid(d: PairData, by: string) {
+  const all = answersIn(d, "house", "ja");
+  if (!all.length || all.some((a) => a.size === undefined)) return null;
+  return { week: lastOf(d, "ja"), all: all.length, named: all.filter((a) => a.names.some((n) => known(n)?.by === by)).length, size: all.filter((a) => a.size).length };
 }

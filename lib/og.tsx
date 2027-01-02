@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { tearDay } from "./days";
 import { calculate, DEFAULTS, type Inputs } from "./calc";
+import { sketch } from "./floor";
 import { span, won } from "./format";
 import { getFx } from "./fx";
 import { aiCosts } from "./genrank";
@@ -68,6 +69,29 @@ export async function ogAsk(asked: string, found: string) {
           </div>
           <div style={{ fontSize: 28 }}>출처: GenRank.com</div>
         </div>
+      </div>
+    ),
+    { ...ogSize, fonts: [{ name: "N", data: font, weight: 700, style: "normal" }] },
+  );
+}
+
+/** 방 크기 페이지의 공유 이미지. 화면과 같은 계산으로 방과 이불을 그린다 */
+export async function ogRoom(head: string, tail: string, size: number) {
+  const font = await readFile(join(process.cwd(), "assets/NanumGothicCoding-Bold.ttf")), s = sketch(size, 960, 350, 42), line = { stroke: "#111", strokeWidth: 4 };
+  return new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", background: "#f8e6e3", fontFamily: "N", color: "#111" }}>
+        <div style={{ width: 960, background: "#fff", padding: "34px 64px 34px", display: "flex", flexDirection: "column" }}>
+          <span style={{ fontSize: 30 }}>워홀 첫 달</span>
+          <span style={{ fontSize: 42, marginTop: 20 }}>{head}</span>
+          <span style={{ fontSize: 72, marginTop: 22, color: "#c8201a" }}>{tail}</span>
+        </div>
+        <svg width="960" height="350" viewBox="0 0 960 350">
+          {s.mats.map((p, i) => <polygon key={i} points={p} fill="#fffaf6" stroke="#c8201a" strokeWidth={3} />)}
+          <polygon points={s.wall} fill="none" stroke="#c8201a" strokeWidth={9} />
+          {s.bed && <polygon points={s.bed.body} fill="#fff" {...line} />}
+          {s.bed && <polygon points={s.bed.pillow} fill="#f8e6e3" {...line} />}
+        </svg>
       </div>
     ),
     { ...ogSize, fonts: [{ name: "N", data: font, weight: 700, style: "normal" }] },

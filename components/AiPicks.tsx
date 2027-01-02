@@ -5,6 +5,7 @@ import { PICKS_CHECKED } from "@/data/picks";
 import { answersOf, brandUrl, question, weekText, type AskData, type QuestionId } from "@/lib/ask";
 import { forJapan, recommended, topWithoutJapan } from "@/lib/picks";
 import Link from "next/link";
+import { cardOf } from "@/lib/idcard";
 import { answersIn, namesIn, pairOf, type PairData, type PairId } from "@/lib/pair";
 import { Brand, GenRankSource, PairSource } from "./GenRankSource";
 
@@ -23,7 +24,7 @@ export default function AiPicks({ data, message, id, title, next, sites, pairs, 
       <div id={box} className="open" hidden={!open}>
         {ask && ja.length > 0 && <>
           <p>일본어로 “<span lang="ja">{ask.ja}</span>”라고 물은 답이에요.</p>
-          <ol>{ja.map((x) => <li key={x.name}><b><Brand name={x.ko ?? x.name} href={x.url} /></b><p>AI {asked.length}곳 중 {x.count}곳이 추천. {x.official && <a className="src" href={x.official} target="_blank" rel="noopener noreferrer">공식 사이트</a>}</p></li>)}</ol>
+          <ol>{ja.map((x) => <li key={x.name}><b><Brand name={x.ko ?? x.name} href={x.url} /></b><p>AI {asked.length}곳 중 {x.count}곳이 추천. {x.official && <a className="src" href={x.official} target="_blank" rel="noopener noreferrer">공식 사이트</a>}</p>{pair === "job" && cardOf(x.name) && <p className="card-note"><strong>{cardOf(x.name)!.t}</strong> {cardOf(x.name)!.d} <a className="src" href={cardOf(x.name)!.url} target="_blank" rel="noopener noreferrer">본인 확인 안내</a></p>}</li>)}</ol>
           <p className="under">많이 말한 순서이고 품질 순위가 아니에요. {asked[0].week} 주 측정. <PairSource q={ask.id} /> <Link className="src" href={`/ask/${ask.page}`}>한국어 답과 비교</Link></p>
           <p>한국어로 물은 답은 이래요.</p>
         </>}

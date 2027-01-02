@@ -23,7 +23,12 @@ import { withWon, yenWon } from "@/lib/format";
 import { foldHangul, kanaToHangul } from "@/lib/hangul";
 import saved from "@/data/genrank.json";
 import pairs from "@/data/genrank-pairs.json";
-import { answersIn, ENOUGH, lastOf, namesIn, offerOf, overlap, PAIRS, pairUrl, phoneOf, plansIn, readFees, type PairData } from "@/lib/pair";
+import { answersIn, ENOUGH, lastOf, namesIn, offerOf, overlap, PAIRS, pairUrl, phoneOf, plansIn, readFees, sizeSaid, tellsCard, tellsSize, KNOWN, type PairData } from "@/lib/pair";
+import { aheadOf, axesOf, box, focal, ladder, lookAt, roomFrom, roomOf, sketch, tiles, trace, type Axes, type Point } from "@/lib/floor";
+import { first, roomsOf, withRoom } from "@/lib/rooms";
+import { cardFinding, cardOf, CARDS, cardSaid, cardsIn } from "@/lib/idcard";
+import { inquiryOf } from "@/lib/inquiry";
+import { dayNo, planned, readLeft, tearFrom } from "@/lib/today";
 import { reason } from "@/lib/reason";
 import { failKo } from "@/lib/fail";
 import { brandUrl, byModel, CHECKS, finding, genrankUrl, question, QUESTIONS, neverSaid, readAnswer, tally, type AskData } from "@/lib/ask";
@@ -348,6 +353,10 @@ test("다음에 할 일은 고른 것에 따라 이어지는 행동이 바뀐다
   assert.ok(none.every((s) => !s.done && !s.link));
   const some = stepsOf({ papers: PAPERS.length, homes: [{ name: "A", url: "https://a.jp", by: "업체" }], places: [{ name: "B", url: "https://b.jp" }], days: 30, where: "신주쿠" });
   assert.ok(some.every((s) => s.done)); assert.equal(some[1].link?.href, "https://a.jp"); assert.match(some[3].t, /30일/);
+  assert.ok(none.every((s) => !s.copy)); assert.match(some[1].copy!.text, /「A」/);
+  // 도착한 뒤에는 비자 서류와 출국일이 빠지고 전입신고가 먼저 나온다
+  const there = stepsOf({ papers: 0, homes: [{ name: "A", url: "https://a.jp", by: "업체" }], places: [], days: -9, leave: "2026-12-25", where: "신주쿠" });
+  assert.deepEqual(there.map((s) => s.id), ["arrive", "home", "class"]); assert.match(there[0].d, /1월 8일/); assert.match(there[1].copy!.text, /来日した/); assert.match(there[1].copy!.d, /미리 볼/);
   assert.deepEqual(none[0].to, ["todo", "papers"]); assert.deepEqual(some[0].to, ["agency", "agents"]);
 });
 
@@ -641,7 +650,7 @@ test("일본어 답은 새로 잰 언어만 다시 받고, 못 받은 질문은 
   } finally { globalThis.fetch = real; }
 });
 test("저장 파일에는 답의 원문이 없다", () => {
-  for (const a of PD.answers) for (const k of Object.keys(a)) assert.ok(["q", "lang", "week", "model", "name", "names", "slugs", "fees"].includes(k), k);
+  for (const a of PD.answers) for (const k of Object.keys(a)) assert.ok(["q", "lang", "week", "model", "name", "names", "slugs", "fees", "size", "card"].includes(k), k);
 });
 test("GenRank가 안 될 때 까닭을 나눠 알린다", () => {
   const text = [new ApiError(401), new ApiError(429), new ApiError(404), new ApiError(503), Object.assign(new Error(""), { name: "TimeoutError" }), new Error("fetch failed")].map(reason);
@@ -651,4 +660,73 @@ test("GenRank가 안 될 때 까닭을 나눠 알린다", () => {
 test("자료를 못 받으면 인터넷, 시간 초과, 서버 문제를 나눠 알린다", () => {
   const text = [failKo(new Error(""), false), failKo(Object.assign(new Error(""), { name: "TimeoutError" }), true), failKo(new Error("500"), true)];
   assert.equal(new Set(text).size, 3); assert.match(text[0], /인터넷/); assert.match(text[1], /20초/);
+});
+
+/** 꼭짓점을 차례로 이은 도형의 넓이 */
+const area = (p: Point[]) => Math.abs(p.reduce((t, [x, y], i) => { const [a, b] = p[(i + 1) % p.length]; return t + x * b - a * y; }, 0)) / 2;
+test("방은 넓이를 지키고, 다다미로 빈틈없이 채운다", () => {
+  for (const size of [4.3, 4.95, 7.95, 11.6, 32.8]) {
+    const { wide, deep } = roomOf(size);
+    near(wide * deep, size, 1e-9); near(wide / deep, .8, 1e-9);
+    near(tiles(size).reduce((t, x) => t + area(x), 0), size, 1e-6);
+  }
+});
+test("휴대폰을 어떻게 기울여도 바닥의 점이 실제 거리에 그려진다", () => {
+  const cam = { w: 390, h: 526, f: focal(390, 526, 720, 1280), up: 1.4 };
+  near(cam.f, 1004.6 * 390 / 720, .1);
+  // 1.4m 높이에서 45도로 내려다보면 화면 한가운데가 1.4m 앞이다
+  const check = (axes: Axes, c = cam) => { for (const d of [.9, 1.4, 2.49, 3.6]) {
+    const [[x, y]] = trace([[0, d], [.01, d], [0, d + .01]], aheadOf(axes), axes, c);
+    near(x, c.w / 2, 1e-6); near(y, c.h / 2 + c.f * Math.tan(Math.atan(1.4 / d) - Math.PI / 4), 1e-6);
+  } };
+  check(axesOf({ alpha: 0, beta: 45, gamma: 0 })); check(axesOf({ alpha: 211, beta: 45, gamma: 0 })); check(lookAt(70, 45));
+  // 옆으로 눕혀 들면 기울기가 다른 값으로 들어온다
+  check(axesOf({ alpha: 30, beta: 0, gamma: -45 }, 90), { ...cam, w: 456, h: 390 });
+  // 등 뒤로 넘어간 바닥은 잘라 낸다
+  const a = lookAt(0, 20), all = trace(box(-3, 3, -5, 5), aheadOf(a), a, cam);
+  assert.ok(all.length >= 3 && all.flat().every(Number.isFinite)); assert.equal(trace(box(-1, 1, -5, -4), aheadOf(a), a, cam).length, 0);
+  assert.ok(sketch(4.95, 360, 200).bed); assert.equal(sketch(2, 360, 200).bed, null);
+  // 영수증에 그린 방은 네 벽이 다 보인다
+  for (const size of [4.3, 11.6, 32.8]) { const p = sketch(size, 360, 200).wall.split(" ").map(Number); assert.equal(p.length, 8); p.forEach((n, i) => assert.ok(n >= 4 && n <= (i % 2 ? 196 : 356), `${size} ${n}`)); }
+});
+test("깔아 볼 방은 다다미 장수마다 월세가 가장 싼 집이다", () => {
+  const all = homes as unknown as Home[], share = all.filter((h) => h.pref === 13 && h.type === "share"), none = () => ({ need: 0, day: null });
+  const rooms = ladder(share.flatMap((h) => roomFrom(h, 0, none()) ?? []));
+  assert.ok(rooms.length > 5); assert.equal(new Set(rooms.map((r) => mats(r.size))).size, rooms.length);
+  for (const r of rooms) for (const h of share) if (h.size && mats(h.size[0]) === mats(r.size)) assert.ok(r.rent <= h.rent[0], h.name);
+  const place = { lat: 35.69, lng: 139.7 } as Parameters<typeof roomsOf>[1], local = roomsOf(share, place, none), one = first(local)!;
+  assert.ok(local.every((r) => r.rent >= one.rent && r.km <= 15)); assert.equal(withRoom(local, one), local); assert.equal(first([]), undefined);
+  assert.equal(roomFrom(all.find((h) => !h.size)!, 0, none()), null);
+});
+test("방 넓이와 재류카드를 말한 답을 낱말로 찾는다", () => {
+  for (const x of ["個室は4.5帖から", "6畳の部屋", "専有面積 10㎡", "3평 정도", "20 m2"]) assert.ok(tellsSize(x), x);
+  for (const x of ["全国100店舗", "平均3万円", "5평일 운영", "월 3만엔"]) assert.ok(!tellsSize(x), x);
+  for (const x of ["在留カードが必要", "재류카드로 가입", "Residence Card"]) assert.ok(tellsCard(x), x);
+  for (const x of ["クレジットカード", "本人確認が必要", "체크카드"]) assert.ok(!tellsCard(x), x);
+  const s = sizeSaid(PD, "오크하우스")!; assert.equal(s.all, answersIn(PD, "house", "ja").length); assert.ok(s.named <= s.all && s.size <= s.all);
+  assert.equal(sizeSaid({ answers: PD.answers.map((a) => ({ ...a, size: undefined })) }, "오크하우스"), null);
+});
+test("재류카드 규칙은 아는 회사에만 붙고, 센 수는 답에서 나온다", () => {
+  for (const c of CARDS) { assert.ok(KNOWN.some((k) => k.ja === c.ja), c.ja); assert.match(c.url, /^https:/); assert.equal(cardOf(c.ja), c); }
+  const sim = cardsIn(PD, "sim"); assert.ok(sim.list.length > 0 && sim.list.length <= sim.total);
+  assert.ok(sim.list.every((x) => x.count > sim.answers / 2)); assert.ok(sim.shut.every((x) => ["shop", "no"].includes(x.rule.way)));
+  assert.match(cardFinding(PD)!, new RegExp(`${sim.list.length}곳 중 ${sim.shut.length}곳`));
+  assert.equal(cardSaid(PD)!.all, answersIn(PD, "sim", "ja").length + answersIn(PD, "job", "ja").length);
+  assert.equal(cardSaid({ answers: [] }), null); assert.equal(cardFinding({ answers: [] }), null); assert.equal(cardOf("모르는 회사"), null);
+});
+test("문의글에는 집 이름과 날짜만 바뀌고 금액은 적지 않는다", () => {
+  const t = inquiryOf({ name: "オークハウス中板橋" }, "2027-04-03");
+  assert.match(t, /「オークハウス中板橋」/); assert.match(t, /2027年4月3日ごろ/); assert.match(inquiryOf({ name: "A" }, ""), /まだ決まっていません/);
+  const there = inquiryOf({ name: "A" }, "2026-12-25", true); assert.match(there, /できるだけ早く/); assert.doesNotMatch(there, /行く予定|韓国にいる間|2026/);
+  for (const x of [t, there]) assert.doesNotMatch(x, /円|￥|[가-힣]/);
+});
+test("도착한 뒤에는 남은 돈으로 다시 센다", () => {
+  const r = calculate(DEFAULTS, 8);
+  assert.equal(dayNo("2027-01-05", "2027-01-05"), 1); assert.equal(dayNo("2027-01-05", "2027-01-14"), 10);
+  for (const now of ["2027-01-04", "2028-02-01", ""]) assert.equal(dayNo("2027-01-05", now), null, now);
+  // 계획대로 남았으면 찢어지는 날도 계획과 같다
+  for (const w of [1_800_000, 2_500_000]) for (const n of [1, 10, 20]) assert.equal(tearFrom(r, n, planned(r, w, n)), tearDay(r, w), `${w} ${n}`);
+  assert.ok(tearFrom(r, 10, 100_000)! < tearFrom(r, 10, 300_000)!);
+  assert.deepEqual(readLeft({ on: "2027-01-14", krw: 900_000 }), { on: "2027-01-14", krw: 900_000 });
+  for (const x of [null, {}, { on: "어제", krw: 1 }, { on: "2027-01-14", krw: -1 }]) assert.equal(readLeft(x), null);
 });

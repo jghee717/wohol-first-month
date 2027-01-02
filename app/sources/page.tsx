@@ -3,7 +3,8 @@ import { FX_BASE, SOURCES } from "@/data/costs";
 import { AGENTS, LISTS, LISTS_CHECKED } from "@/lib/agents";
 import { answersOf, weeksOf } from "@/lib/ask";
 import { getAsk, getPairs } from "@/lib/genrank";
-import { KNOWN, lastOf } from "@/lib/pair";
+import { CARDS, CARD_CHECKED } from "@/lib/idcard";
+import { KNOWN, known, lastOf } from "@/lib/pair";
 import Reload from "@/components/Reload";
 import { getFx } from "@/lib/fx";
 
@@ -32,6 +33,8 @@ export default async function Page() {
       </section>
       <section className="block"><h2>공공기관</h2>{group(true)}</section>
       <section className="block"><h2>민간 자료</h2><p>공식 통계가 없는 항목은 공개된 판매가와 조사값을 썼어요. 실제 금액은 업체에 확인하세요.</p>{group(false)}</section>
+      <section className="block" id="card"><h2>통신사와 알바 앱의 가입 안내</h2><p>공항에서 받는 새 재류카드로 가입되는지 회사마다 공식 안내에서 확인했어요. 안내는 바뀔 수 있으니 가입하기 전에 다시 보세요.</p>
+        <ul className="srcs">{CARDS.map((c) => <li key={c.ja}><a href={c.url} target="_blank" rel="noopener noreferrer">{known(c.ja)?.ko ?? c.ja} 공식 안내</a><p>{c.t}. {c.d}</p><small>{CARD_CHECKED} 확인</small></li>)}</ul></section>
       <section className="block"><h2>AI 답변</h2><p>GenRank.com이 한국어는 매주, 일본어는 매달 측정한 자료예요. 일본어 답에 나온 회사 {KNOWN.length}곳의 한국어 이름과 공식 사이트는 2027-01-01에 확인했어요. 추천 목록은 AI가 많이 언급한 순서이고 품질 순위가 아니에요.</p><p><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer">출처: GenRank.com</a></p></section>
       <section className="block"><h2>환율</h2><p><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a></p></section>
     </main>

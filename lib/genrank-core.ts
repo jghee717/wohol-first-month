@@ -1,6 +1,6 @@
 // GenRank API 호출과 집계. 서버와 scripts/genrank.ts가 같이 쓴다. 답변 원문은 저장하지 않는다.
 import { QUESTIONS, readAnswer, type Answer, type AskData } from "./ask";
-import { lastOf, PAIRS, readFees, slugOf, type Lang, type PairAnswer, type PairData } from "./pair";
+import { lastOf, PAIRS, readFees, slugOf, type Lang, type PairAnswer, type PairData, tellsCard, tellsSize } from "./pair";
 
 const API = "https://www.genrank.com/api/v2";
 const KEEP_WEEKS = 4;
@@ -74,6 +74,7 @@ export function toPairAnswers(res: Results, lang: Lang): PairAnswer[] {
   return res.responses.filter((r) => r.status === "ok" && r.response_text).map((r) => ({
     q: p.id, lang, week: r.week_start ?? res.week_start, model: r.model_id, name: aiName(r.model_id, res), ...brands(r.entities),
     ...(p.id === "sim" && lang === "ja" ? { fees: readFees(r.response_text!) } : {}),
+    ...(lang === "ko" ? {} : p.id === "house" ? { size: tellsSize(r.response_text!) } : { card: tellsCard(r.response_text!) }),
   }));
 }
 /** 언어마다 호출 한 번으로 질문 3개의 최신 답을 받는다 */

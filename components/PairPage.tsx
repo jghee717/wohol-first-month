@@ -4,6 +4,8 @@ import prefs from "@/data/prefs.json";
 import { answersIn, ENOUGH, feesIn, gbKo, known, namesIn, offerOf, pairFinding, PAIRS, plansIn, type Lang, type PairData, type PairId } from "@/lib/pair";
 import { yen } from "@/lib/format";
 import type { Home } from "@/lib/types";
+import { cardFinding, cardSaid, cardsIn } from "@/lib/idcard";
+import CardTable from "./CardTable";
 import CopyButton from "./CopyButton";
 import { Brand, PairSource } from "./GenRankSource";
 
@@ -19,6 +21,7 @@ export default function PairPage({ data, message, id }: { data: PairData | null;
   const plans = data && id === "sim" ? plansIn(data) : null;
   const fees = plans ? feesIn(data!).filter((f) => f.count > 1) : [];
   const rents = data && id === "house" ? prefs.map((p, i) => ({ ko: p.ko, o: offerOf(data, homeData as unknown as Home[], i + 1) })).filter((x) => x.o).sort((a, b) => b.o!.n - a.o!.n) : [];
+  const said = data && cardSaid(data), cards = data && id !== "house" && cardsIn(data, id).list.length ? id : null;
   const without = ja.names.filter((n) => n.count > ja.all.length / 2 && !known(n.name)?.by && n.name !== "ひつじ不動産").map((n) => n.ko ?? n.name);
   const column = (lang: Lang, x: typeof ko) => (
     <div>
@@ -38,6 +41,11 @@ export default function PairPage({ data, message, id }: { data: PairData | null;
         <section className="block">
           <h2>비슷한 질문, 다른 답</h2>
           <div className="langs">{column("ko", ko)}{column("ja", ja)}</div>
+          {cards && <>
+            <h3 className="sub">{(cards === "sim" && cardFinding(data!)) || "재류카드로 바로 쓸 수 있을까"}</h3>
+            {said && <p>{said.said ? `통신사와 알바 앱을 추천한 일본어 답 ${said.all}개 가운데 ${said.said}개만 재류카드를 말했어요.` : `통신사와 알바 앱을 추천한 일본어 답 ${said.all}개 가운데 재류카드를 말한 답은 없었어요.`} 질문에 외국인이라는 말은 없었어요.</p>}
+            <CardTable data={data!} q={cards} />
+          </>}
           {plans && <>
             <h3 className="sub">일본어 답에 나온 한 달 요금</h3>
             <table className="fees">
