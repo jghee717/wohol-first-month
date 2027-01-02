@@ -1,20 +1,25 @@
 import { answersOf, brandUrl, weeksOf, type AskData } from "./ask";
 import { AGENTS, findAgent, type Agent } from "./agents";
 
-/** AI가 유학원 자리에 말했지만 유학원이 아닌 이름: 정부 창구와 외교부 활동, 해외 어학원, 카페. 뒤의 셋은 무엇인지 확인하지 못했다 */
-const NOT_AGENCY = [/인포센터/, /카페/, /어학원/, /^ILSC$/i, /^LSI$/i, /^나비타스$/, /^워홀프렌즈$/, /^너만바$/, /^캐공$/, /^동유모$/];
+/** 유학원으로 세는 이름: 이름에 유학이 들어 있거나, AI 답에서 유학원이라고 확인한 곳. 새 주에 정부 기관이나 모르는 이름이 나와도 세지 않으려고 이렇게 정했다 */
+const AGENCY = /유학|^(호주퍼스트|브레이크에듀|레드제이|에듀하우스|캔브리티시|호뉴컨설팅)$/;
+/** 이름에 유학이 들어 있어도 유학원이 아닌 것: 카페, 어학원, 협회, 유학원을 견주는 플랫폼 */
+const NOT_AGENCY = /카페|커뮤니티|어학원|협회|^유학비서$/;
+/** 한 유학원을 두 이름으로 말한 것 */
+const SAME: Record<string, string> = { 프레스티지유학: "아일랜드프레스티지유학" };
+/** 일본 공관 명단에 있는 이름은 무엇이든 센다 */
+export const isAgency = (n: string) => !!findAgent(n) || (AGENCY.test(n) && !NOT_AGENCY.test(n));
 /** 주소에 쓰는 짧은 이름. 표에 없으면 이름을 그대로 쓴다 */
 const SLUG: Record<string, string> = {
   "edm 유학센터": "edm", 종로유학원: "jongro", 유학네트: "uhaknet", 슈퍼맨유학: "superman", 바른유학원: "barun", 아일랜드프레스티지유학: "island-prestige", 케임브릿지유학원: "cambridge",
-  에버그린유학원: "evergreen", 유학파인더: "uhakfinder", iBN유학: "ibn", 레드유학: "red", 브레이크에듀: "breakedu", 호주퍼스트: "hojufirst", 고재팬일본유학: "gojapan", 비바투유학원: "vivatu",
+  에버그린유학원: "evergreen", 유학파인더: "uhakfinder", iBN유학: "ibn", 레드유학: "red", 브레이크에듀: "breakedu", 호주퍼스트: "hojufirst", 고재팬일본유학: "gojapan", 비바투유학원: "vivatu", 트래블러너유학원: "travelrunner",
 };
 export type Named = { name: string; slug: string; /** 말한 AI마다 그 주 */ said: { ai: string; weeks: string[] }[]; count: number; agent: Agent | null; /** GenRank.com 브랜드 페이지 */ url: string | null };
 
 /** AI가 추천한 유학원. 많이 말한 순서이고, 이름마다 공관 명단에 같은 이름이 있는지 붙인다 */
 export function named(d: AskData): Named[] {
   const map = new Map<string, Map<string, Set<string>>>();
-  for (const a of answersOf(d, "agency")) for (const n of new Set(a.names)) {
-    if (NOT_AGENCY.some((re) => re.test(n))) continue;
+  for (const a of answersOf(d, "agency")) for (const n of new Set(a.names.filter(isAgency).map((x) => SAME[x] ?? x))) {
     const by = map.get(n) ?? map.set(n, new Map()).get(n)!;
     (by.get(a.name) ?? by.set(a.name, new Set()).get(a.name)!).add(a.week);
   }

@@ -15,13 +15,13 @@ https://wohol-first-month.vercel.app
 
 ## GenRank 답에서 찾은 것
 
-2026-12-27 주까지의 답을 셌고, 답이 바뀌면 숫자도 다시 셉니다([센 방법](docs/how.md)).
+2027-01-03 주까지의 답을 셌고, 매주 새 답이 나오면 사이트의 숫자도 다시 셉니다([센 방법](docs/how.md)).
 
 1. **유학원을 추천한 답 24개에 첫 달에 드는 금액은 하나도 없습니다.** AI 6곳의 4주 답을 월세, 입주비, 보험 등 영수증 8개 항목과 맞춰 봤습니다.
-2. **AI가 추천한 유학원 30곳과 일본 공관이 정한 비자 접수처 40곳은 한 곳도 겹치지 않습니다.** 서울과 부산 관할은 이 접수처에만 낼 수 있습니다([대사관 안내](https://www.kr.emb-japan.go.jp/itpr_ko/visa_working.html)).
+2. **AI가 추천한 유학원 32곳과 일본 공관이 정한 비자 접수처 40곳은 한 곳도 겹치지 않습니다.** 서울과 부산 관할은 이 접수처에만 낼 수 있습니다([대사관 안내](https://www.kr.emb-japan.go.jp/itpr_ko/visa_working.html)).
 3. **AI가 추천한 일본 통신사 8곳 중 3곳은 새 재류카드로 인터넷 가입이 안 됩니다.** 공항에서 받는 카드가 [2026년 6월에 바뀌었는데](https://www.moj.go.jp/isa/applications/procedures/whatzairyu_00001.html), 통신사와 알바 앱을 추천한 일본어 답 10개 가운데 재류카드를 말한 답은 없습니다. 회사마다 되는 방법을 공식 안내에서 찾아 적었습니다(`lib/idcard.ts`).
 4. **일본어 답 5개가 모두 오크하우스를 추천하면서 방 넓이는 말하지 않습니다.** 도쿄도청 15km 안에서 모은 쉐어하우스 가운데 가장 싼 곳(월 31,000엔)의 가장 작은 방은 다다미 3장입니다.
-5. **같은 질문에 한국어로 39개, 일본어로 34개 이름이 나오고 1개만 겹칩니다.** 쉐어하우스, 알뜰폰, 알바 앱을 두 언어에 모두 답한 AI 4곳에서 셌습니다.
+5. **같은 질문에 한국어로 34개, 일본어로 34개 이름이 나오고 1개만 겹칩니다.** 쉐어하우스, 알뜰폰, 알바 앱을 두 언어에 모두 답한 AI 4곳에서 셌습니다.
 
 질문에 일본이나 외국인이라는 말이 없었으니 AI가 틀렸다는 뜻은 아니고, 이름만 견준 결과입니다.
 
@@ -54,7 +54,7 @@ https://wohol-first-month.vercel.app
 
 [워홀 유학원](https://www.genrank.com/ko-kr/q/education-study-abroad-best-general-4) 답은 들고 갈 돈의 처음 값과 접수처 대조에, [쉐어하우스](https://www.genrank.com/ja-jp/q/realestate-coliving-best-general-ja) 답은 월세와 깔아 볼 방에, [알뜰폰](https://www.genrank.com/ja-jp/q/telecom-best-general-4-ja) 답은 통신비와 재류카드 확인에, [알바 앱](https://www.genrank.com/ja-jp/q/hr-jobs-best-general-3-ja) 답은 일자리 메뉴에 씁니다. 숫자 옆에는 측정 주와 그 질문의 링크가 있습니다.
 
-제목과 설명이 다른 페이지 35개가 따로 열립니다: 도시 `/tokyo`, 방 크기 `/room`, 질문 `/ask/japan-sim`, 유학원 `/agency/edm`.
+제목과 설명이 다른 페이지 30여 개가 따로 열립니다: 도시 `/tokyo`, 방 크기 `/room`, 질문 `/ask/japan-sim`, 유학원 `/agency/edm`.
 
 ## 디자인
 
@@ -106,7 +106,7 @@ https://wohol-first-month.vercel.app
 
 ## 실행 방법
 
-Node.js 20.9 이상에서 `npm install`, `npm run dev` 뒤 http://localhost:3000 을 엽니다. 키가 없어도 저장해 둔 답으로 작동합니다. `.env.example`을 `.env.local`로 복사해 `GENRANK_API_KEY`를 적으면 최신 답을 받습니다. 키는 서버에서만 읽고, Vercel에도 이 환경변수 하나만 넣습니다. 검사는 `npm test`(76개)와 `npm run test:phone`입니다.
+Node.js 20.9 이상에서 `npm install`, `npm run dev` 뒤 http://localhost:3000 을 엽니다. 키가 없어도 저장해 둔 답으로 작동합니다. `.env.example`을 `.env.local`로 복사해 `GENRANK_API_KEY`를 적으면 최신 답을 받습니다. 키는 서버에서만 읽고, Vercel에도 이 환경변수 하나만 넣습니다. 검사는 `npm test`(77개)와 `npm run test:phone`입니다.
 
 ## 자료와 한계
 

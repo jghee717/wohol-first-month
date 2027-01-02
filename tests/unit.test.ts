@@ -408,6 +408,11 @@ test("대조 숫자는 답이 바뀌면 다시 세어진다", () => {
   assert.deepEqual(withPage(l).map((x) => x.name), ["가나유학원"]);
 });
 
+test("새 주에 정부 기관이나 플랫폼이 나와도 유학원으로 세지 않는다", () => {
+  const d = { answers: [{ q: "agency" as const, week: "2027-01-03", model: "A", name: "A", hits: {}, names: ["재외동포청", "유학비서", "한국유학협회", "외교부 워킹홀리데이 인포센터", "처음 보는 이름", "프레스티지유학", "아일랜드프레스티지유학", "호주퍼스트", "부산한일문화교류협회"] }] };
+  assert.deepEqual(named(d).map((x) => [x.name, x.count, !!x.agent]), [["부산한일문화교류협회", 1, true], ["아일랜드프레스티지유학", 1, false], ["호주퍼스트", 1, false]]);
+});
+
 test("횟수가 같은 유학원의 순서는 기기 언어와 상관없이 같다", () => {
   const d = { answers: [{ q: "agency" as const, week: "2026-12-27", model: "A", name: "A", hits: {}, names: ["종로유학원", "edm 유학센터", "에버그린유학원", "iBN유학"] }] };
   assert.deepEqual(named(d).map((x) => x.name), ["edm 유학센터", "iBN유학", "에버그린유학원", "종로유학원"]);
@@ -589,9 +594,10 @@ test("생활비에서 통신비를 빼도 0원 아래로 내려가거나 범위�
   assert.deepEqual(lessPhone(8_000, 15_000, null), { lo: 8_000, hi: 15_000 });
 });
 test("한국어 답에서 한 서비스가 두 이름으로 나오면 하나로 센다", () => {
-  const d: PairData = { answers: [{ q: "sim", lang: "ko", week: "2026-12-27", model: "가", name: "가", names: ["A모바일", "에이모바일", "KB국민은행", "KB 리브모바일", "mv\u200b\u200bnoplan.com"], slugs: {} }, { q: "job", lang: "ko", week: "2026-12-27", model: "가", name: "가", names: ["당근", "당근알바", "동네알바"], slugs: {} }] };
+  const d: PairData = { answers: [{ q: "sim", lang: "ko", week: "2026-12-27", model: "가", name: "가", names: ["A모바일", "에이모바일", "KB국민은행", "KB 리브모바일", "mv\u200b\u200bnoplan.com"], slugs: {} }, { q: "job", lang: "ko", week: "2026-12-27", model: "가", name: "가", names: ["당근", "당근알바", "당근 (동네 생활 앱)", "동네알바"], slugs: {} }, { q: "house", lang: "ko", week: "2026-12-27", model: "가", name: "가", names: ["홈즈스튜디오", "홈즈 (코리빙 브랜드)", "미스터홈즈", "맹그로브 (코리빙 브랜드)"], slugs: {} }] };
   assert.deepEqual(namesIn(d, "sim", "ko").map((x) => [x.name, x.count]), [["에이모바일", 1], ["KB 리브모바일", 1], ["mvnoplan.com", 1]]);
   assert.deepEqual(namesIn(d, "job", "ko").map((x) => x.name), ["당근알바", "동네알바"]);
+  assert.deepEqual(namesIn(d, "house", "ko").map((x) => x.name), ["홈즈스튜디오", "미스터홈즈", "맹그로브 (코리빙 브랜드)"]);
 });
 test("두 언어의 이름 수는 두 언어에 모두 답한 AI끼리 센다", () => {
   const o = overlap(PD);

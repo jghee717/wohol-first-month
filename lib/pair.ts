@@ -45,9 +45,9 @@ export const KNOWN: Known[] = [
   { ko: "인디드", ja: "Indeed", re: /^(indeed|인디드)/i, url: "https://jp.indeed.com/" },
 ];
 export const known = (name: string) => KNOWN.find((k) => k.re.test(name));
-/** 한국어 답에서 한 서비스가 두 이름으로 나온 것. 앞 이름으로 합친다 */
-const SAME: [string, RegExp][] = [["에이모바일", /^(A모바일|에이모바일)$/i], ["KB 리브모바일", /^(KB\s?국민은행|(KB\s?)?리브\s?모바일|리브엠)$/i], ["당근알바", /^당근(마켓|\s?알바)?$/]];
-const sameName = (raw: string) => { const n = raw.replace(/[\u200b-\u200f\u2060\ufeff]/g, "").trim(); return known(n)?.ja ?? SAME.find(([, re]) => re.test(n))?.[0] ?? n; };
+/** 한국어 답에서 한 서비스가 두 이름으로 나온 것. 앞 이름으로 합친다. "당근 (동네 생활 앱)"처럼 뒤에 붙은 설명은 떼고 견준다 */
+const SAME: [string, RegExp][] = [["에이모바일", /^(A모바일|에이모바일)$/i], ["KB 리브모바일", /^(KB\s?국민은행|(KB\s?)?리브\s?모바일|리브엠)$/i], ["LG헬로모바일", /^(LG\s?)?헬로\s?모바일$|^LG\s?헬로비전$/i], ["당근알바", /^당근(마켓|\s?알바)?$/], ["홈즈스튜디오", /^홈즈(\s?스튜디오)?$/]];
+const sameName = (raw: string) => { const n = raw.replace(/[\u200b-\u200f\u2060\ufeff]/g, "").trim(); return known(n)?.ja ?? SAME.find(([, re]) => re.test(n.replace(/\s*\([^)]*\)$/, "")))?.[0] ?? n; };
 
 /** 요금을 알아 둔 회사가 아닌 알뜰폰. 이 이름 뒤의 금액을 앞 회사의 요금으로 읽지 않으려고 찾는다 */
 const OTHER = /[A-Za-zァ-ヶー一-龠]+\s?(?:モバイル|mobile)|LIBMO|J:?COM|BIGLOBE|LinksMate|b-mobile/gi;
