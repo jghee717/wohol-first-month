@@ -21,7 +21,7 @@ export default async function Page() {
     <main>
       <div className="room-top">
         <div className="intro">
-          <h1>일본 방 크기, 내 방 바닥에 깔아 보기</h1>
+          <h1>일본 방 크기, <span>내 방 바닥에 깔아 보기</span></h1>
           <p>휴대폰 카메라로 바닥을 비추면 도쿄 쉐어하우스의 방이 실제 크기로 깔려요. 아래 표에서 다른 크기도 고를 수 있어요.</p>
         </div>
         <div className="receipt room-page"><RoomBlock room={one} rooms={withRoom(rooms, one)} place={place} krw={null} fx={fx} said={pairs ? sizeSaid(pairs, one.by) : null} /></div>
